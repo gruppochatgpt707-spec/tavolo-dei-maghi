@@ -391,6 +391,8 @@ body:not(.wide) .seat.pk-l .peek { right: calc(50% + var(--av) / 2 + 16px); }
 .tabs { display: flex; gap: 6px; margin-top: 4px; }
 .tab { flex: 1; border: 0; padding: 8px 10px; border-radius: 6px; background: rgba(70, 40, 14, .1); color: var(--ink); cursor: pointer; font-family: var(--head); font-weight: 700; box-shadow: inset 0 0 0 1.5px rgba(70, 40, 14, .4); }
 .tab.on { background: #2c1c0e; color: var(--gold-hi); }
+.stattabs .tab { padding: 7px 4px; font-size: .86rem; line-height: 1.15; }
+.statnote { margin: 6px 0 8px; font-size: .86rem; }
 .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
 .stat { padding: 8px 10px; border-radius: 6px; background: rgba(70, 40, 14, .1); }
 .stat b { display: block; font: 700 1.5rem/1.1 var(--head); font-variant-numeric: tabular-nums; }
@@ -463,3 +465,47 @@ body.crowded:not(.wide) .seat { width: 80px; }
 body.crowded:not(.wide) .seat .tag { font-size: .76rem; }
 
 @media (prefers-reduced-motion: reduce) { *, *:before, *:after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+/* ---- Totale delle previsioni, accanto alla briscola ---- */
+.sumchip { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; padding: 2px 8px 3px; border-radius: 6px; background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(227, 180, 85, .28); color: var(--gold-hi); font-family: var(--head); white-space: nowrap; flex: none; transition: box-shadow .4s, background .4s; }
+.sumchip[hidden] { display: none; }
+.sumchip small { font-family: var(--body, inherit); font-size: .62rem; letter-spacing: .04em; opacity: .75; }
+.sumchip b { font-size: 1.02rem; }
+.sumchip b i { font-style: normal; font-weight: 400; opacity: .7; font-size: .86em; }
+.sumchip.over { box-shadow: inset 0 0 0 1px rgba(232, 140, 70, .6); background: rgba(232, 140, 70, .1); }
+.sumchip.under { box-shadow: inset 0 0 0 1px rgba(120, 175, 235, .6); background: rgba(120, 175, 235, .1); }
+
+/* ---- Colore della briscola: un bagliore sobrio sul bordo del tavolo ---- */
+.table::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .9s, box-shadow .9s;
+  box-shadow: inset 0 0 0 2px var(--trump), inset 0 0 52px 6px var(--trump); }
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .table::before { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--trump) 55%, transparent), inset 0 0 56px 6px color-mix(in srgb, var(--trump) 30%, transparent); }
+}
+body.has-trump .table::before { opacity: .9; }
+body.has-trump .trumpchip { padding: 2px 9px 2px 5px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--trump); }
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  body.has-trump .trumpchip { background: color-mix(in srgb, var(--trump) 16%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--trump) 75%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .table::before { transition: none; } }
+
+/* ---- Livello dei bot in sala d'attesa ---- */
+.plist .pn .lvl { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-weight: 400; }
+.plist .pn .lvl .mini { width: 28px; height: 26px; }
+.plist .pn .lvl .pips { display: inline-flex; gap: 3px; }
+.plist .pn .lvl .pips i { width: 9px; height: 9px; border-radius: 50%; background: rgba(70, 40, 14, .2); box-shadow: inset 0 0 0 1px rgba(70, 40, 14, .45); }
+.plist .pn .lvl .pips i.on { background: #8f5f1a; }
+
+/* ---- Pausa ---- */
+.pauseov { align-items: center; justify-content: center; }
+.pauseov .sheet { text-align: center; }
+.endnote { font-weight: 700; }
+@media (max-width: 520px) {
+  .tb-left { gap: 7px; }
+  .tb-right { gap: 4px; }
+  .ic { width: clamp(30px, 8.6vw, 38px); }
+  .sumchip { padding: 2px 6px 3px; }
+  .sumchip small { font-size: .58rem; }
+  body.has-trump .trumpchip { padding: 2px 7px 2px 4px; }
+}
+@media (max-width: 380px) { .trumpchip span { display: none; } body.has-trump .trumpchip { padding: 2px 4px; } }
+body.wide .sumchip { display: none; }

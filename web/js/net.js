@@ -41,7 +41,8 @@
     this.solo = !!cfg.solo;
     this.players = [];
     this.g = null;
-    this.opts = { plusMinus: true, blind: true, bidSeconds: 60, playSeconds: 30, firstDealer: 0 };
+    this.opts = { plusMinus: true, blind: true, lastWizard: false, bidSeconds: 60, playSeconds: 30, firstDealer: 0 };
+    this.paused = false; this.pauseLeft = null;
     this.avSig = '';
     this.hostToken = cfg.token;
     this.key = null; this.deadline = null; this.total = 0;
@@ -69,6 +70,7 @@
     }
     var p = { token: token, name: nm, hue: hue, peerId: peerId || null, connected: true, bot: !!bot, pid: makePid(), av: cleanAv(av), avv: 1,
       place: place, voice: false, muted: false, listen: false, ready: false, lostAt: 0 };
+    if (bot) { p.level = 'normal'; p.style = { bias: Math.round((this.rng() * 0.8 - 0.4) * 100) / 100, risk: Math.round(this.rng() * 100) / 100 }; }
     this.players.push(p);
     return p;
   };
@@ -126,17 +128,17 @@
     var g = this.g, p = this.players[seat], r;
     switch (m.t) {
       case 'bid':
-        if (!g) return;
+        if (!g || this.paused) return;
         r = E.applyBid(g, seat, m.n);
         if (!r.ok) return this.out(token, { t: 'toast', text: r.why, bad: true });
         return this.after();
       case 'trump':
-        if (!g) return;
+        if (!g || this.paused) return;
         r = E.applyTrump(g, seat, m.s);
         if (!r.ok) return this.out(token, { t: 'toast', text: r.why, bad: true });
         return this.after();
       case 'play':
-        if (!g) return;
+        if (!g || this.paused) return;
         /* alla cieca il giocatore non conosce la sua carta: gioca quella coperta */
         if (m.c === 'X' && E.blindNow(g) && g.hands[seat].length) m.c = g.hands[seat][0];
         r = E.applyPlay(g, seat, m.c);
@@ -178,6 +180,7 @@
         if (this.g) return;
         if (m.k === 'plusMinus') this.opts.plusMinus = !!m.v;
         if (m.k === 'blind') this.opts.blind = !!m.v;
+        if (m.k === 'lastWizard') this.opts.lastWizard = !!m.v;
         if (m.k === 'playSeconds' && [0, 15, 30, 60, 120].indexOf(m.v) >= 0) this.opts.playSeconds = m.v;
         if (m.k === 'bidSeconds' && [0, 30, 60, 90, 120, 180].indexOf(m.v) >= 0) this.opts.bidSeconds = m.v;
         return this.after();
@@ -197,6 +200,12 @@
         var nm = BOT_NAMES.filter(function (b) { return names.indexOf(b) < 0; })[0];
         this.addPlayer(nm, 'bot' + makeToken(), null, true);
         return this.after();
+      case 'botLevel':
+        if (this.g || !this.players[m.i] || !this.players[m.i].bot || E.LEVELS.indexOf(m.v) < 0) return;
+        this.players[m.i].level = m.v;
+        return this.after();
+      case 'pause':
+        return this.setPause(!!m.v);
       case 'kick':
         if (this.g || !this.players[m.i] || this.players[m.i].token === this.hostToken) return;
         var out = this.players[m.i];
@@ -241,7 +250,8 @@
 
   H.start = function () {
     if (this.g || this.players.length < 3) return;
-    this.g = E.newGame(this.players.length, { plusMinus: this.opts.plusMinus, blind: this.opts.blind, firstDealer: 0 });
+    this.g = E.newGame(this.players.length, { plusMinus: this.opts.plusMinus, blind: this.opts.blind, lastWizard: this.opts.lastWizard, firstDealer: 0 });
+    this.paused = false; this.pauseLeft = null;
     this.g.id = this.code + '-' + Date.now().toString(36);
     this.players.forEach(function (p) { p.ready = false; });
     E.startRound(this.g, this.rng);
@@ -263,10 +273,24 @@
     this.save();
   };
 
+  /* Pausa: possibile solo quando gli altri al tavolo sono tutti bot, perché nessuno resta ad aspettare */
+  H.canPause = function () {
+    var self = this;
+    return !!this.g && this.g.phase !== 'gameOver' && this.players.every(function (p) { return p.bot || p.token === self.hostToken; });
+  };
+  H.setPause = function (on) {
+    if (on === this.paused || (on && !this.canPause())) return;
+    var now = Date.now();
+    if (on) { this.pauseLeft = this.deadline ? Math.max(0, this.deadline - now) : null; this.deadline = null; this.paused = true; }
+    else { this.paused = false; if (this.pauseLeft !== null) this.deadline = now + this.pauseLeft; this.pauseLeft = null; }
+    this.after();
+  };
+
   H.schedule = function () {
     clearTimeout(this.t1); clearTimeout(this.t2);
     var g = this.g, self = this;
-    if (!g || g.phase === 'gameOver') { this.deadline = null; this.total = 0; this.key = null; return; }
+    if (!g || g.phase === 'gameOver') { this.deadline = null; this.total = 0; this.key = null; this.paused = false; return; }
+    if (this.paused) return;
     var now = Date.now();
     var key = [g.phase, g.round, g.turn, g.trick.length].join('|');
     if (key !== this.key) {
@@ -306,9 +330,12 @@
     var g = this.g;
     if (!g) return;
     var seat = g.turn, p = this.players[seat], what = '';
-    if (g.phase === 'trump') { E.applyTrump(g, seat, E.autoTrump(g, seat)); what = 'la briscola'; }
-    else if (g.phase === 'bid') { E.applyBid(g, seat, E.autoBid(g, seat)); what = 'la previsione'; }
-    else if (g.phase === 'play') { E.applyPlay(g, seat, E.autoPlay(g, seat)); what = 'la carta'; }
+    if (this.paused) return;
+    /* i bot giocano al loro livello e con il loro carattere; per chi è assente si sceglie con il livello medio */
+    var ai = p.bot ? { level: p.level || 'normal', style: p.style, rng: this.rng } : { level: 'normal', rng: this.rng };
+    if (g.phase === 'trump') { E.applyTrump(g, seat, E.autoTrump(g, seat, ai)); what = 'la briscola'; }
+    else if (g.phase === 'bid') { E.applyBid(g, seat, E.autoBid(g, seat, ai)); what = 'la previsione'; }
+    else if (g.phase === 'play') { E.applyPlay(g, seat, E.autoPlay(g, seat, ai)); what = 'la carta'; }
     else return;
     if (!p.bot) {
       var kind = g.phase === 'trump' || what === 'la briscola' ? 'trump' : what === 'la previsione' ? 'bid' : 'card';
@@ -334,7 +361,7 @@
       amHost: this.players[seat] && this.players[seat].token === this.hostToken, solo: this.solo,
       opts: this.opts,
       players: this.players.map(function (p, i) {
-        return { name: p.name, hue: p.hue, connected: p.connected, bot: p.bot, place: p.place, voice: p.voice, pid: p.pid, avv: p.avv,
+        return { name: p.name, hue: p.hue, connected: p.connected, bot: p.bot, level: p.bot ? p.level || 'normal' : undefined, place: p.place, voice: p.voice, pid: p.pid, avv: p.avv,
           muted: p.muted, listen: p.listen, peerId: p.peerId, ready: p.ready,
           isHost: p.token === self.hostToken,
           cards: g ? g.hands[i].length : 0, bid: g ? g.bids[i] : null, won: g ? g.won[i] : 0, score: g ? g.scores[i] : 0 };
@@ -352,6 +379,9 @@
       v.history = g.history;
       v.plusMinus = g.plusMinus;
       v.blind = g.blind;
+      v.lastWizard = g.lastWizard;
+      v.paused = this.paused;
+      v.canPause = this.canPause();
       if (E.blindNow(g) && g.phase !== 'roundEnd' && g.phase !== 'gameOver') {
         /* la propria carta resta coperta; si vedono quelle ancora in mano agli altri */
         v.hand = v.hand.map(function () { return 'X'; });
@@ -361,7 +391,7 @@
       v.gameId = g.id;
       if (g.phase === 'gameOver') v.winners = E.winners(g);
     }
-    v.timeLeft = this.deadline ? Math.max(0, this.deadline - Date.now()) : null;
+    v.timeLeft = this.paused ? this.pauseLeft : this.deadline ? Math.max(0, this.deadline - Date.now()) : null;
     v.timeTotal = this.total;
     return v;
   };
@@ -383,7 +413,7 @@
     this.persist({
       code: this.code, g: this.g, opts: this.opts, hostToken: this.hostToken, key: null, savedAt: Date.now(),
       players: this.players.map(function (p) {
-        return { token: p.token, name: p.name, hue: p.hue, peerId: null, connected: p.bot, bot: p.bot, place: p.place, pid: p.pid, av: p.av, avv: p.avv,
+        return { token: p.token, name: p.name, hue: p.hue, peerId: null, connected: p.bot, bot: p.bot, level: p.level, style: p.style, place: p.place, pid: p.pid, av: p.av, avv: p.avv,
           voice: false, muted: false, listen: false, ready: p.ready, lostAt: p.bot ? 0 : Date.now() };
       })
     });
@@ -425,12 +455,27 @@
     config: {
       iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun.cloudflare.com:3478' },
-        { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }
+        { urls: 'stun:stun.cloudflare.com:3478' }
       ],
       sdpSemantics: 'unified-plan'
     }
   };
+  /* Ponte TURN gratuito di Open Relay (Metered), con credenziali temporanee calcolate qui:
+     serve soprattutto alla chat vocale quando due dispositivi non si raggiungono direttamente. */
+  (function addTurn() {
+    var c = root.crypto && root.crypto.subtle;
+    if (!c || !root.TextEncoder) return;
+    var user = (Math.floor(Date.now() / 1000) + 24 * 3600) + ':tavolo', te = new TextEncoder();
+    c.importKey('raw', te.encode('openrelayprojectsecret'), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']).then(function (k) {
+      return c.sign('HMAC', k, te.encode(user));
+    }).then(function (sig) {
+      var b = '', u = new Uint8Array(sig); for (var i = 0; i < u.length; i++) b += String.fromCharCode(u[i]);
+      PEER_OPTS.config.iceServers.push({
+        urls: ['turn:staticauth.openrelay.metered.ca:80', 'turn:staticauth.openrelay.metered.ca:80?transport=tcp', 'turn:staticauth.openrelay.metered.ca:443', 'turns:staticauth.openrelay.metered.ca:443?transport=tcp'],
+        username: user, credential: btoa(b)
+      });
+    }).catch(function () {});
+  })();
 
   /* La libreria spedisce in formato testo solo messaggi sotto i 16 KB e scarta in silenzio quelli più lunghi
      (per esempio quando ci sono foto profilo). Qui i messaggi lunghi vengono spezzati e ricomposti. */
@@ -685,8 +730,108 @@
     this.calls = {};          /* peerId -> {call, audio, stream, analyser, retryAt} */
     this.volumes = {};        /* peerId -> muted */
     this.meter = null; this.localAnalyser = null;
+    this.since = {};          /* peerId -> da quando lo vogliamo sentire */
+    this.rx = {};             /* peerId -> {seq, at, t, level, gain} voce arrivata dalla strada di riserva */
+    this.rch = null; this.cap = null; this.sending = false; this.rseq = 0; this.rtimer = null;
   }
   var V = Voice.prototype;
+
+  /* ---- Voce di riserva: se la chiamata diretta non parte (succede con iPhone e dati del telefono),
+     la voce viaggia cifrata sul collegamento di riserva, compressa a 8000 campioni al secondo (mu-law). ---- */
+  var RATE = 8000, FRAME = 960;
+  function mulawEnc(x) {
+    var s = Math.max(-1, Math.min(1, x)) * 32635, sign = s < 0 ? 0x80 : 0; if (sign) s = -s;
+    s += 132; var e = 7; for (var m = 0x4000; (s & m) === 0 && e > 0; m >>= 1) e--;
+    return ~(sign | (e << 4) | ((s >> (e + 3)) & 0x0f)) & 0xff;
+  }
+  var MU = new Float32Array(256);
+  (function () { for (var i = 0; i < 256; i++) { var u = ~i & 0xff, sign = u & 0x80, e = (u >> 4) & 7, m = u & 0x0f, x = ((m << 3) + 132) << e; x -= 132; MU[i] = (sign ? -x : x) / 32635; } })();
+  /* l'evento "stream" arriva anche quando il collegamento audio non si è ancora aperto: si guarda lo stato vero */
+  V.isLive = function (id) {
+    var c = this.calls[id];
+    if (!c || c.state !== 'live') return false;
+    var pc = c.call && (c.call.peerConnection || c.call.pc);
+    if (!pc) return true;
+    return pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed' || pc.connectionState === 'connected';
+  };
+  V.relayOpen = function () {
+    if (this.rch || !root.Relay || !this.api.roomKey) return;
+    var self = this, key = this.api.roomKey();
+    if (!key) return;
+    this.rch = root.Relay.channel('voce|' + key, function (b) { self.relayIn(b); });
+    clearInterval(this.rtimer);
+    this.rtimer = setInterval(function () { self.relayCheck(); }, 1500);
+  };
+  V.relayClose = function () {
+    clearInterval(this.rtimer); this.rtimer = null;
+    if (this.rch) this.rch.close(); this.rch = null;
+    if (this.cap) { try { this.cap.src.disconnect(); this.cap.node.disconnect(); this.cap.sink.disconnect(); } catch (e) {} }
+    this.cap = null; this.sending = false; this.rx = {}; this.since = {};
+  };
+  /* serve la strada di riserva se qualcuno che vogliamo sentire non è collegato direttamente da qualche secondo */
+  V.relayCheck = function () {
+    if (!this.on) return;
+    var self = this, now = Date.now(), need = false;
+    Object.keys(this.since).forEach(function (id) { if (!self.isLive(id) && now - self.since[id] > 6000) need = true; });
+    this.sending = need && !this.listen;
+    if (this.sending && !this.cap) this.relayCapture();
+  };
+  V.relayCapture = function () {
+    var ctx = this.api.audioCtx(), self = this;
+    if (!ctx || !this.stream || !ctx.createScriptProcessor) return;
+    try {
+      var src = ctx.createMediaStreamSource(this.stream), node = ctx.createScriptProcessor(2048, 1, 1), sink = ctx.createGain();
+      sink.gain.value = 0; src.connect(node); node.connect(sink); sink.connect(ctx.destination);
+      var ratio = ctx.sampleRate / RATE, pos = 0, acc = 0, cnt = 0, buf = new Float32Array(FRAME), n = 0;
+      node.onaudioprocess = function (ev) {
+        var x = ev.inputBuffer.getChannelData(0);
+        for (var i = 0; i < x.length; i++) {
+          acc += x[i]; cnt++; pos += 1;
+          if (pos >= ratio) {
+            pos -= ratio; buf[n++] = acc / cnt; acc = 0; cnt = 0;
+            if (n === FRAME) { self.relayOut(buf); n = 0; }
+          }
+        }
+      };
+      this.cap = { src: src, node: node, sink: sink };
+    } catch (e) { this.cap = null; }
+  };
+  V.relayOut = function (buf) {
+    if (!this.sending || this.muted || !this.rch) return;
+    var s = 0, i; for (i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+    var lvl = Math.sqrt(s / buf.length);
+    /* si spedisce solo quando si parla (con un breve strascico), per non intasare il collegamento */
+    if (lvl > 0.012) this.talkUntil = Date.now() + 500;
+    if (!this.talkUntil || Date.now() > this.talkUntil) return;
+    var me = String(this.api.myPeerId() || ''), idb = new TextEncoder().encode(me);
+    var out = new Uint8Array(2 + idb.length + 5 + buf.length), o = 0;
+    out[o++] = 1; out[o++] = idb.length; out.set(idb, o); o += idb.length;
+    var sq = ++this.rseq; out[o++] = (sq >>> 24) & 255; out[o++] = (sq >>> 16) & 255; out[o++] = (sq >>> 8) & 255; out[o++] = sq & 255;
+    out[o++] = Math.min(255, Math.round(lvl * 1000));
+    for (i = 0; i < buf.length; i++) out[o++] = mulawEnc(buf[i]);
+    this.rch.send(out);
+  };
+  V.relayIn = function (b) {
+    if (!this.on || b[0] !== 1) return;
+    var L = b[1], id = new TextDecoder().decode(b.subarray(2, 2 + L)), o = 2 + L;
+    if (!id || id === String(this.api.myPeerId())) return;
+    if (this.isLive(id)) return; /* già lo sentiamo dalla chiamata diretta */
+    var sq = ((b[o] << 24) >>> 0) + (b[o + 1] << 16) + (b[o + 2] << 8) + b[o + 3]; o += 4;
+    var lvl = b[o++] / 1000, ctx = this.api.audioCtx();
+    var r = this.rx[id] || (this.rx[id] = { seq: 0, t: 0, at: 0, level: 0, gain: null });
+    if (sq <= r.seq && sq > r.seq - 1000) return; /* doppione da un secondo server */
+    r.seq = sq; r.at = Date.now(); r.level = lvl;
+    if (!ctx) return;
+    if (!r.gain) { r.gain = ctx.createGain(); r.gain.connect(ctx.destination); }
+    r.gain.gain.value = this.volumes[id] ? 0 : 1;
+    var pcm = b.subarray(o), up = ctx.sampleRate / RATE, n = Math.floor(pcm.length * up), ab = ctx.createBuffer(1, n, ctx.sampleRate), d = ab.getChannelData(0);
+    for (var i = 0; i < n; i++) { var t = i / up, k = Math.floor(t), f = t - k, a = MU[pcm[k]], z = MU[pcm[Math.min(pcm.length - 1, k + 1)]]; d[i] = a + (z - a) * f; }
+    var now = ctx.currentTime;
+    if (r.t < now + 0.04) r.t = now + 0.16;   /* piccola riserva contro i ritardi della rete */
+    if (r.t > now + 1.2) return;               /* troppo indietro: si salta, meglio che accumulare ritardo */
+    var s = ctx.createBufferSource(); s.buffer = ab; s.connect(r.gain); s.start(r.t);
+    r.t += ab.duration;
+  };
 
   V.acquire = function () {
     var self = this;
@@ -726,6 +871,7 @@
         var c = self.calls[id];
         if (c.analyser) map[id] = level(c.analyser) > 0.035;
       });
+      Object.keys(self.rx).forEach(function (id) { var r = self.rx[id]; if (Date.now() - r.at < 400 && r.level > 0.02) map[id] = true; });
       self.api.onSpeaking(map);
     }, 140);
   };
@@ -742,6 +888,7 @@
     this.on = false;
     Object.keys(this.calls).forEach(function (id) { self.drop(id); });
     if (this.stream) this.stream.getTracks().forEach(function (t) { t.stop(); });
+    this.relayClose();
     this.stream = null; this.localAnalyser = null; this.muted = false; this.listen = false;
     clearInterval(this.meter);
     this.api.onSpeaking({});
@@ -757,6 +904,7 @@
   V.setPeerMuted = function (id, b) {
     this.volumes[id] = b;
     if (this.calls[id] && this.calls[id].audio) this.calls[id].audio.muted = b;
+    if (this.rx[id] && this.rx[id].gain) this.rx[id].gain.gain.value = b ? 0 : 1;
   };
 
   V.drop = function (id) {
@@ -816,6 +964,10 @@
     if (!me || !peer) return;
     var want = {};
     players.forEach(function (p) { if (p.voice && p.peerId && p.peerId !== me) want[p.peerId] = true; });
+    this.relayOpen();
+    Object.keys(want).forEach(function (id) { if (!self.since[id]) self.since[id] = Date.now(); });
+    Object.keys(this.since).forEach(function (id) { if (!want[id]) { delete self.since[id]; delete self.rx[id]; } });
+    this.relayCheck();
     Object.keys(this.calls).forEach(function (id) {
       var c = self.calls[id];
       if (!want[id] || (c.state === 'connecting' && Date.now() - c.at > 15000)) self.drop(id);
@@ -830,7 +982,13 @@
     });
   };
 
-  V.peerState = function (id) { return this.calls[id] ? this.calls[id].state : null; };
+  V.peerState = function (id) {
+    var c = this.calls[id];
+    if (this.isLive(id)) return 'live';
+    if (this.rx[id] && Date.now() - this.rx[id].at < 8000) return 'relay';
+    if (this.sending && this.since[id] && Date.now() - this.since[id] > 6000) return 'relay';
+    return c ? c.state : null;
+  };
 
   root.Net = {
     makeCode: makeCode, makeToken: makeToken, cleanName: cleanName, HostCore: HostCore, HostLink: HostLink,

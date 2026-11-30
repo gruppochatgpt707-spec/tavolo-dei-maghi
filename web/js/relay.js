@@ -231,5 +231,26 @@
     return shell;
   }
 
-  root.Relay = { listen: listen, connect: connect, warm: function () { hub.start(); }, hub: hub };
+  /* Canale di gruppo cifrato per la voce di riserva: chi è in voce pubblica e ascolta lo stesso argomento */
+  function channel(id, onBytes) {
+    var mat = null, stopped = false, c = root.crypto.subtle;
+    var handler = function (bytes) {
+      if (!mat || stopped || bytes.length < 13) return;
+      c.decrypt({ name: 'AES-GCM', iv: bytes.subarray(0, 12) }, mat.key, bytes.subarray(12)).then(function (pt) { if (!stopped) onBytes(new Uint8Array(pt)); }).catch(function () {});
+    };
+    material(id).then(function (m) { mat = m; if (!stopped) hub.sub(m.topic + '/v', handler); });
+    return {
+      send: function (u8) {
+        if (!mat || stopped) return;
+        var iv = root.crypto.getRandomValues(new Uint8Array(12));
+        c.encrypt({ name: 'AES-GCM', iv: iv }, mat.key, u8).then(function (ct) {
+          var out = new Uint8Array(12 + ct.byteLength); out.set(iv, 0); out.set(new Uint8Array(ct), 12);
+          if (!stopped) hub.pub(mat.topic + '/v', out);
+        }).catch(function () {});
+      },
+      close: function () { stopped = true; if (mat) hub.unsub(mat.topic + '/v', handler); }
+    };
+  }
+
+  root.Relay = { listen: listen, connect: connect, channel: channel, warm: function () { hub.start(); }, hub: hub };
 })(typeof self !== 'undefined' ? self : this);

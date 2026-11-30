@@ -72,7 +72,7 @@ const SHIM = String(function () {
     this.pc = pc;
     stream.getTracks().forEach(function (t) { pc.addTrack(t, stream); });
     pc.ontrack = function (e) { self.emit('stream', e.streams[0]); };
-    pc.onicecandidate = function (e) { if (e.candidate) post({ to: self.peer, from: self.peerObj.id, type: 'ice', callId: self.callId, c: e.candidate }); };
+    pc.onicecandidate = function (e) { if (e.candidate && !window.__NO_DIRECT) post({ to: self.peer, from: self.peerObj.id, type: 'ice', callId: self.callId, c: e.candidate }); };
     pc.onconnectionstatechange = function () { if (pc.connectionState === 'failed') self.close(); };
     return pc;
   };
@@ -112,7 +112,7 @@ const SHIM = String(function () {
     else if (m.type === 'gone') { Object.keys(this.conns).forEach(function (k) { var x = self.conns[k]; if (x.peer === m.id && x.open) { x.open = false; x.emit('close'); } }); Object.keys(this.calls).forEach(function (k) { var x = self.calls[k]; if (x.peer === m.id && !x.closed) { x.closed = true; if (x.pc) x.pc.close(); x.emit('close'); } }); }
     else if (m.type === 'offer') { var call = new Call(this, m.from, m.callId); call._offer = m.sdp; call._iceq = []; this.calls[m.callId] = call; this.emit('call', call); }
     else if (m.type === 'answer') { var a = this.calls[m.callId]; if (a) a.pc.setRemoteDescription(m.sdp); }
-    else if (m.type === 'ice') { var b = this.calls[m.callId]; if (b) { if (b._iceq) b._iceq.push(m.c); else if (b.pc) b.pc.addIceCandidate(m.c); } }
+    else if (m.type === 'ice') { if (window.__NO_DIRECT) return; var b = this.calls[m.callId]; if (b) { if (b._iceq) b._iceq.push(m.c); else if (b.pc) b.pc.addIceCandidate(m.c); } }
     else if (m.type === 'hang') { var d = this.calls[m.callId]; if (d && !d.closed) { d.closed = true; if (d.pc) d.pc.close(); d.emit('close'); } }
   };
   Peer.prototype.connect = function (dest) {
@@ -163,7 +163,7 @@ async function newPlayer(browser, base, opts = {}) {
   });
   const page = await ctx.newPage();
   page.errors = [];
-  page.on('pageerror', e => page.errors.push(String(e)));
+  page.on('pageerror', e => page.errors.push(String(e) + (process.env.STACK ? ' @ ' + e.stack : '')));
   page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load resource/.test(m.text())) page.errors.push(m.text()); });
   await page.addInitScript(`(${SHIM})();`);
   await page.addInitScript('window.__TEST__=true;window.TAVOLO_BROKERS=[' + JSON.stringify(base.replace(/^http/, 'ws') + 'mqtt') + '];' + (opts.noDirect ? 'window.__NO_DIRECT=true;' : ''));

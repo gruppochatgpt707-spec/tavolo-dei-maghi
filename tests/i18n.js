@@ -37,7 +37,7 @@ async function leftovers(p) {
     await p.fill('#nameInput', 'Ann'); await p.click('[data-a="solo"]'); await p.waitForSelector('#lobby:not([hidden])'); await sleep(400);
     left = left.concat(await leftovers(p)); await p.screenshot({ path: path.join(OUT, 'i18n-en-lobby.png') });
     await p.evaluate(() => window.__S.core.start());
-    await p.waitForFunction(() => window.__S.view && window.__S.view.phase === 'bid', null, { timeout: 15000 }); await sleep(1500);
+    await p.waitForFunction(() => window.__S.view && ['bid', 'trump'].includes(window.__S.view.phase), null, { timeout: 15000 }).catch(async e => { console.log(await p.evaluate(() => JSON.stringify({ ph: window.__S.view && window.__S.view.phase, paused: window.__S.view && window.__S.view.paused, err: 0 })), p.errors); throw e; }); await sleep(1500);
     left = left.concat(await leftovers(p)); await p.screenshot({ path: path.join(OUT, 'i18n-en-game.png') });
     /* cambio lingua a partita in corso */
     for (const l of ['de', 'fr', 'es']) {

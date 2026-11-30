@@ -21,21 +21,33 @@
     return p;
   }
   function save(patch) { var p = get(); Object.keys(patch).forEach(function (k) { p[k] = patch[k]; }); write(KEY, p); return p; }
+  /* Categorie: all = tutte; humans = gli altri erano tutte persone; mixed = persone e bot; bots = solo bot.
+     legacy = partite con persone registrate prima della divisione (contano solo in "Tutte"). */
+  var CATS = ['all', 'humans', 'mixed', 'bots'];
+  function merge(a, b) {
+    var c = emptyCat();
+    ['games', 'wins', 'points', 'rounds', 'exact', 'places', 'tricks'].forEach(function (k) { c[k] = (a[k] || 0) + (b[k] || 0); });
+    var bs = [a.best, b.best].filter(function (x) { return x !== null && x !== undefined; }), ws = [a.worst, b.worst].filter(function (x) { return x !== null && x !== undefined; });
+    c.best = bs.length ? Math.max.apply(null, bs) : null; c.worst = ws.length ? Math.min.apply(null, ws) : null;
+    c.bestStreak = Math.max(a.bestStreak || 0, b.bestStreak || 0);
+    return c;
+  }
   function stats() {
     var s = read(SKEY);
-    if (!s || !s.real) s = { real: emptyCat(), bots: emptyCat(), recent: [], recorded: [] };
+    if (s && s.real && !s.all) {
+      /* dati della versione precedente: "con giocatori reali" e "contro i bot" */
+      s = { all: merge(s.real, s.bots), humans: emptyCat(), mixed: emptyCat(), bots: s.bots, legacy: s.real, recent: (s.recent || []).map(function (r) { r.kind = r.real ? 'legacy' : 'bots'; return r; }), recorded: s.recorded || [] };
+      write(SKEY, s);
+    }
+    if (!s || !s.all) s = { all: emptyCat(), humans: emptyCat(), mixed: emptyCat(), bots: emptyCat(), legacy: emptyCat(), recent: [], recorded: [] };
     return s;
   }
-
-  /* A fine partita: ogni dispositivo registra i numeri del proprio posto */
-  function recordGame(v) {
-    if (!v || !v.history || !v.history.length || !v.gameId) return null;
-    var s = stats();
-    if (s.recorded.indexOf(v.gameId) >= 0) return null;
-    var me = v.me, real = v.players.some(function (p, i) { return i !== me && !p.bot; });
-    var c = real ? s.real : s.bots;
-    var scores = v.players.map(function (p) { return p.score; }), mine = scores[me];
-    var place = 1 + scores.filter(function (x) { return x > mine; }).length;
+  function kindOf(v) {
+    var me = v.me, others = v.players.filter(function (p, i) { return i !== me; });
+    var bots = others.filter(function (p) { return p.bot; }).length;
+    return bots === others.length ? 'bots' : bots ? 'mixed' : 'humans';
+  }
+  function add(c, v, me, mine, place) {
     c.games++; if (place === 1) c.wins++;
     c.points += mine; c.places += place;
     c.best = c.best === null ? mine : Math.max(c.best, mine);
@@ -44,12 +56,23 @@
       c.rounds++; c.tricks += h.won[me];
       if (h.bids[me] === h.won[me]) { c.exact++; c.streak++; c.bestStreak = Math.max(c.bestStreak, c.streak); } else c.streak = 0;
     });
+  }
+
+  /* A fine partita: ogni dispositivo registra i numeri del proprio posto */
+  function recordGame(v) {
+    if (!v || !v.history || !v.history.length || !v.gameId) return null;
+    var s = stats();
+    if (s.recorded.indexOf(v.gameId) >= 0) return null;
+    var me = v.me, kind = kindOf(v), real = kind !== 'bots';
+    var scores = v.players.map(function (p) { return p.score; }), mine = scores[me];
+    var place = 1 + scores.filter(function (x) { return x > mine; }).length;
+    add(s.all, v, me, mine, place); add(s[kind], v, me, mine, place);
     var top = Math.max.apply(null, scores);
-    s.recent.unshift({ at: Date.now(), real: real, n: v.players.length, place: place, score: mine, winner: v.players[scores.indexOf(top)].name, me: place === 1 });
-    s.recent = s.recent.slice(0, 12);
+    s.recent.unshift({ at: Date.now(), kind: kind, real: real, n: v.players.length, place: place, score: mine, winner: v.players[scores.indexOf(top)].name, me: place === 1 });
+    s.recent = s.recent.slice(0, 20);
     s.recorded.push(v.gameId); s.recorded = s.recorded.slice(-40);
     write(SKEY, s);
-    return { place: place, real: real };
+    return { place: place, real: real, kind: kind };
   }
 
   function avatarURL(av) {
@@ -91,7 +114,7 @@
     write(KEY, data.profile); write(SKEY, data.stats);
     return data.profile;
   }
-  function resetStats() { write(SKEY, { real: emptyCat(), bots: emptyCat(), recent: [], recorded: stats().recorded }); }
+  function resetStats() { write(SKEY, { all: emptyCat(), humans: emptyCat(), mixed: emptyCat(), bots: emptyCat(), legacy: emptyCat(), recent: [], recorded: stats().recorded }); }
 
-  root.Profile = { PRESETS: PRESETS, get: get, save: save, stats: stats, recordGame: recordGame, avatarURL: avatarURL, processPhoto: processPhoto, exportCode: exportCode, importCode: importCode, resetStats: resetStats };
+  root.Profile = { PRESETS: PRESETS, CATS: CATS, kindOf: kindOf, get: get, save: save, stats: stats, recordGame: recordGame, avatarURL: avatarURL, processPhoto: processPhoto, exportCode: exportCode, importCode: importCode, resetStats: resetStats };
 })(typeof self !== 'undefined' ? self : this);

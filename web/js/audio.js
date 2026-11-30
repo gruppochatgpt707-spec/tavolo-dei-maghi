@@ -1,4 +1,4 @@
-/* Suoni: colonna sonora generativa a tema e rumori realistici delle carte, tutto sintetizzato. */
+/* Suoni: un valzer dolce che cambia tonalità con la briscola e rumori realistici delle carte, tutto sintetizzato. */
 (function (root) {
   'use strict';
   var KEY = 'tavolo_settings';
@@ -90,65 +90,112 @@
     n.connect(bp); bp.connect(ng); ng.connect(musicBus);
     [o, o2, lfo].forEach(function (x) { x.start(t); x.stop(t + dur + 0.2); }); n.start(t, Math.random(), dur + 0.1);
   }
-  function pad(notes, t, dur, vol) {
-    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 850; lp.Q.value = 0.4;
-    var g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 1.6); g.gain.setValueAtTime(vol, t + dur - 0.2); g.gain.linearRampToValueAtTime(0.0001, t + dur + 2.2);
+  /* Celesta: campanella morbida e cristallina */
+  function celesta(m, t, vol, dur) {
+    var f = mtof(m), car = ctx.createOscillator(), mod = ctx.createOscillator(), mg = ctx.createGain(), g = ctx.createGain();
+    var o2 = ctx.createOscillator(), g2 = ctx.createGain();
+    car.frequency.value = f; mod.frequency.value = f * 4; o2.frequency.value = f * 2; o2.type = 'sine';
+    mg.gain.setValueAtTime(f * 0.55, t); mg.gain.exponentialRampToValueAtTime(f * 0.02, t + 0.5);
+    var d = Math.max(1.2, dur || 1.8);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(vol * 0.35, t + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    g2.gain.setValueAtTime(0.0001, t); g2.gain.linearRampToValueAtTime(vol * 0.18, t + 0.006); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+    var pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    mod.connect(mg); mg.connect(car.frequency); car.connect(g); o2.connect(g2);
+    var out = musicBus;
+    if (pan) { pan.pan.value = 0.12; pan.connect(musicBus); out = pan; }
+    g.connect(out); g2.connect(out);
+    [car, mod, o2].forEach(function (x) { x.start(t); x.stop(t + d + 0.1); });
+  }
+  /* Archi lontani: triangoli leggermente stonati tra loro, attacco lento, filtrati */
+  function strings(notes, t, dur, vol) {
+    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100; lp.Q.value = 0.3;
+    var g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 1.1); g.gain.setValueAtTime(vol, t + dur - 0.3); g.gain.linearRampToValueAtTime(0.0001, t + dur + 1.4);
     lp.connect(g); g.connect(musicBus);
     notes.forEach(function (m) {
-      [-6, 6].forEach(function (cents) { var o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = cents; o.connect(lp); o.start(t); o.stop(t + dur + 2.4); });
+      [-4, 4].forEach(function (cents) { var o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = mtof(m); o.detune.value = cents; o.connect(lp); o.start(t); o.stop(t + dur + 1.6); });
     });
   }
 
-  /* ---- Colonna sonora: modi e giri d'accordi cambiano con la briscola ---- */
+  /* ---- Colonna sonora: un valzer lento e dolce, in tonalità diverse a seconda della briscola ---- */
   var THEMES = {
-    none: { root: 50, mode: [0, 2, 3, 5, 7, 9, 10], prog: [0, 6, 3, 0] },
-    r: { root: 52, mode: [0, 1, 3, 5, 7, 8, 10], prog: [0, 1, 6, 0] },
-    b: { root: 50, mode: [0, 2, 3, 5, 7, 8, 10], prog: [0, 5, 2, 6] },
-    g: { root: 57, mode: [0, 2, 3, 5, 7, 9, 10], prog: [0, 6, 3, 4] },
-    y: { root: 55, mode: [0, 2, 4, 6, 7, 9, 11], prog: [0, 1, 0, 4] }
+    none: { root: 57, minor: true, prog: [0, 5, 3, 4] },
+    b: { root: 52, minor: true, prog: [0, 5, 3, 4] },
+    r: { root: 50, minor: true, prog: [0, 5, 3, 4] },
+    g: { root: 55, minor: false, prog: [0, 5, 3, 4] },
+    y: { root: 53, minor: false, prog: [0, 5, 3, 4] }
   };
-  var PAT = [[0, 1, 2, 3, 2, 1], [0, 2, 3, 4, 3, 2], [0, null, 2, 3, null, 4], [0, 1, 2, 1, 3, 2]];
-  var EIGHTH = 60 / (66 * 3);
-  var M = { on: false, theme: 'none', want: 'none', next: 0, step: 0, phrase: 0, timer: null, pat: PAT[0], motif: null };
-  function deg(T, d, oct) { var o = Math.floor(d / 7); return T.root + T.mode[((d % 7) + 7) % 7] + 12 * (o + (oct || 0)); }
-  function newMotif() {
-    var rhythms = [[3, 3], [2, 1, 3], [1, 1, 1, 3], [4, 2], [2, 2, 2]], m = [];
-    for (var b = 0; b < 4; b++) {
-      var r = rhythms[Math.floor(Math.random() * rhythms.length)], dd = [], cur = [0, 2, 4][Math.floor(Math.random() * 3)];
-      r.forEach(function (len, k) { dd.push({ len: len, d: k === 0 ? cur : cur + [-1, 1, 2, -2][Math.floor(Math.random() * 4)] }); cur = dd[dd.length - 1].d; });
-      m.push(dd);
-    }
+  var MINOR = [0, 2, 3, 5, 7, 8, 10], MAJOR = [0, 2, 4, 5, 7, 9, 11];
+  /* nota di un grado della scala; sull'accordo di dominante in minore il settimo grado sale di mezzo tono */
+  function deg(T, d, oct, chord) {
+    var sc = T.minor ? MINOR : MAJOR, o = Math.floor(d / 7), k = ((d % 7) + 7) % 7;
+    var m = T.root + sc[k] + 12 * (o + (oct || 0));
+    if (T.minor && k === 6 && chord !== undefined && ((chord % 7) + 7) % 7 === 4) m += 1;
     return m;
   }
+  /* Frasi di 8 battute: per ogni battuta l'accordo (grado) e la melodia come [durata in ottavi, grado] */
+  var PHRASES = {
+    A: { chords: [0, 5, 3, 4, 0, 3, 4, 0], mel: [
+      [[3, 4], [1, 3], [2, 2]], [[2, 2], [2, 0], [2, -2]], [[3, 3], [1, 5], [2, 7]], [[4, 6], [2, 4]],
+      [[3, 4], [1, 3], [2, 2]], [[2, 3], [2, 5], [2, 7]], [[3, 8], [1, 7], [2, 6]], [[6, 7]]] },
+    B: { chords: [0, 5, 3, 4, 0, 5, 4, 0], mel: [
+      [[2, 7], [1, 8], [1, 9], [2, 11]], [[3, 12], [1, 11], [2, 9]], [[2, 10], [2, 9], [2, 7]], [[3, 8], [1, 6], [2, 4]],
+      [[2, 4], [2, 7], [2, 9]], [[3, 9], [1, 8], [2, 7]], [[2, 8], [2, 6], [2, 4]], [[4, 7], [2, null]]] },
+    C: { chords: [5, 2, 3, 4, 5, 2, 3, 4], mel: [
+      [[4, 2], [2, 0]], [[4, 4], [2, 2]], [[2, 3], [2, 5], [2, 7]], [[6, 6]],
+      [[3, 5], [1, 4], [2, 2]], [[3, 4], [1, 2], [2, 1]], [[2, 0], [2, -2], [2, -4]], [[4, -1], [2, 1]]] },
+    I: { chords: [0, 5, 3, 4], mel: null }
+  };
+  var FORM = ['I', 'A', 'B', 'C', 'A', 'I'];
+  var EIGHTH = 60 / (72 * 2);
+  var M = { on: false, theme: 'none', want: 'none', next: 0, step: 0, cycle: 0, timer: null };
+  function sectionAt(bar) {
+    /* posizione nella forma: quale frase e quale battuta */
+    var len = FORM.map(function (k) { return PHRASES[k].chords.length; }), total = len.reduce(function (a, b) { return a + b; }, 0);
+    var b = bar % total, cyc = Math.floor(bar / total);
+    for (var i = 0; i < FORM.length; i++) { if (b < len[i]) return { key: FORM[i], bar: b, idx: i, cycle: cyc }; b -= len[i]; }
+    return { key: 'I', bar: 0, idx: 0, cycle: cyc };
+  }
   function scheduleStep(t) {
-    var T = THEMES[M.theme], s = M.step, inBar = s % 6, bar = Math.floor(s / 6), barInPhrase = bar % 8;
-    if (s % 48 === 0) {
-      M.phrase++;
-      if (M.want !== M.theme) { M.theme = M.want; T = THEMES[M.theme]; }
-      M.pat = PAT[Math.floor(Math.random() * PAT.length)];
-      if (M.phrase % 2 === 0) M.motif = newMotif();
-      if (Math.random() < 0.6) [0, 2, 4].forEach(function (k, i) { bell(deg(T, T.prog[0] + k, 2), t + i * 0.12, 0.018, musicBus); });
+    var s = M.step, e = s % 6, bar = Math.floor(s / 6), sec = sectionAt(bar), P = PHRASES[sec.key];
+    if (e === 0 && sec.bar === 0 && M.want !== M.theme) { M.theme = M.want; }
+    var T = THEMES[M.theme], ch = P.chords[sec.bar], R = Math.random;
+    var tone = function (k, oct) { return deg(T, ch + k, oct, ch); };
+    /* basso e archi all'inizio della battuta */
+    if (e === 0) {
+      pluck(tone(0, -1), t, 0.3, musicBus, 900);
+      strings([tone(0, 0), tone(2, 0), tone(4, 0)], t, EIGHTH * 6, sec.key === 'C' ? 0.03 : 0.022);
     }
-    var section = M.phrase % 4, chordDeg = T.prog[Math.floor(barInPhrase / 2) % 4];
-    if (inBar === 0 && bar % 2 === 0) pad([deg(T, chordDeg, 0), deg(T, chordDeg + 2, 0), deg(T, chordDeg + 4, 0)], t, EIGHTH * 12, section === 3 ? 0.03 : 0.022);
-    if (inBar === 0) pluck(deg(T, chordDeg, -1), t, 0.28, musicBus, 1800);
-    var pat = section === 3 ? PAT[2] : M.pat, k = pat[inBar];
-    if (k !== null && k !== undefined && !(section === 3 && Math.random() < 0.4)) {
-      var tones = [0, 2, 4, 7, 9];
-      var v = (inBar === 0 ? 0.26 : inBar === 3 ? 0.22 : 0.15) * (0.85 + Math.random() * 0.3);
-      pluck(deg(T, chordDeg + tones[k], 1), t + (Math.random() - 0.5) * 0.012, v, musicBus, 3200);
+    /* accompagnamento: arpa a valzer nelle frasi A, arpeggio sciolto nelle altre */
+    if (sec.key === 'A') {
+      if (e === 2 || e === 4) [2, 4].forEach(function (k, j) { pluck(tone(k, 0), t + j * 0.018, 0.11, musicBus, 2000); });
+    } else {
+      var arp = [null, 2, 4, 7, 4, 2][e];
+      if (arp !== null && !(sec.key === 'C' && e % 2)) pluck(tone(arp, 0), t + (R() - 0.5) * 0.01, (e === 3 ? 0.15 : 0.115) * (0.9 + R() * 0.2), musicBus, 2200);
     }
-    if ((section === 1 || section === 2) && M.motif && inBar === 0) {
-      var line = M.motif[barInPhrase % 4], at = t;
-      if (section === 2 && barInPhrase >= 6) line = [{ len: 6, d: chordDeg + (barInPhrase === 7 ? 0 : 2) }];
-      line.forEach(function (n) { if (Math.random() < 0.9) flute(deg(T, n.d, 2), at, n.len * EIGHTH * 0.95, 0.05); at += n.len * EIGHTH; });
+    /* melodia: celesta; nella seconda frase, ai giri dispari, la canta il flauto */
+    if (P.mel && e === 0) {
+      var at = t, line = P.mel[sec.bar], fl = sec.key === 'B' && sec.cycle % 2 === 1;
+      line.forEach(function (n) {
+        if (n[1] !== null) {
+          var m = deg(T, n[1], 1, ch), dur = n[0] * EIGHTH;
+          if (fl) flute(m, at, dur * 0.96, 0.075);
+          else {
+            if (n[0] >= 3 && R() < 0.22) celesta(deg(T, n[1] + 1, 1, ch), at - 0.07, 0.05, 0.8);
+            celesta(m, at, 0.14, dur + 1.2);
+            if (sec.key === 'A' && sec.idx === 4 && n[0] >= 2) celesta(m - 12, at, 0.055, dur + 1);
+          }
+        }
+        at += n[0] * EIGHTH;
+      });
     }
+    /* nell'introduzione qualche nota sospesa di celesta */
+    if (sec.key === 'I' && e === 3 && R() < 0.55) celesta(tone([4, 7, 9][Math.floor(R() * 3)], 1), t, 0.08, 2.2);
   }
   /* Prepara in anticipo, una corda alla volta, i suoni pizzicati del tema: così il calcolo non rallenta il gioco */
   var warmQ = [], warmT = null;
   function warm(theme) {
     var T = THEMES[theme] || THEMES.none;
-    for (var d = 0; d < 14; d++) [-1, 1].forEach(function (o) { var m = deg(T, d, o); if (!plucks[m] && warmQ.indexOf(m) < 0) warmQ.push(m); });
+    for (var d = 0; d < 14; d++) [-1, 0].forEach(function (o) { [0, 4].forEach(function (ch) { var m = deg(T, d, o, ch); if (!plucks[m] && warmQ.indexOf(m) < 0) warmQ.push(m); }); });
     if (warmT) return;
     var step = function () {
       warmT = null; if (!warmQ.length || !ctx) return;
@@ -165,7 +212,7 @@
     start: function () {
       if (!set.music || M.on) return;
       if (!ensure()) return;
-      M.on = true; M.next = ctx.currentTime + 0.3; M.step = 0; M.phrase = -1; M.motif = newMotif();
+      M.on = true; M.next = ctx.currentTime + 0.3; M.step = 0; M.theme = M.want;
       M.timer = setInterval(tick, 120); applyVolumes(); warm(M.want);
     },
     stop: function () { M.on = false; clearInterval(M.timer); if (ctx) applyVolumes(); },
@@ -216,7 +263,7 @@
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(bp); bp.connect(g); g.connect(sfxBus);
   }
-  function chord() { var T = THEMES[M.theme] || THEMES.none; return [0, 2, 4, 7].map(function (k) { return deg(T, T.prog[0] + k, 1); }); }
+  function chord() { var T = THEMES[M.theme] || THEMES.none; return [0, 2, 4, 7].map(function (k) { return deg(T, k, 1); }); }
 
   var SFX = {
     card: function (t) { slide(t, 0.45, 0.085, 3200); tap(t + 0.075, 0.55); },

@@ -1,5 +1,5 @@
 /* Funzionamento senza rete: l'app resta installata e gioca contro i bot anche offline. */
-const VERSION = 'tavolo-c3fe7a119d';
+const VERSION = 'tavolo-a7e2902744';
 const FILES = [
 "./",
 "app.css",

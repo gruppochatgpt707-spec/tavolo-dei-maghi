@@ -96,11 +96,30 @@ t('rifiuta azioni fuori turno', () => {
   assert.equal(E.applyBid(g, wrong, 0).ok, false);
 });
 
+t('variante ultimo Mago: vince l\'ultimo Mago giocato', () => assert.equal(E.trickWinnerEntry(T(['r13', 'W1', 'g2', 'W2']), 'r', true).p, 3));
+t('variante ultimo Mago: un solo Mago vince come sempre', () => assert.equal(E.trickWinnerEntry(T(['r13', 'W1', 'r12']), 'r', true).p, 1));
+t('variante ultimo Mago: chi esce con il Mago può essere superato', () => {
+  const g = E.newGame(3, { lastWizard: true }); E.startRound(g, seeded(3)); E.finishDeal(g);
+  g.phase = 'play'; g.hands = [['W1', 'r2'], ['W2', 'g3'], ['b4', 'y5']]; g.turn = 0; g.leader = 0; g.bids = [1, 1, 0];
+  E.applyPlay(g, 0, 'W1'); E.applyPlay(g, 1, 'W2'); E.applyPlay(g, 2, 'b4');
+  assert.equal(g.trickWinner, 1);
+});
+t('livelli dei bot: scelte sempre valide e diverse tra loro', () => {
+  const seenBids = new Set();
+  for (const level of ['easy', 'normal', 'hard']) for (let s = 1; s <= 30; s++) {
+    const g = E.newGame(4, { plusMinus: true }); for (let r = 0; r < 6; r++) E.startRound(g, seeded(11)); E.finishDeal(g);
+    if (g.phase === 'trump') E.applyTrump(g, g.dealer, E.autoTrump(g, g.dealer, { level, rng: seeded(s) }));
+    const b = E.autoBid(g, g.turn, { level, rng: seeded(s * 7), style: { bias: (s % 5 - 2) / 5, risk: s / 30 } });
+    assert(b >= 0 && b <= g.round); seenBids.add(b);
+  }
+  assert(seenBids.size >= 2, 'previsioni sempre uguali');
+});
+
 // Partite intere: invarianti
 let games = 0;
 for (const n of [3, 4, 5, 6]) for (const pm of [false, true]) for (let s = 1; s <= 60; s++) {
-  const rng = seeded(s * 97 + n);
-  const g = E.newGame(n, { plusMinus: pm, firstDealer: s % n });
+  const rng = seeded(s * 97 + n), lw = s % 3 === 0, level = ['easy', 'normal', 'hard'][s % 3];
+  const g = E.newGame(n, { plusMinus: pm, firstDealer: s % n, lastWizard: lw, blind: s % 4 === 0 });
   E.startRound(g, rng);
   let safety = 0;
   while (g.phase !== 'gameOver') {
@@ -113,12 +132,12 @@ for (const n of [3, 4, 5, 6]) for (const pm of [false, true]) for (let s = 1; s 
     } else if (g.phase === 'trump') {
       assert.equal(E.applyTrump(g, g.dealer, E.autoTrump(g, g.dealer)).ok, true);
     } else if (g.phase === 'bid') {
-      const b = E.autoBid(g, g.turn);
+      const b = E.autoBid(g, g.turn, { level, rng });
       const r = E.applyBid(g, g.turn, b);
       assert.equal(r.ok, true, r.why + ' bid ' + b);
       if (g.phase === 'play' && pm) assert.notEqual(E.bidsSum(g), g.round, 'variante violata');
     } else if (g.phase === 'play') {
-      const c = E.autoPlay(g, g.turn);
+      const c = E.autoPlay(g, g.turn, { level, rng });
       assert(E.legalCards(g, g.turn).includes(c));
       const r = E.applyPlay(g, g.turn, c);
       assert.equal(r.ok, true, r.why);

@@ -48,6 +48,7 @@
       n: n,
       plusMinus: !!opts.plusMinus,
       blind: !!opts.blind,
+      lastWizard: !!opts.lastWizard,
       firstDealer: opts.firstDealer || 0,
       round: 0,
       totalRounds: totalRounds(n),
@@ -89,6 +90,9 @@
     g.bids = fill(g.n, null);
     g.won = fill(g.n, 0);
     g.trick = [];
+    g.seen = [];
+    g.voids = [];
+    for (var vq = 0; vq < g.n; vq++) g.voids.push({});
     g.trickWinner = null;
     g.leader = (g.dealer + 1) % g.n;
     g.turn = g.leader;
@@ -171,10 +175,12 @@
     return hand.filter(function (c) { return suitOf(c) === lead.suit || !isNumber(c); });
   }
 
-  /* Restituisce la voce vincente della presa (anche parziale). */
-  function trickWinnerEntry(trick, trumpSuit) {
+  /* Restituisce la voce vincente della presa (anche parziale).
+     lastWizard: variante in cui vince l'ultimo Mago giocato invece del primo. */
+  function trickWinnerEntry(trick, trumpSuit, lastWizard) {
     var i, best = null;
-    for (i = 0; i < trick.length; i++) if (isWizard(trick[i].c)) return trick[i];
+    if (lastWizard) { for (i = trick.length - 1; i >= 0; i--) if (isWizard(trick[i].c)) return trick[i]; }
+    else for (i = 0; i < trick.length; i++) if (isWizard(trick[i].c)) return trick[i];
     if (trumpSuit) {
       for (i = 0; i < trick.length; i++) {
         if (suitOf(trick[i].c) === trumpSuit && (!best || valueOf(trick[i].c) > valueOf(best.c))) best = trick[i];
@@ -198,10 +204,13 @@
     var at = hand.indexOf(card);
     if (at < 0) return { ok: false, why: 'Questa carta non è nella tua mano.' };
     if (legalCards(g, seat).indexOf(card) < 0) return { ok: false, why: 'Devi seguire il colore richiesto.' };
+    var lead = leadInfo(g.trick);
+    if (!lead.free && suitOf(card) !== lead.suit && isNumber(card) && g.voids) g.voids[seat][lead.suit] = true;
     hand.splice(at, 1);
     g.trick.push({ p: seat, c: card });
+    if (g.seen) g.seen.push(card);
     if (g.trick.length === g.n) {
-      g.trickWinner = trickWinnerEntry(g.trick, g.trumpSuit).p;
+      g.trickWinner = trickWinnerEntry(g.trick, g.trumpSuit, g.lastWizard).p;
       g.phase = 'trickEnd';
     } else {
       g.turn = (g.turn + 1) % g.n;
@@ -258,47 +267,140 @@
     return w;
   }
 
-  /* ---- Scelte automatiche: bot, tempo scaduto, giocatore disconnesso ---- */
+  /* ---- Scelte automatiche: bot, tempo scaduto, giocatore disconnesso ----
+     o.level: 'easy' | 'normal' | 'hard'
+     o.style: { bias, risk } diverso per ogni bot: c'è chi prevede largo e chi stretto, chi rischia e chi no
+     o.rng: casualità, così le scelte non sono sempre le stesse */
+  var LEVELS = {
+    easy: { noise: 0.7, slip: 0.12, look: false, read: false, spread: 2.2 },
+    normal: { noise: 0.3, slip: 0.02, look: true, read: false, spread: 0.9 },
+    hard: { noise: 0.16, slip: 0, look: true, read: true, spread: 0.45 }
+  };
+  function cfg(o) {
+    o = o || {};
+    var st = o.style || {};
+    return {
+      L: LEVELS[o.level] || LEVELS.normal, level: LEVELS[o.level] ? o.level : 'normal', rng: o.rng || Math.random,
+      bias: typeof st.bias === 'number' ? st.bias : 0, risk: typeof st.risk === 'number' ? st.risk : 0.5
+    };
+  }
+  /* rumore con media 0 e deviazione circa 1 */
+  function gauss(r) { return (r() + r() + r() - 1.5) * 2; }
+  function pickBest(list, score) {
+    var best = null, bs = -Infinity;
+    list.forEach(function (x) { var v = score(x); if (v > bs) { bs = v; best = x; } });
+    return best;
+  }
 
-  function autoTrump(g, seat) {
-    var count = { y: 0, r: 0, g: 0, b: 0 };
+  function autoTrump(g, seat, o) {
+    var C = cfg(o), count = { y: 0, r: 0, g: 0, b: 0 };
     g.hands[seat].forEach(function (c) { var s = suitOf(c); if (s) count[s] += 1 + valueOf(c) / 13; });
-    return SUITS.slice().sort(function (a, b) { return count[b] - count[a]; })[0];
+    if (C.L.slip && C.rng() < C.L.slip * 1.5) return SUITS[Math.floor(C.rng() * 4)];
+    return pickBest(SUITS, function (s) { return count[s] + C.rng() * C.L.noise * 0.6; });
+  }
+
+  /* carte che questo posto non ha ancora visto in questa mano */
+  function unseenFor(g, seat) {
+    var known = {};
+    (g.hands[seat] || []).forEach(function (c) { known[c] = 1; });
+    (g.seen || []).forEach(function (c) { known[c] = 1; });
+    g.trick.forEach(function (e) { known[e.c] = 1; });
+    if (g.trumpCard) known[g.trumpCard] = 1;
+    return buildDeck().filter(function (c) { return !known[c]; });
+  }
+  function hasSome(k, U, h) { return k <= 0 || U <= 0 ? 0 : 1 - Math.pow(Math.max(0, 1 - k / U), h); }
+
+  /* Probabilità che la carta, giocata adesso, vinca la presa */
+  function winChance(g, seat, card, C) {
+    var trick = g.trick.concat([{ p: seat, c: card }]);
+    if (trickWinnerEntry(trick, g.trumpSuit, g.lastWizard).p !== seat) return 0;
+    var later = g.n - trick.length;
+    if (!later) return 1;
+    if (isWizard(card) && !g.lastWizard) return 1;
+    if (isJester(card)) return 0.02;
+    if (!C.L.look) return 0.45 + 0.4 * power(card, g.trumpSuit) / 100;
+    var unseen = unseenFor(g, seat), U = unseen.length || 1;
+    var lead = leadInfo(trick), t = g.trumpSuit, wiz = 0, hiTrump = 0, hiLead = 0, leadLeft = 0;
+    var cardTrump = !isWizard(card) && t && suitOf(card) === t;
+    unseen.forEach(function (c) {
+      if (isWizard(c)) { wiz++; return; }
+      if (!isNumber(c) || isWizard(card)) return;
+      if (t && suitOf(c) === t && (!cardTrump || valueOf(c) > valueOf(card))) hiTrump++;
+      if (lead.suit && suitOf(c) === lead.suit) { leadLeft++; if (!cardTrump && suitOf(card) === lead.suit && valueOf(c) > valueOf(card)) hiLead++; }
+    });
+    var win = 1;
+    for (var k = 1; k <= later; k++) {
+      var q = (seat + k) % g.n, h = (g.hands[q] || []).length;
+      if (!h) continue;
+      /* un Mago non si spende su ogni presa: con tante carte in mano lo si tiene per dopo */
+      var pWiz = hasSome(wiz, U, h) * Math.min(1, 2.5 / h), pThreat;
+      if (isWizard(card)) pThreat = pWiz;
+      else if (cardTrump || !lead.suit || lead.suit === t) pThreat = pWiz + hasSome(hiTrump, U, h);
+      else {
+        var known = g.voids && g.voids[q] && g.voids[q][lead.suit];
+        var pVoid = known ? 1 : Math.pow(Math.max(0, 1 - leadLeft / U), h);
+        pThreat = pWiz + pVoid * hasSome(hiTrump, U, h) + (known ? 0 : hasSome(hiLead, U, h));
+      }
+      /* chi ha già fatto le sue prese cerca di non prenderne altre */
+      var willing = 0.72;
+      if (C.L.read && g.bids[q] !== null && g.bids[q] !== undefined) willing = g.bids[q] - g.won[q] > 0 ? 0.92 : 0.3;
+      win *= 1 - Math.min(1, pThreat) * willing;
+    }
+    return win;
   }
 
   function estimateTricks(g, seat) {
-    var t = g.trumpSuit, est = 0;
-    var crowd = 4 / g.n; /* più giocatori, carte alte meno sicure */
-    g.hands[seat].forEach(function (c) {
-      if (isWizard(c)) est += 0.95;
+    var t = g.trumpSuit, est = 0, hand = g.hands[seat], crowd = 4 / g.n, len = {};
+    hand.forEach(function (c) { var s = suitOf(c); if (s) len[s] = (len[s] || 0) + 1; });
+    hand.forEach(function (c) {
+      var v = valueOf(c), s = suitOf(c);
+      if (isWizard(c)) est += g.lastWizard ? 0.8 : 0.95;
       else if (isJester(c)) est += 0;
-      else if (suitOf(c) === t) est += valueOf(c) >= 10 ? 0.8 : valueOf(c) >= 6 ? 0.45 : 0.22;
-      else if (valueOf(c) === 13) est += 0.6 * crowd;
-      else if (valueOf(c) === 12) est += 0.38 * crowd;
-      else if (valueOf(c) === 11) est += 0.18 * crowd;
+      else if (s === t) est += v >= 12 ? 0.86 : v >= 9 ? 0.6 : v >= 6 ? 0.38 : 0.2;
+      else {
+        var cut = len[s] >= 4 ? 0.7 : 1; /* colori lunghi: prima o poi qualcuno taglia */
+        if (v === 13) est += 0.62 * crowd * cut;
+        else if (v === 12) est += 0.38 * crowd * cut;
+        else if (v === 11) est += 0.18 * crowd * cut;
+      }
     });
+    if (t && len[t] >= 3) est += (len[t] - 2) * 0.22;
+    if (t && len[t] && hand.length >= 5) SUITS.forEach(function (s) { if (s !== t && !len[s]) est += 0.25; });
     return est;
   }
 
   /* Variante alla cieca: nella prima mano ognuno vede le carte degli altri ma non la propria */
   function blindNow(g) { return !!(g && g.blind && g.round === 1); }
-  function blindBid(g, seat) {
+  function blindBid(g, seat, C) {
     var others = [];
     g.hands.forEach(function (h, i) { if (i !== seat && h.length) others.push(h[0]); });
     g.trick.forEach(function (e) { if (e.p !== seat) others.push(e.c); });
-    if (others.some(isWizard)) return 0;
-    var strong = others.filter(function (c) { return !isJester(c) && (suitOf(c) === g.trumpSuit || valueOf(c) >= 9); }).length;
-    return strong === 0 ? 1 : 0;
+    if (others.some(isWizard) && !g.lastWizard) return 0;
+    var strong = others.filter(function (c) { return !isJester(c) && (suitOf(c) === g.trumpSuit || valueOf(c) >= 9 || isWizard(c)); }).length;
+    var p = strong === 0 ? 0.62 : strong === 1 ? 0.3 : 0.12;
+    p += C.bias * 0.15 + (C.rng() - 0.5) * C.L.noise * 0.3;
+    return p >= 0.5 ? 1 : 0;
   }
-  function autoBid(g, seat) {
+  function autoBid(g, seat, o) {
+    var C = cfg(o), forb = forbiddenBid(g), b;
     if (blindNow(g)) {
-      var bb = blindBid(g, seat), fb = forbiddenBid(g);
-      return fb === bb ? 1 - bb : bb;
+      b = blindBid(g, seat, C);
+      return forb === b ? 1 - b : b;
     }
-    var b = Math.min(g.round, Math.max(0, Math.round(estimateTricks(g, seat))));
-    var forb = forbiddenBid(g);
-    if (forb === b) b = b > 0 ? b - 1 : b + 1;
-    if (b > g.round) b = g.round - 1;
+    var x = estimateTricks(g, seat) + C.bias * 0.6 + gauss(C.rng) * C.L.noise;
+    if (C.L.read) {
+      /* chi prevede dopo tiene conto di quanto hanno già previsto gli altri */
+      var placed = bidsPlaced(g), sum = bidsSum(g);
+      if (placed > 0) {
+        var expected = g.round * placed / g.n;
+        x += Math.max(-0.5, Math.min(0.4, (expected - sum) * 0.18));
+      }
+    }
+    x = Math.max(0, Math.min(g.round, x));
+    if (C.level === 'hard') b = Math.round(x);
+    else { b = Math.floor(x); if (C.rng() < x - b) b++; }
+    b = Math.max(0, Math.min(g.round, b));
+    if (forb === b) b = (x > b && b < g.round) || b === 0 ? b + 1 : b - 1;
     return b;
   }
 
@@ -309,22 +411,30 @@
   }
 
   function wouldWin(g, seat, card) {
-    return trickWinnerEntry(g.trick.concat([{ p: seat, c: card }]), g.trumpSuit).p === seat;
+    return trickWinnerEntry(g.trick.concat([{ p: seat, c: card }]), g.trumpSuit, g.lastWizard).p === seat;
   }
 
-  function autoPlay(g, seat) {
-    var legal = legalCards(g, seat);
-    var byPower = legal.slice().sort(function (a, b) { return power(a, g.trumpSuit) - power(b, g.trumpSuit); });
-    var need = (g.bids[seat] || 0) - g.won[seat];
-    var leading = g.trick.length === 0;
+  function autoPlay(g, seat, o) {
+    var C = cfg(o), r = C.rng, legal = legalCards(g, seat);
+    if (legal.length <= 1) return legal[0];
+    if (C.L.slip && r() < C.L.slip) return legal[Math.floor(r() * legal.length)];
+    var t = g.trumpSuit, need = (g.bids[seat] || 0) - g.won[seat], left = g.hands[seat].length;
+    var opts = legal.map(function (c) { return { c: c, w: winChance(g, seat, c, C), p: power(c, t), z: gauss(r) * C.L.spread }; });
     if (need > 0) {
-      if (leading) return byPower[byPower.length - 1];
-      var win = byPower.filter(function (c) { return wouldWin(g, seat, c); });
-      return win.length ? win[0] : byPower[0];
+      if (need >= left) return pickBest(opts, function (x) { return x.w * 100 - x.p * 0.05 + x.z * 0.2; }).c;
+      var thr = (C.level === 'hard' ? 0.4 : 0.35) - (C.risk - 0.5) * 0.25;
+      /* più prese mancano rispetto alle carte, più conviene accontentarsi di una buona occasione */
+      thr -= Math.min(0.25, (need / left) * 0.3);
+      var good = opts.filter(function (x) { return x.w >= thr; });
+      if (good.length) return pickBest(good, function (x) { return -x.p + x.w * 10 + x.z; }).c;
+      var any = opts.filter(function (x) { return x.w > 0.2; });
+      if (any.length && g.trick.length) return pickBest(any, function (x) { return -x.p + x.z; }).c;
+      return pickBest(opts, function (x) { return -x.p + x.z; }).c;
     }
-    if (leading) return byPower[0];
-    var lose = byPower.filter(function (c) { return !wouldWin(g, seat, c); });
-    return lose.length ? lose[lose.length - 1] : byPower[0];
+    /* prese già fatte: si cerca di perdere, liberandosi delle carte pericolose */
+    var minW = Math.min.apply(null, opts.map(function (x) { return x.w; }));
+    var safe = opts.filter(function (x) { return x.w <= minW + 0.06; });
+    return pickBest(safe, function (x) { return x.p + x.z; }).c;
   }
 
   return {
@@ -336,6 +446,7 @@
     applyBid: applyBid, bidsPlaced: bidsPlaced, bidsSum: bidsSum, forbiddenBid: forbiddenBid,
     leadInfo: leadInfo, legalCards: legalCards, trickWinnerEntry: trickWinnerEntry, applyPlay: applyPlay,
     scoreFor: scoreFor, collectTrick: collectTrick, nextRound: nextRound, winners: winners,
-    autoTrump: autoTrump, autoBid: autoBid, autoPlay: autoPlay, power: power, blindNow: blindNow
+    autoTrump: autoTrump, autoBid: autoBid, autoPlay: autoPlay, power: power, blindNow: blindNow,
+    winChance: function (g, seat, card, o) { return winChance(g, seat, card, cfg(o)); }, LEVELS: Object.keys(LEVELS)
   };
 });
