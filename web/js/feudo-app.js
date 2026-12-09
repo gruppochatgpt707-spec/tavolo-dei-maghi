@@ -361,7 +361,7 @@
   }
 
   /* ------------ Tavolo: disegno con zoom e spostamento ------------ */
-  var cv = $('#board'), ctx = cv.getContext('2d'), DPR = 1, W = 0, H = 0, TS = 92;
+  var cv = $('#board'), ctx = cv.getContext('2d'), DPR = 1, W = 0, H = 0, TS = 104;
   var cam = { x: 0, y: 0, z: 1, tx: null, ty: null, tz: null };
   var fx = [], glows = [], drops = {}, dirty = true, bgPat = null;
   function isWide() { return window.innerWidth >= 900 && window.innerHeight >= 560; }
@@ -640,8 +640,8 @@
     if (!$('#ovSheet').hidden) renderSheet();
     if (!$('#ovLeft').hidden) renderLeft();
     if (v.phase === 'gameOver' && (!prev || prev.phase !== 'gameOver')) {
-      var finals = (v.events || []).filter(function (e) { return e.final && e.id > (S.endEv || 0); }).length;
-      setTimeout(function () { renderEnd(v); }, fresh ? 100 : Math.min(6000, 900 + finals * 420));
+      if (fresh || !prev) setTimeout(function () { renderEnd(v); }, 100);
+      else startShow(v);
       recordStats(v);
     }
     dirty = true;
@@ -721,7 +721,8 @@
     evs.forEach(function (e) {
       if (e.kind === 'discard') { toast(T('Una tessera non si poteva posare da nessuna parte: è stata scartata.')); return; }
       if (e.kind === 'bonus') { toast(T('{n} ha fatto crescere la costruzione del suo costruttore: gioca ancora!', { n: v.players[e.by].name })); sfx('good'); return; }
-      var delay = e.final ? 600 + k * 420 : k * 180; k++;
+      if (e.final) { S.endEv = Math.max(S.endEv || 0, e.id); return; }
+      var delay = k * 180; k++;
       var color = e.win && e.win.length === 1 ? v.players[e.win[0]].hue : '#ffe9ad';
       if (e.win && e.win.length) {
         fx.push({ x: e.at[0], y: e.at[1], text: '+' + e.pts, color: e.win.length > 1 ? '#ffe9ad' : A.shade(color, 0.35), t0: now + delay, dur: 1700 });
@@ -766,6 +767,80 @@
     $('#leftSub').textContent = T('Restano {n} tessere da pescare. Ti aiuta a capire cosa può ancora uscire.', { n: v.pileLeft });
     $('#leftGrid').innerHTML = ids.map(function (id) { return '<div class="lt"><img src="' + A.thumb(id, 0, 88) + '" alt=""><b>×' + v.left[id] + '</b></div>'; }).join('') || '<p>' + T('Nessuna tessera rimasta.') + '</p>';
   }
+  /* ------------ Il conteggio finale, una categoria alla volta ------------ */
+  var SHOW_STEPS = [
+    ['city', 'Città non completate', 'Ogni città rimasta aperta dà punti a chi la controlla.'],
+    ['road', 'Strade non completate', 'Ogni strada rimasta aperta dà punti a chi la controlla.'],
+    ['cloister', 'Monasteri non completati', 'Ogni monastero dà 1 punto per sé e 1 per ogni tessera intorno.'],
+    ['field', 'Prati', 'Ogni prato dà punti per ogni città completata che tocca.'],
+    ['goods', 'Merci', 'Chi ha più merci di un tipo prende 10 punti.'],
+    ['king', 'Re e brigante', 'Il re vale 1 punto per ogni città completata, il brigante 1 per ogni strada completata.']
+  ];
+  var show = null;
+  function startShow(v) {
+    var fin = v.final || v.players.map(function () { return {}; }), box = $('#fshow');
+    var tot = function (f) { return Object.keys(f || {}).reduce(function (a, k) { return a + (f[k] || 0); }, 0); };
+    var cur = v.players.map(function (p, i) { return p.score - tot(fin[i]); });
+    var allowed = catsFor(v).map(function (c) { return c[0]; });
+    var steps = SHOW_STEPS.filter(function (st) { return allowed.indexOf(st[0]) >= 0 && fin.some(function (f) { return f && f[st[0]] > 0; }); });
+    var evs = (v.events || []).filter(function (e) { return e.final; });
+    if (!steps.length) { setTimeout(function () { renderEnd(v); }, 700); return; }
+    show = { timers: [], v: v, cur: cur.slice() };
+    var order = v.players.map(function (p, i) { return i; });
+    $('#fsRows').innerHTML = order.map(function (i) { var p = v.players[i]; return '<li style="--c:' + p.hue + '" data-i="' + i + '">' + imgTag(p) + '<span class="nm">' + esc(i === v.me ? T('Tu') : p.name) + '</span><em class="fs-add"></em><b class="fs-n">' + cur[i] + '</b></li>'; }).join('');
+    $('#fsTitle').textContent = T('Il conteggio finale');
+    box.hidden = false; requestAnimationFrame(function () { box.classList.add('on'); });
+    fit(false);
+    var t = 500;
+    function at(ms, f) { show.timers.push(setTimeout(f, ms)); }
+    function bump(i, add) {
+      var li = $('#fsRows li[data-i="' + i + '"]'); if (!li) return;
+      var from = show.cur[i], to = from + add, t0 = performance.now(), el = li.querySelector('.fs-n');
+      show.cur[i] = to; li.classList.remove('pop'); void li.offsetWidth; li.classList.add('pop');
+      (function tick() { var k = Math.min(1, (performance.now() - t0) / 450); el.textContent = Math.round(from + (to - from) * k); if (k < 1) requestAnimationFrame(tick); })();
+    }
+    steps.forEach(function (st, si) {
+      var kind = st[0], list = evs.filter(function (e) { return e.kind === kind && e.win && e.win.length; });
+      var gap = list.length ? Math.max(260, Math.min(700, 3600 / list.length)) : 0, base = {};
+      at(t, function () {
+        $('#fsStep').textContent = T(st[1]); $('#fsSub').textContent = T(st[2]);
+        $('#fshow').dataset.step = kind;
+        $$('#fsRows .fs-add').forEach(function (x) { x.textContent = ''; });
+        v.players.forEach(function (p, i) { base[i] = show.cur[i]; });
+        sfx('flip');
+      });
+      t += 700;
+      list.forEach(function (e) {
+        at(t, function () {
+          var now = performance.now(), color = e.win.length === 1 ? v.players[e.win[0]].hue : '#ffe9ad';
+          fx.push({ x: e.at[0], y: e.at[1], text: '+' + e.pts, color: e.win.length > 1 ? '#ffe9ad' : A.shade(color, 0.35), t0: now, dur: 1500 });
+          glows.push({ tiles: e.tiles || [], color: color, t0: now }); dirty = true;
+          e.win.forEach(function (i) { bump(i, e.pts); });
+          sfx('score');
+        });
+        t += gap;
+      });
+      /* a fine categoria i totali esatti (per esempio con il maiale nei prati) */
+      at(t + 200, function () {
+        v.players.forEach(function (p, i) {
+          var add = (fin[i] && fin[i][kind]) || 0, want = base[i] + add;
+          if (want !== show.cur[i]) bump(i, want - show.cur[i]);
+          var li = $('#fsRows li[data-i="' + i + '"] .fs-add'); if (li) li.textContent = add ? '+' + add : '';
+        });
+        if (!list.length) sfx('good');
+      });
+      t += si === steps.length - 1 ? 1500 : 1300;
+    });
+    at(t, function () { $('#fsStep').textContent = T('Totale'); $('#fsSub').textContent = ''; sfx('good'); });
+    at(t + 1300, endShow);
+  }
+  function endShow() {
+    if (!show) return;
+    show.timers.forEach(clearTimeout);
+    var v = show.v; show = null;
+    var box = $('#fshow'); box.classList.remove('on'); setTimeout(function () { box.hidden = true; }, 250);
+    renderEnd(v);
+  }
   function renderEnd(v) {
     if (!S.view || S.view.phase !== 'gameOver') return;
     var w = v.winners || [], me = v.me;
@@ -780,28 +855,15 @@
     sfx(w.indexOf(me) >= 0 ? 'win' : 'end');
   }
 
-  /* ------------ Statistiche del Feudo (sul dispositivo) ------------ */
-  var FS = (function () {
-    var KEY = 'feudo_stats';
-    function empty() { return { games: 0, wins: 0, points: 0, best: null, places: 0, city: 0, road: 0, cloister: 0, field: 0 }; }
-    function get() { var s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (!s || !s.all) s = { all: empty(), humans: empty(), mixed: empty(), bots: empty(), recent: [], recorded: [] }; return s; }
-    function put(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
-    function record(v) {
-      var s = get(); if (!v.gameId || s.recorded.indexOf(v.gameId) >= 0) return null;
-      var me = v.me, others = v.players.filter(function (p, i) { return i !== me; }), bots = others.filter(function (p) { return p.bot; }).length;
-      var kind = bots === others.length ? 'bots' : bots ? 'mixed' : 'humans', P = v.players[me];
-      var place = 1 + v.players.filter(function (p) { return p.score > P.score; }).length;
-      [s.all, s[kind]].forEach(function (c) {
-        c.games++; if (place === 1) c.wins++; c.points += P.score; c.places += place; c.best = c.best === null ? P.score : Math.max(c.best, P.score);
-        ['city', 'road', 'cloister', 'field'].forEach(function (k) { c[k] += (P.cat && P.cat[k]) || 0; });
-      });
-      s.recent.unshift({ at: Date.now(), kind: kind, n: v.players.length, place: place, score: P.score });
-      s.recent = s.recent.slice(0, 20); s.recorded.push(v.gameId); s.recorded = s.recorded.slice(-60);
-      put(s); return { place: place, kind: kind };
-    }
-    return { get: get, record: record, reset: function () { var s = get(); put({ all: empty(), humans: empty(), mixed: empty(), bots: empty(), recent: [], recorded: s.recorded }); } };
-  })();
-  function recordStats(v) { if (!S.recorded[v.gameId]) { S.recorded[v.gameId] = 1; FS.record(v); renderProfileChip(); } }
+  /* Statistiche del Feudo: nel profilo unico della Ludoteca */
+  function recordStats(v) {
+    if (S.recorded[v.gameId]) return; S.recorded[v.gameId] = 1;
+    var me = v.me, others = v.players.filter(function (p, i) { return i !== me; }), bots = others.filter(function (p) { return p.bot; }).length;
+    var kind = bots === others.length ? 'bots' : bots ? 'mixed' : 'humans', P = v.players[me];
+    var place = 1 + v.players.filter(function (p) { return p.score > P.score; }).length, cat = P.cat || {};
+    PR.recordFor('feudo', v.gameId, kind, { score: P.score, place: place, extra: { city: cat.city || 0, road: cat.road || 0, cloister: cat.cloister || 0, field: cat.field || 0 } }, v.players.length);
+    renderProfileChip();
+  }
 
   /* ------------ Chat e reazioni ------------ */
   function lordEl(p) { return $$('#lords .lord')[p]; }
@@ -856,7 +918,7 @@
   window.addEventListener('langchange', function () {
     renderLangPick(); renderQuick(); renderProfileChip(); renderResumeBox();
     if (!$('#ovRules').hidden) renderRules($('#ruleSearch').value);
-    if (!$('#ovProfile').hidden) renderProfile();
+    if (window.LudoProfile && !$('#ovProfile').hidden) LudoProfile.render();
     var v = S.view;
     if (v) { if (v.phase === 'lobby') { $('#expList').dataset.sig = ''; renderLobby(v); } else renderGame(v, v, false); renderVoice(); renderVoiceIcon(); renderChat(); }
   });
@@ -915,29 +977,11 @@
     var p = PR.get();
     $('#pcAva').src = PR.avatarURL(p.av);
     $('#pcName').textContent = p.name || T('Il tuo profilo');
-    var st = FS.get(), g = st.all.games;
-    $('#pcSub').textContent = g ? g + (g === 1 ? T(' partita giocata') : T(' partite giocate')) + ' · ' + st.all.wins + T(' vinte') : T('Foto, nome e statistiche');
+    $('#pcSub').textContent = LudoProfile.summary('feudo');
     if (!$('#nameInput').value && p.name) $('#nameInput').value = p.name;
   }
-  function pct(a, b) { return b ? Math.round(a / b * 100) + '%' : '–'; }
-  function avg(a, b) { return b ? Math.round(a / b) : '–'; }
-  function renderProfile() {
-    var p = PR.get(), st = FS.get(), c = st[S.statTab];
-    $('#prAva').src = PR.avatarURL(p.av);
-    if (document.activeElement !== $('#prName')) $('#prName').value = p.name || '';
-    $('#avGrid').innerHTML = PR.PRESETS.map(function (a) { return '<button class="' + (p.av === 'p:' + a[0] ? 'sel' : '') + '" data-a="pickAvatar" data-v="' + a[0] + '" aria-label="' + T(a[1]) + '" title="' + T(a[1]) + '"><img src="art/avatars/' + a[0] + '.webp" alt="" loading="lazy"></button>'; }).join('');
-    var TABS = { all: 'Tutte le partite, con o senza bot.', humans: 'Partite in cui gli altri al tavolo erano tutti persone.', mixed: 'Partite con altre persone e anche qualche bot.', bots: 'Partite in cui gli altri erano tutti bot.' };
-    $$('#statTabs .tab').forEach(function (b) { var on = b.dataset.k === S.statTab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-    $('#statNote').textContent = T(TABS[S.statTab]);
-    if (!c.games) { $('#statBody').innerHTML = '<p class="hint">' + T('Ancora nessuna partita completa di questo tipo. Le statistiche si aggiornano alla fine di ogni partita.') + '</p>'; return; }
-    var cells = [[c.games, T('partite giocate')], [c.wins, T('vittorie')], [pct(c.wins, c.games), T('partite vinte')], [avg(c.points, c.games), T('punti in media')], [c.best, T('punteggio migliore')], [(c.places / c.games).toFixed(1), T('posizione media')],
-      [avg(c.city, c.games), T('punti medi dalle città')], [avg(c.road, c.games), T('punti medi dalle strade')], [avg(c.cloister, c.games), T('punti medi dai monasteri')], [avg(c.field, c.games), T('punti medi dai prati')]];
-    var recent = st.recent.filter(function (r) { return S.statTab === 'all' || r.kind === S.statTab; });
-    $('#statBody').innerHTML = '<div class="stats">' + cells.map(function (x) { return '<div class="stat"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>' +
-      (recent.length ? '<h3 style="margin-top:12px">' + T('Ultime partite') + '</h3><ul class="recent">' + recent.slice(0, 6).map(function (r) { var d = new Date(r.at); return '<li><span>' + d.toLocaleDateString(I18N.locale(), { day: 'numeric', month: 'short' }) + ' · ' + r.n + ' ' + T('giocatori') + '</span><span>' + (r.place === 1 ? T('Vinta') : T('{n}° posto', { n: r.place })) + ', ' + r.score + ' ' + T('punti') + '</span></li>'; }).join('') + '</ul>' : '');
-  }
   function profileChanged() {
-    renderProfileChip(); renderProfile();
+    renderProfileChip();
     var p = PR.get();
     if (S.view) { S.avatars[(S.view.players[S.view.me] || {}).pid] = p.av; send({ t: 'profile', av: p.av, name: p.name }); }
   }
@@ -991,6 +1035,7 @@
     abbey: function () { S.abbeyMode = !S.abbeyMode; S.sel = null; dirty = true; renderDock(S.view); },
     confirmTile: function () { if (!S.sel) return; send({ t: 'tile', x: S.sel.x, y: S.sel.y, r: S.sel.r, abbey: S.abbeyMode }); S.sel = null; S.abbeyMode = false; },
     fkind: function (b) { S.fkind = b.dataset.k; S.fsel = null; dirty = true; renderDock(S.view); },
+    skipShow: endShow,
     skipFol: function () { S.fsel = null; send({ t: 'fol', skip: true }); },
     confirmFol: function () { if (!S.fsel) return; send({ t: 'fol', f: S.fsel.f, k: S.fkind }); S.fsel = null; },
     zoomIn: function () { goTo(cam.x, cam.y, Math.min(2.6, cam.z * 1.3)); },
@@ -1005,10 +1050,8 @@
     openChat: function () { S.unread = 0; renderChatPip(); renderChat(); openOverlay('#ovChat'); },
     openMenu: function () { $('#exitConfirm').hidden = true; $('#menuList').hidden = false; $('#menuInvite').hidden = !S.view || S.view.solo; openOverlay('#ovMenu'); },
     openSettings: function () { renderSettings(); openOverlay('#ovSettings'); },
-    openProfile: function () { renderProfile(); openOverlay('#ovProfile'); },
-    statTab: function (b) { S.statTab = b.dataset.k; try { localStorage.setItem('feudo_stattab', S.statTab); } catch (e) {} renderProfile(); },
-    pickAvatar: function (b) { PR.save({ av: 'p:' + b.dataset.v }); profileChanged(); },
-    resetStats: function (b) { if (b.dataset.sure) { FS.reset(); delete b.dataset.sure; b.textContent = T('Azzera le statistiche'); renderProfile(); renderProfileChip(); toast(T('Statistiche azzerate.')); } else { b.dataset.sure = '1'; b.textContent = T('Tocca di nuovo per confermare'); } },
+    openProfile: function () { closeTransient(); LudoProfile.open(); },
+
     fullscreen: function () {
       var d = document;
       if (d.fullscreenElement) d.exitFullscreen();
@@ -1057,12 +1100,6 @@
   $('#optTurn').addEventListener('change', function (e) { send({ t: 'opt', k: 'turnSeconds', v: +e.target.value }); });
   $('#codeInput').addEventListener('input', function (e) { e.target.value = e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, ''); });
   $('#nameInput').addEventListener('change', function (e) { var n = e.target.value.trim(); if (n) { PR.save({ name: n }); renderProfileChip(); } });
-  $('#prName').addEventListener('change', function (e) { var n = e.target.value.trim(); if (n) { PR.save({ name: n }); $('#nameInput').value = n; profileChanged(); } });
-  $('#prPhoto').addEventListener('change', function (e) {
-    var f = e.target.files && e.target.files[0];
-    PR.processPhoto(f).then(function (url) { PR.save({ av: url }); profileChanged(); toast(T('Foto aggiornata.')); }).catch(function (err) { toast(err.message, true); });
-    e.target.value = '';
-  });
   [['#setMusic', 'music'], ['#setSfx', 'sfx'], ['#setFx', 'fx'], ['#setVib', 'vibrate']].forEach(function (x) { $(x[0]).addEventListener('change', function (e) { SND.set(x[1], e.target.checked); renderSettings(); }); });
   [['#setMusicVol', 'musicVol'], ['#setSfxVol', 'sfxVol']].forEach(function (x) { $(x[0]).addEventListener('input', function (e) { SND.set(x[1], +e.target.value); }); });
   $('#setSfxVol').addEventListener('change', function () { sfx('tile'); });
@@ -1111,6 +1148,7 @@
     renderResumeBox();
     resizeBoard();
     if (window.Hub) window.Hub.init('feudo');
+    LudoProfile.init({ game: 'feudo', onChange: function () { $('#nameInput').value = PR.get().name || $('#nameInput').value; profileChanged(); } });
     if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname !== 'localhost' && !window.Capacitor && !PREVIEW) navigator.serviceWorker.register('sw.js').catch(function () {});
   }
   boot();

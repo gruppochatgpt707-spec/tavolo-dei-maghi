@@ -399,6 +399,31 @@ body:not(.wide) .seat.pk-l .peek { right: calc(50% + var(--av) / 2 + 16px); }
 .stat span { font-size: .86rem; opacity: .8; }
 .recent { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: .92rem; }
 .recent li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px dashed rgba(70, 40, 14, .35); }
+.lprof { display: flex; flex-direction: column; gap: 10px; }
+.lp-head { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.lp-id { flex: 1 1 220px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; min-width: 0; }
+.lp-id .field { width: 100%; }
+.lp-groups { display: flex; flex-direction: column; gap: 10px; }
+.lp-group h4 { margin: 0 0 4px; font: 700 .95rem/1.2 var(--head); opacity: .85; }
+.lp-row { display: flex; gap: 10px; overflow-x: auto; padding: 6px 4px 8px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.lp-av { flex: none; width: 76px; border: 0; padding: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--ink); scroll-snap-align: start; }
+.lp-av img { width: 68px; height: 68px; border-radius: 12px; display: block; object-fit: cover; box-shadow: 0 0 0 2px #2c1c0e, 0 3px 8px rgba(0, 0, 0, .25); transition: transform .15s, box-shadow .15s; }
+.lp-av span { font-size: .72rem; line-height: 1.1; text-align: center; opacity: .8; max-width: 76px; }
+.lp-av:hover img, .lp-av:focus-visible img { transform: scale(1.07); }
+.lp-av.sel img { box-shadow: 0 0 0 2.5px #2c1c0e, 0 0 0 6px #7a1f0e, 0 3px 8px rgba(0, 0, 0, .3); }
+.lp-av.sel span { font-weight: 700; opacity: 1; }
+.lp-games { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.lp-game { border: 0; padding: 0 0 8px; border-radius: 8px; overflow: hidden; cursor: pointer; background: rgba(70, 40, 14, .1); color: var(--ink); display: flex; flex-direction: column; text-align: left; box-shadow: inset 0 0 0 1.5px rgba(70, 40, 14, .35); }
+.lp-game img { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; display: block; opacity: .7; transition: opacity .15s; }
+.lp-game b { font: 700 .9rem/1.15 var(--head); padding: 6px 8px 0; }
+.lp-game span { font-size: .78rem; opacity: .75; padding: 0 8px; }
+.lp-game.on { box-shadow: inset 0 0 0 2.5px #7a1f0e; background: rgba(122, 31, 14, .1); }
+.lp-game.on img { opacity: 1; }
+.lp-send { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 12px; border-radius: 8px; background: rgba(70, 40, 14, .1); }
+.lp-code { font: 800 2.2rem/1 var(--body); letter-spacing: .12em; font-variant-numeric: lining-nums tabular-nums; }
+.lp-msg { min-height: 1.3em; margin: 0; font-weight: 700; }
+.lp-msg.bad { color: #9a1f12; }
+@media (max-width: 520px) { .lp-games { grid-template-columns: 1fr; } .lp-game { flex-direction: row; align-items: center; padding: 0; } .lp-game img { width: 96px; aspect-ratio: 16 / 9; } .lp-game b { flex: 1; padding: 6px 8px; } .lp-game span { padding-right: 10px; } }
 .backup summary { cursor: pointer; font-weight: 700; font-family: var(--head); }
 .backup { display: flex; flex-direction: column; gap: 8px; }
 .backup[open] > *:not(summary) { margin-top: 8px; }
@@ -522,6 +547,9 @@ body.wide .sumchip { display: none; }
   transform: translateX(-104%); transition: transform .26s cubic-bezier(.2, .8, .3, 1); box-shadow: 6px 0 24px rgba(0, 0, 0, .45); }
 .hub.open .hub-panel { transform: none; }
 .hub-panel h2 { font-size: 1.7rem; padding-right: 34px; }
+.hub-brand { display: flex; align-items: center; gap: 10px; padding-right: 34px; font-family: var(--display, serif); font-size: 1.05rem; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
+.hub-brand img { width: 34px; height: 34px; border-radius: 9px; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+.hub-brand + h2 { margin-top: -4px; }
 .hub-list { display: flex; flex-direction: column; gap: 12px; }
 .hub-card { position: relative; display: block; text-align: left; border: 0; padding: 0; cursor: pointer; border-radius: 10px; overflow: hidden; background: var(--bg); color: var(--fg); box-shadow: 0 4px 14px rgba(30, 20, 5, .45), inset 0 0 0 2px rgba(227, 180, 85, .5); transition: transform .15s; }
 .hub-card:hover, .hub-card:focus-visible { transform: translateY(-2px) scale(1.01); }

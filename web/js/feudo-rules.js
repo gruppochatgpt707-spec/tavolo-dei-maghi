@@ -56,8 +56,8 @@
       { t: 'Tessere rimaste', a: 'Il pulsante con i quadrati mostra quante tessere di ogni tipo restano nel mucchio, per decidere meglio.', k: 'tessere rimaste mucchio contare' },
       { t: 'Tempo per il turno', a: 'Di base 1 minuto per turno, modificabile in sala d\'attesa. Se il tempo scade, la tessera viene posata in automatico.', k: 'tempo limite minuto timer automatico' },
       { t: 'Bot e pausa', a: 'In sala d\'attesa puoi aggiungere bot e sceglierne il livello: Facile, Medio o Difficile. Contro soli bot puoi mettere in pausa con il pulsante con le due barre.', k: 'bot livello facile medio difficile pausa' },
-      { t: 'Partita online e voce', a: 'Come nel Tavolo dei Maghi: crei la partita e dai il codice agli amici, oppure cerchi giocatori online. La chat vocale funziona allo stesso modo. Il dispositivo che crea la partita deve restare acceso.', k: 'online codice amici voce ricerca globale connessione' },
-      { t: 'Gli altri giochi', a: 'Dalla pagina iniziale, le tre linee in alto a sinistra aprono l\'elenco dei giochi. Profilo, nome e lingua valgono per tutti; le statistiche sono separate per gioco.', k: 'altri giochi menu tre linee maghi wizard' }
+      { t: 'Partita online e voce', a: 'Crei la partita e dai il codice di 5 caratteri agli amici, oppure tocchi «Cerca giocatori online» per giocare con altre persone. Con la chat vocale vi sentite mentre giocate. Il dispositivo che crea la partita deve restare acceso.', k: 'online codice amici voce ricerca globale connessione' },
+      { t: 'Gli altri giochi', a: 'Dalla pagina iniziale, le tre linee in alto a sinistra aprono la Ludoteca, con tutti i giochi. Il profilo è uno solo: nome, immagine e lingua valgono ovunque, e nel profilo scegli di quale gioco vedere le statistiche.', k: 'altri giochi menu tre linee ludoteca profilo' }
     ]}
   ];
 })(typeof self !== 'undefined' ? self : this);

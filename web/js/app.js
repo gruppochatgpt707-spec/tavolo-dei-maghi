@@ -1026,7 +1026,7 @@
   function onLangChange() {
     renderLangPick(); renderQuick(); renderProfileChip(); renderResumeBox(); renderHomeFan();
     if (!$('#ovRules').hidden) renderRules($('#ruleSearch').value);
-    if (!$('#ovProfile').hidden) renderProfile();
+    if (window.LudoProfile && !$('#ovProfile').hidden) LudoProfile.render();
     var v = S.view;
     if (v) {
       if (v.phase === 'lobby') renderLobby(v);
@@ -1104,29 +1104,11 @@
     var p = PR.get();
     $('#pcAva').src = PR.avatarURL(p.av);
     $('#pcName').textContent = p.name || T('Il tuo profilo');
-    var st = PR.stats(), g = st.all.games;
-    $('#pcSub').textContent = g ? g + (g === 1 ? T(' partita giocata') : T(' partite giocate')) + ' · ' + st.all.wins + T(' vinte') : T('Foto, nome e statistiche');
+    $('#pcSub').textContent = LudoProfile.summary('maghi');
     if (!$('#nameInput').value && p.name) $('#nameInput').value = p.name;
   }
-  function pct(a, b) { return b ? Math.round(a / b * 100) + '%' : '–'; }
-  function renderProfile() {
-    var p = PR.get(), st = PR.stats(), c = st[S.statTab];
-    $('#prAva').src = PR.avatarURL(p.av);
-    if (document.activeElement !== $('#prName')) $('#prName').value = p.name || '';
-    $('#avGrid').innerHTML = PR.PRESETS.map(function (a) { return '<button class="' + (p.av === 'p:' + a[0] ? 'sel' : '') + '" data-a="pickAvatar" data-v="' + a[0] + '" aria-label="' + T(a[1]) + '" title="' + T(a[1]) + '"><img src="art/avatars/' + a[0] + '.webp" alt="" loading="lazy"></button>'; }).join('');
-    var TABS = { all: 'Tutte le partite, con o senza bot.', humans: 'Partite in cui gli altri al tavolo erano tutti persone.', mixed: 'Partite con altre persone e anche qualche bot.', bots: 'Partite in cui gli altri erano tutti bot.' };
-    $$('#statTabs .tab').forEach(function (b) { var on = b.dataset.k === S.statTab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-    var note = T(TABS[S.statTab]);
-    if (S.statTab === 'all' && st.legacy && st.legacy.games) note += ' ' + T('Le {n} partite con altre persone giocate prima della divisione contano solo qui.', { n: st.legacy.games });
-    $('#statNote').textContent = note;
-    var recent = st.recent.filter(function (r) { var k = r.kind || (r.real ? 'legacy' : 'bots'); return S.statTab === 'all' || k === S.statTab; });
-    if (!c.games) { $('#statBody').innerHTML = '<p class="hint">' + (S.statTab === 'bots' ? T('Ancora nessuna partita completa contro i bot. Prova dalla pagina iniziale con «Prova contro i bot».') : T('Ancora nessuna partita completa di questo tipo. Le statistiche si aggiornano alla fine di ogni partita.')) + '</p>'; return; }
-    var cells = [[c.games, T('partite giocate')], [c.wins, 'vittorie'], [pct(c.wins, c.games), T('partite vinte')], [Math.round(c.points / c.games), T('punti in media')], [c.best, T('punteggio migliore')], [pct(c.exact, c.rounds), T('previsioni esatte')], [c.bestStreak, T('previsioni esatte di fila (record)')], [(c.places / c.games).toFixed(1), T('posizione media')]];
-    $('#statBody').innerHTML = '<div class="stats">' + cells.map(function (x) { return '<div class="stat"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>' +
-      (recent.length ? T('<h3 style="margin-top:12px">Ultime partite</h3><ul class="recent">') + recent.slice(0, 6).map(function (r) { var d = new Date(r.at); return '<li><span>' + d.toLocaleDateString(I18N.locale(), { day: 'numeric', month: 'short' }) + ' · ' + r.n + T(' giocatori</span><span>') + (r.place === 1 ? T('Vinta') : T('{n}° posto', { n: r.place })) + ', ' + r.score + T(' punti</span></li>'); }).join('') + '</ul>' : '');
-  }
   function profileChanged() {
-    renderProfileChip(); renderProfile();
+    renderProfileChip();
     var p = PR.get();
     if (S.view) { S.avatars[(S.view.players[S.view.me] || {}).pid] = p.av; send({ t: 'profile', av: p.av, name: p.name }); }
   }
@@ -1195,12 +1177,8 @@
     openChat: function () { S.unread = 0; renderChatPip(); renderChat(); openOverlay('#ovChat'); },
     openMenu: function () { $('#exitConfirm').hidden = true; $('#menuList').hidden = false; $('#menuInvite').hidden = !S.view || S.view.solo; openOverlay('#ovMenu'); },
     openSettings: function () { renderSettings(); openOverlay('#ovSettings'); },
-    openProfile: function () { renderProfile(); openOverlay('#ovProfile'); },
-    statTab: function (b) { S.statTab = b.dataset.k; try { localStorage.setItem('tavolo_stattab', S.statTab); } catch (e) {} renderProfile(); },
-    pickAvatar: function (b) { PR.save({ av: 'p:' + b.dataset.v }); profileChanged(); },
-    exportProfile: function () { copyText(PR.exportCode(), T('Profilo copiato: incollalo sull\'altro dispositivo.')); },
-    importProfile: function () { try { PR.importCode($('#importBox').value); $('#importBox').value = ''; profileChanged(); toast(T('Profilo caricato.')); } catch (e) { toast(T(e.message), true); } },
-    resetStats: function (b) { if (b.dataset.sure) { PR.resetStats(); delete b.dataset.sure; b.textContent = T('Azzera le statistiche'); renderProfile(); renderProfileChip(); toast(T('Statistiche azzerate.')); } else { b.dataset.sure = '1'; b.textContent = T('Tocca di nuovo per confermare'); } },
+    openProfile: function () { closeTransient(); LudoProfile.open(); },
+
     fullscreen: function () {
       var d = document;
       if (d.fullscreenElement) d.exitFullscreen();
@@ -1247,12 +1225,6 @@
   $('#optBid').addEventListener('change', function (e) { send({ t: 'opt', k: 'bidSeconds', v: +e.target.value }); });
   $('#codeInput').addEventListener('input', function (e) { e.target.value = e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, ''); });
   $('#nameInput').addEventListener('change', function (e) { var n = e.target.value.trim(); if (n) { PR.save({ name: n }); renderProfileChip(); } });
-  $('#prName').addEventListener('change', function (e) { var n = e.target.value.trim(); if (n) { PR.save({ name: n }); $('#nameInput').value = n; profileChanged(); } });
-  $('#prPhoto').addEventListener('change', function (e) {
-    var f = e.target.files && e.target.files[0];
-    PR.processPhoto(f).then(function (url) { PR.save({ av: url }); profileChanged(); toast(T('Foto aggiornata.')); }).catch(function (err) { toast(err.message, true); });
-    e.target.value = '';
-  });
   [['#setMusic', 'music'], ['#setSfx', 'sfx'], ['#setFx', 'fx'], ['#setVib', 'vibrate']].forEach(function (x) { $(x[0]).addEventListener('change', function (e) { SND.set(x[1], e.target.checked); renderSettings(); }); });
   [['#setMusicVol', 'musicVol'], ['#setSfxVol', 'sfxVol']].forEach(function (x) { $(x[0]).addEventListener('input', function (e) { SND.set(x[1], +e.target.value); }); });
   $('#setSfxVol').addEventListener('change', function () { sfx('card'); });
@@ -1313,6 +1285,7 @@
     applyLayoutMode();
     try { localStorage.setItem('tavolo_lastgame', 'maghi'); } catch (e) {}
     if (window.Hub) window.Hub.init('maghi');
+    LudoProfile.init({ game: 'maghi', onChange: function () { $('#nameInput').value = PR.get().name || $('#nameInput').value; profileChanged(); } });
     if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname !== 'localhost' && !window.Capacitor && !PREVIEW) navigator.serviceWorker.register('sw.js').catch(function () {});
   }
   boot();

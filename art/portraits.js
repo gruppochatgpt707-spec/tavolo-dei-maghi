@@ -1,0 +1,94 @@
+/* Ritratti per il profilo: personaggi del Feudo e di Sabbie dell'Impero, disegnati con lo stesso pennello delle carte.
+   Uso: node render.js portraits [cartella]  ->  un PNG 512x512 per ritratto (poi convertiti in webp). */
+(function (root) {
+  'use strict';
+  var A = root.ART, f = A.f, dark = A.dark, light = A.light;
+  function arm(a1, a2, hand) { return { a1: a1, a2: a2, hand: hand || 'fist' }; }
+  function leg(a1, a2) { return { a1: a1, a2: a2 }; }
+  var POSE = { legs: [leg(6, 3), leg(6, 3)], arms: [arm(14, -18), arm(14, -18)] };
+  /* g genere, sk pelle, hs/hc capelli, bd barba, age, e espressione, n naso, t rotazione, w abito, h cappello, hood cappuccio */
+  var P = {
+    'feudo-castellana': { set: 'feudo', g: 'f', sk: 1, hs: 'bun', hc: 'brn', e: 'smile', n: 'button', t: 0.2, w: { type: 'dress', main: '#7a2a3a', second: '#a8485a', accent: '#e3b24a', trim: '#e3b24a', sleeves: 'bell', cape: { color: '#4a1a26', lining: '#e3b24a', wind: 8 } }, h: { type: 'crown', accent: '#c8372b' } },
+    'feudo-cavaliere': { set: 'feudo', g: 'm', sk: 3, hs: 'short', hc: 'dbr', bd: 'goatee', e: 'determined', n: 'long', t: -0.2, w: { type: 'armor', main: '#8a9098', accent: '#e3b24a', cape: { color: '#a82a22', lining: '#e3b24a', wind: 10 } }, h: { type: 'none' } },
+    'feudo-contadina': { set: 'feudo', g: 'f', sk: 4, hs: 'braid', hc: 'blk', e: 'laugh', n: 'round', t: 0.25, w: { type: 'dress', main: '#6a8a3a', accent: '#c84a3a', apron: '#efe2c4' }, h: { type: 'kerchief', color: '#c84a3a', accent: '#f6e6c0' } },
+    'feudo-monaco': { set: 'feudo', g: 'm', sk: 0, hs: 'bald', hc: 'gry', age: 'old', e: 'calm', n: 'round', t: 0.15, w: { type: 'robe', main: '#6b4a2e', accent: '#d8c49a', trim: '#d8c49a', belt: '#d8c49a', sleeves: 'bell' }, h: { type: 'none' } },
+    'feudo-badessa': { set: 'feudo', g: 'f', sk: 2, hs: 'bun', hc: 'gry', age: 'old', e: 'smile', n: 'hook', t: -0.2, w: { type: 'robe', main: '#2a2a34', accent: '#f1ece2', trim: '#f1ece2', sleeves: 'bell' }, h: { type: 'hood', color: '#2a2a34' } },
+    'feudo-mastro': { set: 'feudo', g: 'm', sk: 5, hs: 'short', hc: 'blk', bd: 'full', e: 'grin', n: 'round', t: 0.2, bw: 1.2, w: { type: 'tunic', main: '#3a5a8a', accent: '#e3b24a', apron: '#7a4a28', belt: '#4a2a18', sleeves: 'short' }, h: { type: 'cap', color: '#8a5a2a', accent: '#e3b24a' } },
+    'feudo-pastore': { set: 'feudo', g: 'm', sk: 2, hs: 'curly', hc: 'brn', e: 'smile', n: 'button', t: -0.25, fr: 1, w: { type: 'tunic', main: '#a88a5a', accent: '#5a7a3a', belt: '#5a3a24' }, h: { type: 'cap', color: '#5a7a3a', accent: '#e8d8a8' } },
+    'feudo-mugnaia': { set: 'feudo', g: 'f', sk: 0, hs: 'ponytail', hc: 'gin', e: 'grin', n: 'button', t: 0.3, fr: 1, flour: true, w: { type: 'dress', main: '#c8a86a', accent: '#8a5a2a', apron: '#f7efdc' }, h: { type: 'kerchief', color: '#f7efdc', accent: '#8a5a2a' } },
+    'feudo-viandante': { set: 'feudo', g: 'm', sk: 4, hs: 'long', hc: 'gry', bd: 'long', age: 'mid', e: 'smirk', n: 'hook', t: -0.15, w: { type: 'robe', main: '#4a5a3a', accent: '#c8a050', trim: '#c8a050', belt: '#6b4a2a', sleeves: 'long' }, h: { type: 'feather', color: '#5a4030', accent: '#c8a050', feather: '#f3e6c8' } },
+    'feudo-locandiere': { set: 'feudo', g: 'm', sk: 1, hs: 'bald', hc: 'dbr', bd: 'mustache', e: 'laugh', n: 'round', t: 0.2, bw: 1.35, w: { type: 'tunic', main: '#8a3a2a', accent: '#e3b24a', apron: '#efe2c4', sleeves: 'short' }, h: { type: 'none' } },
+    'feudo-cartografa': { set: 'feudo', g: 'f', sk: 6, hs: 'afro', hc: 'blk', e: 'smile', n: 'round', t: -0.2, glasses: 1, w: { type: 'robe', main: '#2a5a6a', accent: '#e3b24a', trim: '#e3b24a', belt: '#e3b24a', sleeves: 'bell' }, h: { type: 'none' } },
+    'feudo-araldo': { set: 'feudo', g: 'm', sk: 3, hs: 'short', hc: 'bln', e: 'grin', n: 'long', t: 0.25, w: { type: 'tunic', pattern: 'diamond', main: '#c8a02a', second: '#2a4a8a', accent: '#f2c442', trim: '#f2c442', sleeves: 'puffy', sleeveColor: '#2a4a8a' }, h: { type: 'feather', color: '#2a4a8a', accent: '#f2c442', feather: '#e39a3a' } },
+
+    'sabbie-principessa': { set: 'sabbie', g: 'f', sk: 2, hs: 'long', hc: 'blk', e: 'calm', n: 'button', t: 0.2, w: { type: 'dress', main: '#c8b080', second: '#e8d8a8', accent: '#e3b24a', trim: '#e3b24a', sleeves: 'bell', cape: { color: '#8a3a22', lining: '#e3b24a', wind: 14 } }, h: { type: 'crown', accent: '#2f62b8' } },
+    'sabbie-capitano': { set: 'sabbie', g: 'm', sk: 5, hs: 'short', hc: 'blk', bd: 'goatee', e: 'determined', n: 'long', t: -0.2, w: { type: 'armor', main: '#6a6458', accent: '#c8a050', cape: { color: '#8a3a22', lining: '#c8a050', wind: 12 } }, h: { type: 'none' } },
+    'sabbie-reverenda': { set: 'sabbie', g: 'f', sk: 0, hs: 'long', hc: 'wht', age: 'old', e: 'calm', n: 'hook', t: 0.15, w: { type: 'robe', main: '#1e1a24', accent: '#a88ad8', trim: '#a88ad8', belt: '#a88ad8', sleeves: 'bell' }, h: { type: 'hood', color: '#1e1a24' } },
+    'sabbie-nomade': { set: 'sabbie', g: 'f', sk: 4, hs: 'braid', hc: 'blk', e: 'determined', n: 'long', t: -0.25, w: { type: 'tunic', main: '#5a4e40', accent: '#a8865a', trousers: '#4a4034', boots: '#3a3028', belt: '#3a2a1e' }, hood: '#a8865a', h: { type: 'none' } },
+    'sabbie-mercante': { set: 'sabbie', g: 'm', sk: 3, hs: 'short', hc: 'gry', age: 'mid', e: 'smirk', n: 'hook', t: 0.2, w: { type: 'robe', main: '#3a5a3a', second: '#c8a040', accent: '#c8a040', trim: '#c8a040', belt: '#c8a040', sleeves: 'bell' }, h: { type: 'turban', color: '#c8a040', accent: '#c8372b' } },
+    'sabbie-navigatore': { set: 'sabbie', g: 'm', sk: 1, hs: 'bald', hc: 'gry', age: 'old', e: 'surprised', n: 'long', t: -0.15, w: { type: 'robe', main: '#4a3a6a', accent: '#8ae0ff', trim: '#8ae0ff', sleeves: 'long' }, h: { type: 'goggles', lens: '#8ae0ff' } },
+    'sabbie-consigliere': { set: 'sabbie', g: 'm', sk: 2, hs: 'short', hc: 'wht', bd: 'long', age: 'old', e: 'calm', n: 'hook', t: 0.2, w: { type: 'robe', main: '#5a1e2a', accent: '#e3b24a', trim: '#e3b24a', panel: 1, second: '#2a1218', sleeves: 'bell' }, h: { type: 'tall', color: '#5a1e2a', accent: '#e3b24a' } },
+    'sabbie-contrabbandiera': { set: 'sabbie', g: 'f', sk: 3, hs: 'ponytail', hc: 'aub', e: 'smirk', n: 'button', t: -0.25, fr: 1, w: { type: 'tunic', main: '#4a3a2a', accent: '#c87a1e', trousers: '#3a2e22', boots: '#2a1e14', belt: '#2a1e14' }, h: { type: 'kerchief', color: '#a85a2a', accent: '#f0d8a0' } },
+    'sabbie-anziana': { set: 'sabbie', g: 'f', sk: 5, hs: 'bun', hc: 'gry', age: 'old', e: 'smile', n: 'round', t: 0.2, w: { type: 'robe', main: '#8a6a44', accent: '#2f7a9a', trim: '#2f7a9a', sleeves: 'long' }, hood: '#7a5a38', h: { type: 'none' } },
+    'sabbie-guerriera': { set: 'sabbie', g: 'f', sk: 6, hs: 'short', hc: 'blk', e: 'determined', n: 'round', t: -0.2, w: { type: 'armor', main: '#7a5a3a', accent: '#2f7a9a', cape: { color: '#3a2a1e', lining: '#c8a050', wind: 16 } }, h: { type: 'none' } },
+    'sabbie-imperatore': { set: 'sabbie', g: 'm', sk: 0, hs: 'short', hc: 'gin', bd: 'full', age: 'mid', e: 'smirk', n: 'long', t: 0.15, w: { type: 'robe', main: '#7a1a1a', second: '#e3b24a', accent: '#e3b24a', trim: '#e3b24a', belt: '#e3b24a', sleeves: 'bell', cape: { color: '#4a0e10', lining: '#e3b24a', wind: 10 } }, h: { type: 'kingCrown', accent: '#b8322a' } },
+    'sabbie-legionario': { set: 'sabbie', g: 'm', sk: 4, hs: 'short', hc: 'blk', e: 'determined', n: 'round', t: -0.2, w: { type: 'armor', main: '#8a8a80', accent: '#b8322a', cape: { color: '#b8322a', lining: '#e3b24a', wind: 8 } }, h: { type: 'cap', color: '#6a6a62', accent: '#b8322a' } }
+  };
+  function spec(id) {
+    var c = P[id], female = c.g === 'f';
+    var sp = {
+      cx: 300, base: 860, H: 560, bw: c.bw || 1, waist: female ? 0.84 : 1, hip: female ? 1.08 : 1,
+      skin: A.SKIN[c.sk], age: c.age,
+      hair: { style: c.hs, color: A.HAIR[c.hc], len: 1.5, side: 1 },
+      beard: c.bd ? { style: c.bd, color: A.HAIR[c.bc || c.hc] } : null,
+      face: { nose: c.n, expr: c.e, turn: c.t || 0, freckles: c.fr, lids: c.age === 'mid', thickBrows: c.g === 'm', glasses: c.glasses },
+      lashes: female, garment: c.w, hat: c.h, pose: POSE, props: {}, flour: c.flour, hood: c.hood
+    };
+    if (sp.beard && sp.beard.style === 'mustache') sp.beard = { style: 'goatee', color: sp.beard.color, mustache: true, only: true };
+    return sp;
+  }
+  /* sfondo: colline e castello per il Feudo; dune e due lune per le Sabbie */
+  function backdrop(set, box, seed) {
+    var r = A.rng(seed), x = box[0], y = box[1], s = box[2], o = '', gid = 'pb' + (A.uid++);
+    var sky = set === 'sabbie' ? ['#3a1e3a', '#b8582e', '#f2b25a'] : ['#6a9ac8', '#bcd6e0', '#f6e6c0'];
+    o += '<linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + sky[0] + '"/><stop offset=".6" stop-color="' + sky[1] + '"/><stop offset="1" stop-color="' + sky[2] + '"/></linearGradient>';
+    o += '<rect x="' + f(x - 20) + '" y="' + f(y - 20) + '" width="' + f(s + 40) + '" height="' + f(s + 40) + '" fill="url(#' + gid + ')"/>';
+    var side = r() < 0.5 ? 0.18 : 0.82;
+    if (set === 'sabbie') {
+      o += '<circle cx="' + f(x + s * side) + '" cy="' + f(y + s * 0.2) + '" r="' + f(s * 0.09) + '" fill="#f6e2b8" opacity=".9"/>';
+      o += '<circle cx="' + f(x + s * (side + (side < 0.5 ? 0.13 : -0.13))) + '" cy="' + f(y + s * 0.3) + '" r="' + f(s * 0.045) + '" fill="#f0c890" opacity=".8"/>';
+      [[0.62, '#c87a3a'], [0.72, '#a85a2a'], [0.84, '#7a3a1e']].forEach(function (d, i) {
+        var yy = y + s * d[0], pts = [[x - 20, yy + 30]];
+        for (var k = 0; k <= 6; k++) pts.push([x - 20 + (s + 40) * k / 6, yy - Math.sin(k * 1.1 + i * 2 + r()) * s * 0.05]);
+        pts.push([x + s + 20, y + s + 20], [x - 20, y + s + 20]);
+        o += A.shape(pts, { fill: d[1], k: 6, ink: 1.6, inkOp: 0.4, shade: false });
+      });
+    } else {
+      o += '<circle cx="' + f(x + s * side) + '" cy="' + f(y + s * 0.18) + '" r="' + f(s * 0.07) + '" fill="#fff2c0" opacity=".9"/>';
+      [[0.22, 0.3], [0.7, 0.12], [0.5, 0.4]].forEach(function (cl) {
+        var cx = x + s * cl[0] + (r() - 0.5) * s * 0.1, cy = y + s * cl[1];
+        o += '<g opacity=".85" fill="#fbf6ea">' + [[0, 0, 0.07], [0.06, 0.01, 0.05], [-0.06, 0.015, 0.045]].map(function (q) { return '<ellipse cx="' + f(cx + q[0] * s) + '" cy="' + f(cy + q[1] * s) + '" rx="' + f(q[2] * s) + '" ry="' + f(q[2] * s * 0.6) + '"/>'; }).join('') + '</g>';
+      });
+      [[0.66, '#7aa04a'], [0.76, '#5a8a3a'], [0.88, '#3e6a2e']].forEach(function (d, i) {
+        var yy = y + s * d[0], pts = [[x - 20, yy + 30]];
+        for (var k = 0; k <= 5; k++) pts.push([x - 20 + (s + 40) * k / 5, yy - Math.sin(k * 0.9 + i * 1.7 + r()) * s * 0.06]);
+        pts.push([x + s + 20, y + s + 20], [x - 20, y + s + 20]);
+        o += A.shape(pts, { fill: d[1], k: 6, ink: 1.6, inkOp: 0.4, shade: false });
+      });
+    }
+    return o;
+  }
+  A.portraitIds = function () { return Object.keys(P); };
+  A.portrait = function (id) {
+    A.uid = 0;
+    var c = P[id], sp = spec(id), F = A.skeleton(sp), h = F.headC, u = F.u, s = u * 3.6;
+    var box = [h[0] - s / 2, h[1] - s * 0.44, s];
+    var seed = A.hash(id), fig = A.figure(sp, A.norm([-0.6, -0.8]));
+    var out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + f(box[0]) + ' ' + f(box[1]) + ' ' + f(s) + ' ' + f(s) + '" width="512" height="512">' + A.defs(seed);
+    out += '<g filter="url(#rough)">' + backdrop(c.set, box, seed) + '</g>';
+    out += fig.svg;
+    out += '<rect x="' + f(box[0]) + '" y="' + f(box[1]) + '" width="' + f(s) + '" height="' + f(s) + '" fill="' + (c.set === 'sabbie' ? '#ff9a4a' : '#ffd08a') + '" opacity=".08" style="mix-blend-mode:soft-light"/>';
+    out += '<rect x="' + f(box[0]) + '" y="' + f(box[1]) + '" width="' + f(s) + '" height="' + f(s) + '" filter="url(#grain)" opacity=".35" style="mix-blend-mode:multiply"/>';
+    return out + '</svg>';
+  };
+})(typeof self !== 'undefined' ? self : this);

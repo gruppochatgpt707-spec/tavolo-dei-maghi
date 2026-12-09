@@ -1,6 +1,10 @@
 {
   "appId": "it.tavolodeimaghi.app",
-  "appName": "Tavolo dei Maghi",
+  "appName": "Ludoteca",
   "webDir": "www",
-  "ios": { "backgroundColor": "#0b0e1a", "contentInset": "never", "allowsLinkPreview": false }
+  "ios": {
+    "backgroundColor": "#2a1420",
+    "contentInset": "never",
+    "allowsLinkPreview": false
+  }
 }

@@ -8,3 +8,5 @@ dist/
 art/out/
 *.jks
 .DS_Store
+tests/shots/
+undefined/

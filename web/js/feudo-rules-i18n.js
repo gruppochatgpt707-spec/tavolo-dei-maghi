@@ -57,8 +57,8 @@
         { t: 'Tiles left', a: 'The button with the squares shows how many tiles of each kind are left in the pile, to help you decide.', k: 'tiles left pile count' },
         { t: 'Time per turn', a: '1 minute per turn by default, changeable in the waiting room. When time runs out the tile is placed automatically.', k: 'time limit minute timer automatic' },
         { t: 'Bots and pause', a: 'In the waiting room you can add bots and choose their level: Easy, Medium or Hard. Against bots only, you can pause with the two-bar button.', k: 'bot level easy medium hard pause' },
-        { t: 'Online play and voice', a: 'As in the Wizards\' Table: create the game and give the code to friends, or find players online. Voice chat works the same way. The device that creates the game must stay on.', k: 'online code friends voice global search connection' },
-        { t: 'Other games', a: 'From the home page, the three lines at the top left open the list of games. Profile, name and language apply to all; stats are kept separately for each game.', k: 'other games menu three lines wizards' }
+        { t: 'Online play and voice', a: 'Create the game and give the 5-character code to friends, or tap “Find players online” to play with other people. Voice chat lets you talk while you play. The device that creates the game must stay on.', k: 'online code friends voice global search connection' },
+        { t: 'Other games', a: 'From the home page, the three lines at the top left open the Ludoteca with all the games. There is a single profile: name, picture and language apply everywhere, and in the profile you choose which game\'s statistics to see.', k: 'other games menu three lines ludoteca profile' }
       ]}
     ],
     es: [
@@ -116,8 +116,8 @@
         { t: 'Losetas restantes', a: 'El botón de los cuadrados muestra cuántas losetas de cada tipo quedan en el montón, para decidir mejor.', k: 'losetas restantes montón contar' },
         { t: 'Tiempo por turno', a: '1 minuto por turno por defecto, modificable en la sala de espera. Si se acaba el tiempo, la loseta se coloca automáticamente.', k: 'tiempo límite minuto temporizador automático' },
         { t: 'Bots y pausa', a: 'En la sala de espera puedes añadir bots y elegir su nivel: Fácil, Medio o Difícil. Contra solo bots puedes pausar con el botón de las dos barras.', k: 'bot nivel fácil medio difícil pausa' },
-        { t: 'Partida en línea y voz', a: 'Como en la Mesa de los Magos: creas la partida y das el código a tus amigos, o buscas jugadores en línea. El chat de voz funciona igual. El dispositivo que crea la partida debe seguir encendido.', k: 'en línea código amigos voz búsqueda global conexión' },
-        { t: 'Los otros juegos', a: 'Desde la página de inicio, las tres líneas arriba a la izquierda abren la lista de juegos. Perfil, nombre e idioma valen para todos; las estadísticas son distintas para cada juego.', k: 'otros juegos menú tres líneas magos' }
+        { t: 'Partida en línea y voz', a: 'Creas la partida y das el código de 5 caracteres a tus amigos, o tocas «Buscar jugadores en línea» para jugar con otras personas. Con el chat de voz os oís mientras jugáis. El dispositivo que crea la partida debe seguir encendido.', k: 'en línea código amigos voz búsqueda global conexión' },
+        { t: 'Los otros juegos', a: 'Desde la página de inicio, las tres líneas arriba a la izquierda abren la Ludoteca con todos los juegos. El perfil es uno solo: nombre, imagen e idioma valen en todas partes, y en el perfil eliges de qué juego ver las estadísticas.', k: 'otros juegos menú tres líneas ludoteca perfil' }
       ]}
     ],
     fr: [
@@ -175,8 +175,8 @@
         { t: 'Tuiles restantes', a: 'Le bouton avec les carrés montre combien de tuiles de chaque type restent dans la pioche, pour mieux décider.', k: 'tuiles restantes pioche compter' },
         { t: 'Temps par tour', a: '1 minute par tour par défaut, modifiable dans la salle d\'attente. À la fin du temps, la tuile est posée automatiquement.', k: 'temps limite minute minuteur automatique' },
         { t: 'Bots et pause', a: 'Dans la salle d\'attente, tu peux ajouter des bots et choisir leur niveau : Facile, Moyen ou Difficile. Contre des bots seulement, tu peux mettre en pause avec le bouton à deux barres.', k: 'bot niveau facile moyen difficile pause' },
-        { t: 'En ligne et vocal', a: 'Comme à la Table des Mages : crée la partie et donne le code à tes amis, ou cherche des joueurs en ligne. Le chat vocal marche pareil. L\'appareil qui crée la partie doit rester allumé.', k: 'en ligne code amis vocal recherche globale connexion' },
-        { t: 'Les autres jeux', a: 'Depuis la page d\'accueil, les trois lignes en haut à gauche ouvrent la liste des jeux. Profil, nom et langue valent pour tous ; les statistiques sont séparées par jeu.', k: 'autres jeux menu trois lignes mages' }
+        { t: 'En ligne et vocal', a: 'Crée la partie et donne le code à 5 caractères à tes amis, ou touche « Trouver des joueurs en ligne » pour jouer avec d\'autres personnes. Le chat vocal permet de se parler en jouant. L\'appareil qui crée la partie doit rester allumé.', k: 'en ligne code amis vocal recherche globale connexion' },
+        { t: 'Les autres jeux', a: 'Depuis la page d\'accueil, les trois lignes en haut à gauche ouvrent la Ludoteca avec tous les jeux. Il n\'y a qu\'un profil : nom, image et langue valent partout, et dans le profil tu choisis de quel jeu voir les statistiques.', k: 'autres jeux menu trois lignes ludoteca profil' }
       ]}
     ],
     de: [
@@ -234,8 +234,8 @@
         { t: 'Übrige Plättchen', a: 'Der Knopf mit den Quadraten zeigt, wie viele Plättchen jeder Sorte noch im Stapel sind, damit du besser entscheiden kannst.', k: 'übrige plättchen stapel zählen' },
         { t: 'Zeit pro Zug', a: 'Standardmäßig 1 Minute pro Zug, im Warteraum änderbar. Läuft die Zeit ab, wird das Plättchen automatisch gelegt.', k: 'zeit limit minute timer automatisch' },
         { t: 'Bots und Pause', a: 'Im Warteraum kannst du Bots hinzufügen und ihre Stärke wählen: Leicht, Mittel oder Schwer. Nur gegen Bots kannst du mit dem Knopf mit den zwei Balken pausieren.', k: 'bot stärke leicht mittel schwer pause' },
-        { t: 'Online spielen und Sprachchat', a: 'Wie beim Tisch der Zauberer: Erstelle das Spiel und gib den Code deinen Freunden, oder suche Mitspieler online. Der Sprachchat funktioniert genauso. Das Gerät, das das Spiel erstellt, muss eingeschaltet bleiben.', k: 'online code freunde sprachchat weltweite suche verbindung' },
-        { t: 'Die anderen Spiele', a: 'Auf der Startseite öffnen die drei Linien oben links die Liste der Spiele. Profil, Name und Sprache gelten für alle; die Statistik ist je Spiel getrennt.', k: 'andere spiele menü drei linien zauberer' }
+        { t: 'Online spielen und Sprachchat', a: 'Erstelle das Spiel und gib den 5-stelligen Code deinen Freunden, oder tippe auf „Mitspieler online suchen“, um mit anderen zu spielen. Mit dem Sprachchat hört ihr euch beim Spielen. Das Gerät, das das Spiel erstellt, muss eingeschaltet bleiben.', k: 'online code freunde sprachchat weltweite suche verbindung' },
+        { t: 'Die anderen Spiele', a: 'Auf der Startseite öffnen die drei Linien oben links die Ludoteca mit allen Spielen. Es gibt nur ein Profil: Name, Bild und Sprache gelten überall, und im Profil wählst du, von welchem Spiel du die Statistiken siehst.', k: 'andere spiele menü drei linien ludoteca profil' }
       ]}
     ]
   };

@@ -3,13 +3,13 @@
   'use strict';
   var F = root.Feudo, N = root.Net;
   var BOT_NAMES = ['Guglielmo', 'Matilde', 'Ugolino', 'Beatrice', 'Rinaldo', 'Costanza', 'Bertoldo', 'Ildegarda'];
-  var BOT_AV = ['p:re', 'p:regina', 'p:cavaliera', 'p:fornaio', 'p:mercante', 'p:fabbra', 'p:bardo', 'p:pescatore'];
+  var BOT_AV = ['p:feudo-castellana', 'p:feudo-cavaliere', 'p:feudo-contadina', 'p:feudo-monaco', 'p:feudo-mastro', 'p:feudo-mugnaia', 'p:feudo-araldo', 'p:feudo-viandante'];
   var COLORS = ['#c8372b', '#2f62b8', '#3d8f3e', '#e2b21e', '#2e2a2a', '#b45cc0'];
   var PLACES = 'ABCDEF', GRACE = 30000;
   function cleanAv(av) {
     av = String(av || '');
-    if (/^p:[a-z-]{2,20}$/.test(av)) return av;
-    if (/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(av) && av.length < 26000) return av;
+    if (/^p:[a-z-]{2,32}$/.test(av)) return av;
+    if (/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(av) && av.length < 60000) return av;
     return 'p:monella';
   }
   function cleanName(n) { n = String(n || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14); return n || 'Viandante'; }

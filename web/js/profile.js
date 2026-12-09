@@ -1,13 +1,30 @@
-/* Profilo del giocatore e statistiche, salvati su questo dispositivo. */
+/* Profilo unico della Ludoteca: nome, immagine e statistiche di tutti i giochi, salvati su questo dispositivo.
+   Si può spostare su un altro dispositivo con un codice di 6 cifre (via internet) o con un testo da copiare. */
 (function (root) {
   'use strict';
   var KEY = 'tavolo_profile', SKEY = 'tavolo_stats';
-  var PRESETS = [
-    ['mago-fuoco', 'Maga del fuoco'], ['maga-luce', 'Maga della luce'], ['alchimista', 'Alchimista'], ['giullare', 'Giullare'],
-    ['giullara', 'Giullara'], ['regina', 'Regina'], ['re', 'Re'], ['bardo', 'Bardo'], ['cacciatrice', 'Cacciatrice'],
-    ['cavaliera', 'Cavaliera'], ['fornaio', 'Fornaio'], ['mercante', 'Mercante'], ['messaggera', 'Messaggera'],
-    ['fabbra', 'Fabbra'], ['monella', 'Monella'], ['pescatore', 'Pescatore']
+  /* Immagini del profilo, raggruppate per gioco come sulle piattaforme di film */
+  var GROUPS = [
+    { id: 'maghi', name: 'Il Tavolo dei Maghi', list: [
+      ['mago-fuoco', 'Maga del fuoco'], ['maga-luce', 'Maga della luce'], ['alchimista', 'Alchimista'], ['giullare', 'Giullare'],
+      ['giullara', 'Giullara'], ['regina', 'Regina'], ['re', 'Re'], ['bardo', 'Bardo'], ['cacciatrice', 'Cacciatrice'],
+      ['cavaliera', 'Cavaliera'], ['fornaio', 'Fornaio'], ['mercante', 'Mercante'], ['messaggera', 'Messaggera'],
+      ['fabbra', 'Fabbra'], ['monella', 'Monella'], ['pescatore', 'Pescatore']] },
+    { id: 'feudo', name: 'Il Feudo', list: [
+      ['feudo-castellana', 'Castellana'], ['feudo-cavaliere', 'Cavaliere'], ['feudo-contadina', 'Contadina'], ['feudo-monaco', 'Monaco'],
+      ['feudo-badessa', 'Badessa'], ['feudo-mastro', 'Mastro costruttore'], ['feudo-pastore', 'Pastore'], ['feudo-mugnaia', 'Mugnaia'],
+      ['feudo-viandante', 'Viandante'], ['feudo-locandiere', 'Locandiere'], ['feudo-cartografa', 'Cartografa'], ['feudo-araldo', 'Araldo']] },
+    { id: 'sabbie', name: "Sabbie dell'Impero", list: [
+      ['sabbie-principessa', 'Principessa'], ['sabbie-capitano', 'Capitano'], ['sabbie-reverenda', 'Reverenda Madre'], ['sabbie-nomade', 'Nomade del deserto'],
+      ['sabbie-mercante', 'Mercante della Compagnia'], ['sabbie-navigatore', 'Navigatore'], ['sabbie-consigliere', 'Consigliere'], ['sabbie-contrabbandiera', 'Contrabbandiera'],
+      ['sabbie-anziana', 'Anziana delle sabbie'], ['sabbie-guerriera', 'Guerriera'], ['sabbie-imperatore', 'Imperatore'], ['sabbie-legionario', 'Legionario']] }
   ];
+  var PRESETS = [];
+  GROUPS.forEach(function (g) { g.list.forEach(function (a) { PRESETS.push(a); }); });
+  function botAvatars(game) {
+    var g = GROUPS.filter(function (x) { return x.id === game; })[0] || GROUPS[0];
+    return g.list.map(function (a) { return 'p:' + a[0]; });
+  }
   function read(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 
@@ -32,10 +49,10 @@
     c.bestStreak = Math.max(a.bestStreak || 0, b.bestStreak || 0);
     return c;
   }
+  /* Statistiche del Tavolo dei Maghi (formato storico) */
   function stats() {
     var s = read(SKEY);
     if (s && s.real && !s.all) {
-      /* dati della versione precedente: "con giocatori reali" e "contro i bot" */
       s = { all: merge(s.real, s.bots), humans: emptyCat(), mixed: emptyCat(), bots: s.bots, legacy: s.real, recent: (s.recent || []).map(function (r) { r.kind = r.real ? 'legacy' : 'bots'; return r; }), recorded: s.recorded || [] };
       write(SKEY, s);
     }
@@ -57,7 +74,6 @@
       if (h.bids[me] === h.won[me]) { c.exact++; c.streak++; c.bestStreak = Math.max(c.bestStreak, c.streak); } else c.streak = 0;
     });
   }
-
   /* A fine partita: ogni dispositivo registra i numeri del proprio posto */
   function recordGame(v) {
     if (!v || !v.history || !v.history.length || !v.gameId) return null;
@@ -74,6 +90,34 @@
     write(SKEY, s);
     return { place: place, real: real, kind: kind };
   }
+
+  /* Statistiche degli altri giochi: stesse categorie, più i numeri propri di ogni gioco (extra) */
+  var GKEY = { feudo: 'feudo_stats', sabbie: 'sabbie_stats' };
+  function gEmpty() { return { games: 0, wins: 0, points: 0, best: null, places: 0 }; }
+  function statsFor(game) {
+    if (game === 'maghi') return stats();
+    var s = read(GKEY[game]);
+    if (!s || !s.all) s = { all: gEmpty(), humans: gEmpty(), mixed: gEmpty(), bots: gEmpty(), recent: [], recorded: [] };
+    return s;
+  }
+  function recordFor(game, gameId, kind, r, n) {
+    var s = statsFor(game);
+    if (!gameId || s.recorded.indexOf(gameId) >= 0) return null;
+    [s.all, s[kind]].forEach(function (c) {
+      c.games++; if (r.place === 1) c.wins++; c.points += r.score; c.places += r.place;
+      c.best = c.best === null || c.best === undefined ? r.score : Math.max(c.best, r.score);
+      Object.keys(r.extra || {}).forEach(function (k) { c[k] = (c[k] || 0) + (r.extra[k] || 0); });
+    });
+    s.recent.unshift({ at: Date.now(), kind: kind, n: n, place: r.place, score: r.score });
+    s.recent = s.recent.slice(0, 20); s.recorded.push(gameId); s.recorded = s.recorded.slice(-60);
+    write(GKEY[game], s);
+    return { place: r.place, kind: kind };
+  }
+  function resetStats(game) {
+    if (!game || game === 'maghi') { write(SKEY, { all: emptyCat(), humans: emptyCat(), mixed: emptyCat(), bots: emptyCat(), legacy: emptyCat(), recent: [], recorded: stats().recorded }); return; }
+    write(GKEY[game], { all: gEmpty(), humans: gEmpty(), mixed: gEmpty(), bots: gEmpty(), recent: [], recorded: statsFor(game).recorded });
+  }
+  function totalGames() { return ['maghi', 'feudo', 'sabbie'].reduce(function (a, g) { return a + statsFor(g).all.games; }, 0); }
 
   function avatarURL(av) {
     if (av && av.indexOf('data:image/') === 0) return av;
@@ -101,20 +145,70 @@
     });
   }
 
-  /* Copia di sicurezza: un testo da incollare su un altro dispositivo */
-  function exportCode() {
-    var data = { v: 1, profile: get(), stats: stats() };
-    return 'TAVOLO1:' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
-  }
-  function importCode(txt) {
-    txt = String(txt || '').trim();
-    if (txt.indexOf('TAVOLO1:') !== 0) throw new Error('Questo testo non è una copia del profilo.');
-    var data = JSON.parse(decodeURIComponent(escape(atob(txt.slice(8)))));
-    if (!data.profile || !data.stats) throw new Error('La copia del profilo è incompleta.');
-    write(KEY, data.profile); write(SKEY, data.stats);
+  /* Tutto il profilo in un pacchetto: nome, immagine e statistiche di ogni gioco */
+  function bundle() { return { v: 2, profile: get(), stats: { maghi: stats(), feudo: statsFor('feudo'), sabbie: statsFor('sabbie') } }; }
+  function applyBundle(data) {
+    if (!data || !data.profile || !data.stats) throw new Error('La copia del profilo è incompleta.');
+    if (data.v === 2) {
+      write(KEY, data.profile);
+      if (data.stats.maghi) write(SKEY, data.stats.maghi);
+      Object.keys(GKEY).forEach(function (g) { if (data.stats[g]) write(GKEY[g], data.stats[g]); });
+    } else { write(KEY, data.profile); write(SKEY, data.stats); }
     return data.profile;
   }
-  function resetStats() { write(SKEY, { all: emptyCat(), humans: emptyCat(), mixed: emptyCat(), bots: emptyCat(), legacy: emptyCat(), recent: [], recorded: stats().recorded }); }
+  function enc(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
+  function dec(t) { return JSON.parse(decodeURIComponent(escape(atob(t)))); }
+  function exportAll() { return 'LUDO2:' + enc(bundle()); }
+  function importAll(txt) {
+    txt = String(txt || '').trim();
+    var data;
+    try {
+      if (txt.indexOf('LUDO2:') === 0) data = dec(txt.slice(6));
+      else if (txt.indexOf('TAVOLO1:') === 0) data = dec(txt.slice(8));
+    } catch (e) { data = null; }
+    if (!data) throw new Error('Questo testo non è una copia del profilo.');
+    return applyBundle(data);
+  }
 
-  root.Profile = { PRESETS: PRESETS, CATS: CATS, kindOf: kindOf, get: get, save: save, stats: stats, recordGame: recordGame, avatarURL: avatarURL, processPhoto: processPhoto, exportCode: exportCode, importCode: importCode, resetStats: resetStats };
+  /* Trasferimento via internet: chi invia mostra un codice di 6 cifre, chi riceve lo scrive. */
+  var TPREFIX = 'ludoteca-trasf-v1-';
+  function sendOnline(onDone, onError) {
+    var code = String(Math.floor(100000 + Math.random() * 900000)), link = null, finished = false;
+    var core = {
+      join: function (m, reply) { reply({ t: 'bundle', data: bundle() }); return 'r' + Math.random().toString(36).slice(2, 8); },
+      after: function () {}, lost: function () {},
+      onMessage: function (token, m) { if (m && m.t === 'got' && !finished) { finished = true; if (onDone) onDone(); setTimeout(stop, 800); } }
+    };
+    var timer = setTimeout(function () { if (!finished) { stop(); if (onError) onError(new Error('Il codice è scaduto. Creane uno nuovo.')); } }, 10 * 60 * 1000);
+    function stop() { clearTimeout(timer); if (link) { try { link.close(); } catch (e) {} link = null; } }
+    try {
+      link = new root.Net.HostLink(code, core, function () {}, function () {}, TPREFIX);
+      link.open().catch(function () { stop(); if (onError) onError(new Error('Non riesco a collegarmi a internet. Controlla la connessione e riprova.')); });
+    } catch (e) { if (onError) onError(new Error('Non riesco a collegarmi a internet. Controlla la connessione e riprova.')); }
+    return { code: code, stop: stop };
+  }
+  function receiveOnline(code) {
+    code = String(code || '').replace(/\D/g, '');
+    return new Promise(function (res, rej) {
+      if (code.length !== 6) { rej(new Error('Il codice ha 6 cifre.')); return; }
+      var done = false, cl = null;
+      var t = setTimeout(function () { if (!done) { done = true; if (cl) cl.close(); rej(new Error('Nessun dispositivo risponde a questo codice. Controlla le cifre e che l\'altro dispositivo mostri ancora il codice.')); } }, 25000);
+      cl = new root.Net.ClientLink(code, { t: 'join', token: 'r' + Math.random().toString(36).slice(2, 8), name: '' }, {
+        onMessage: function (m) {
+          if (done || !m || m.t !== 'bundle') return;
+          try { var p = applyBundle(m.data); cl.send({ t: 'got' }); done = true; clearTimeout(t); setTimeout(function () { cl.close(); }, 600); res(p); }
+          catch (e) { done = true; clearTimeout(t); cl.close(); rej(e); }
+        },
+        onStatus: function () {}, onCall: function () {}
+      }, TPREFIX);
+      cl.start().catch(function () { if (done) return; done = true; clearTimeout(t); cl.close(); rej(new Error('Nessun dispositivo risponde a questo codice. Controlla le cifre e che l\'altro dispositivo mostri ancora il codice.')); });
+    });
+  }
+
+  root.Profile = {
+    GROUPS: GROUPS, PRESETS: PRESETS, CATS: CATS, botAvatars: botAvatars, kindOf: kindOf, get: get, save: save,
+    stats: stats, statsFor: statsFor, recordGame: recordGame, recordFor: recordFor, resetStats: resetStats, totalGames: totalGames,
+    avatarURL: avatarURL, processPhoto: processPhoto, bundle: bundle, exportAll: exportAll, importAll: importAll,
+    exportCode: exportAll, importCode: importAll, sendOnline: sendOnline, receiveOnline: receiveOnline
+  };
 })(typeof self !== 'undefined' ? self : this);

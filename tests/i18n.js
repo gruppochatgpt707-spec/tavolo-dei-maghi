@@ -33,7 +33,7 @@ async function leftovers(p) {
     assert((await p.textContent('#ruleList')).includes('Order of strength')); await p.click('#ruleQuick button >> nth=0'); await sleep(200);
     assert((await p.textContent('#ruleList')).toLowerCase().includes('jester'), 'ricerca rapida in inglese');
     left = left.concat(await leftovers(p)); await p.click('#ovRules [data-a="close"]');
-    await p.click('#profileChip'); await sleep(300); left = left.concat(await leftovers(p)); await p.click('#ovProfile [data-a="close"]');
+    await p.click('#profileChip'); await sleep(300); left = left.concat(await leftovers(p)); await p.click('#ovProfile [data-lp="close"]');
     await p.fill('#nameInput', 'Ann'); await p.click('[data-a="solo"]'); await p.waitForSelector('#lobby:not([hidden])'); await sleep(400);
     left = left.concat(await leftovers(p)); await p.screenshot({ path: path.join(OUT, 'i18n-en-lobby.png') });
     await p.evaluate(() => window.__S.core.start());
@@ -74,7 +74,7 @@ async function leftovers(p) {
     await f.click('#home [data-a="rules"]'); await sleep(300);
     assert((await f.textContent('#ruleList')).includes('Completed city'), 'regolamento del Feudo in inglese');
     fl = fl.concat((await leftF(f)).map(t => 'rules: ' + t)); await f.click('#ovRules [data-a="close"]');
-    await f.click('#profileChip'); await sleep(300); fl = fl.concat((await leftF(f)).map(t => 'profile: ' + t)); await f.click('#ovProfile [data-a="close"]');
+    await f.click('#profileChip'); await sleep(300); fl = fl.concat((await leftF(f)).map(t => 'profile: ' + t)); await f.click('#ovProfile [data-lp="close"]');
     await f.fill('#nameInput', 'Ann'); await f.click('[data-a="solo"]'); await f.waitForSelector('#lobby:not([hidden])'); await sleep(400);
     for (const k of ['river', 'inns', 'traders', 'king', 'abbey']) { await f.click(`label:has(#o-${k})`); await sleep(120); }
     fl = fl.concat((await leftF(f)).map(t => 'lobby: ' + t)); await f.screenshot({ path: path.join(OUT, 'i18n-en-feudo-lobby.png') });
@@ -87,6 +87,43 @@ async function leftovers(p) {
     const uf = [...new Set(fl)]; console.log('• Feudo, testi italiani rimasti:', uf.length ? uf : 'nessuno');
     assert.deepStrictEqual(uf, [], 'testi italiani nel Feudo');
     assert.deepStrictEqual(f.errors || [], [], 'errori JS Feudo');
+
+    /* SABBIE DELL'IMPERO in ogni lingua */
+    const SIT = /(?<!\p{L})(della|delle|degli|sono|giocatori|agenti|spi[ae]|vermi?|truppe?|spezia|acqua|fazion[ei]|influenza|alleanz[ae]|intrigh?[io]|contratt[io]|nessun\p{L}*|scegli|tocca|partita|rivela|persuasione|guarnigione|bastione|punti)(?!\p{L})/iu;
+    const leftS = q => q.evaluate((src) => {
+      const re = new RegExp(src, 'iu'), out = [];
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let n; while ((n = w.nextNode())) {
+        const t = n.nodeValue.replace(/\s+/g, ' ').trim(), par = n.parentNode;
+        if (!t || ['SCRIPT', 'STYLE'].includes(par.nodeName) || par.closest('[hidden],.legal,.pn,.chatlog,.who,#pList,.wordmark,[lang="it"],.lord b,.fpod b')) continue;
+        if (re.test(t)) out.push(t);
+      }
+      document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el => ['placeholder', 'aria-label', 'title'].forEach(a => { const v = el.getAttribute(a); if (v && re.test(v) && !el.closest('[lang="it"],[hidden]')) out.push('@' + a + ': ' + v); }));
+      return [...new Set(out)];
+    }, SIT.source);
+    const z = await newPlayer(browser, BASE + 'sabbie.html', { viewport: { width: 412, height: 860 }, touch: true, speed: 4 });
+    await z.waitForSelector('#home:not([hidden])'); await sleep(300);
+    let zl = [];
+    for (const l of ['en', 'es', 'fr', 'de']) { await z.evaluate(l => I18N.setLang(l), l); await sleep(250); zl = zl.concat((await leftS(z)).map(t => l + ': ' + t)); }
+    await z.evaluate(() => I18N.setLang('en')); await sleep(200);
+    await z.click('#home [data-a="rules"]'); await sleep(300);
+    assert((await z.textContent('#ovRules')).includes('Sandworms and the Bulwark'), 'regolamento delle Sabbie in inglese');
+    zl = zl.concat((await leftS(z)).map(t => 'rules: ' + t)); await z.click('#ovRules [data-a="close"]');
+    await z.click('#profileChip'); await sleep(300); zl = zl.concat((await leftS(z)).map(t => 'profile: ' + t)); await z.click('#ovProfile [data-lp="close"]');
+    await z.fill('#nameInput', 'Ann'); await z.click('[data-a="solo"]'); await z.waitForSelector('#lobby:not([hidden])'); await sleep(400);
+    await z.click('label:has(#optContracts)'); await sleep(200);
+    zl = zl.concat((await leftS(z)).map(t => 'lobby: ' + t));
+    await z.click('[data-a="start"]'); await z.waitForSelector('#game:not([hidden])'); await sleep(1500);
+    zl = zl.concat((await leftS(z)).map(t => 'game: ' + t)); await z.screenshot({ path: path.join(OUT, 'i18n-en-sabbie-game.png') });
+    for (const [b, ov] of [['openSheet', '#ovSheet'], ['openMarket', '#ovMarket'], ['openRules', null]]) {
+      if (!ov) continue;
+      await z.click('[data-a="' + b + '"]'); await sleep(300); zl = zl.concat((await leftS(z)).map(t => b + ': ' + t)); await z.click(ov + ' [data-a="close"]');
+    }
+    for (const l of ['de', 'fr', 'es']) { await z.evaluate(l => I18N.setLang(l), l); await sleep(300); zl = zl.concat((await leftS(z)).map(t => l + ' game: ' + t)); }
+    await z.screenshot({ path: path.join(OUT, 'i18n-de-sabbie-game.png') });
+    const uz = [...new Set(zl)]; console.log('• Sabbie, testi italiani rimasti:', uz.length ? uz : 'nessuno');
+    assert.deepStrictEqual(uz, [], 'testi italiani nelle Sabbie');
+    assert.deepStrictEqual(z.errors || [], [], 'errori JS Sabbie');
   } catch (e) { failed = true; console.error('ERRORE', e); }
   await browser.close(); srv.close(); process.exit(failed ? 1 : 0);
 })();

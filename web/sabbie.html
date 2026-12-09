@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a1810">
+<meta name="description" content="Sabbie dell'Impero: gioco di carte e agenti online con gli amici. Costruisci il tuo mazzo, conquista le fazioni e cavalca i vermi delle sabbie.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ludoteca">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Sabbie dell'Impero · Ludoteca</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="sabbie.css">
+</head>
+<body class="sabbie">
+<div id="app">
+
+  <!-- ============ HOME ============ -->
+  <section id="home" class="screen">
+    <button class="hubbtn" data-hub aria-label="Tutti i giochi" title="Tutti i giochi"><i></i><i></i><i></i></button>
+    <div class="home-wrap sheet-paper torn">
+      <div class="home-hero">
+        <h1 class="wordmark">Sabbie dell'Impero</h1>
+        <p class="tagline">Costruisci il tuo mazzo, manda gli agenti nei palazzi e nel deserto, conquista l'appoggio delle fazioni e cavalca i vermi delle sabbie. Vince chi arriva per primo a 10 punti.</p>
+        <div class="shero" id="homeHero" aria-hidden="true"></div>
+      </div>
+      <div class="home-form">
+        <div class="langpick" role="group" aria-label="Scegli la lingua" data-langpick></div>
+        <div id="previewNote" class="note" hidden>Questa è l'anteprima: puoi provare il gioco contro i giocatori automatici. Per giocare online con gli amici e usare la voce, apri il sito o l'app.</div>
+        <button class="profilechip" data-a="openProfile" id="profileChip" aria-label="Il tuo profilo e le statistiche">
+          <img id="pcAva" alt="">
+          <span><b id="pcName">Il tuo profilo</b><small id="pcSub">Foto, nome e statistiche</small></span>
+        </button>
+        <div id="resumeBox" class="note" hidden></div>
+        <label class="field" for="nameInput">Il tuo nome al tavolo
+          <input id="nameInput" maxlength="14" autocomplete="nickname" placeholder="Come ti chiami?">
+        </label>
+        <button class="btn gold big" data-a="create" id="createBtn">Crea una partita</button>
+        <button class="btn ink big" data-a="search" id="searchBtn">Cerca giocatori online</button>
+        <div class="or" id="orLine"><span>oppure entra con un codice</span></div>
+        <form id="joinForm" class="joinrow" autocomplete="off">
+          <label class="vh" for="codeInput">Codice partita</label>
+          <input id="codeInput" class="codeinput" maxlength="5" placeholder="CODICE" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="go">
+          <button class="btn ink" id="joinBtn" type="submit">Entra</button>
+        </form>
+        <div id="homeMsg" class="formmsg" role="alert"></div>
+        <div id="seatChoice" class="seatchoice" hidden></div>
+        <div class="homelinks">
+          <button class="btn ghost" data-a="solo">Prova contro i bot</button>
+          <button class="btn ghost" data-a="rules">Regolamento</button>
+          <button class="btn ghost" data-a="openSettings">Suoni ed effetti</button>
+        </div>
+        <p class="legal">Progetto amatoriale per giocare tra amici, ispirato alle regole di un celebre gioco di costruzione del mazzo e piazzamento di agenti, e non affiliato ai suoi editori né agli autori dei romanzi a cui quel gioco si ispira. Nomi, carte e illustrazioni sono originali. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SALA D'ATTESA ============ -->
+  <section id="lobby" class="screen" hidden>
+    <div class="lobby-wrap sheet-paper torn">
+      <header class="lobby-head">
+        <div>
+          <h2>Sala d'attesa</h2>
+          <p class="sub" id="lobbySub">Dai questo codice agli amici: lo inseriscono nella pagina iniziale di Sabbie dell'Impero.</p>
+        </div>
+        <button class="btn ghost small" data-a="exitNow">Esci</button>
+      </header>
+      <div class="codebox" id="codeBox">
+        <div class="codecells" id="codeCells" aria-label="Codice partita"></div>
+        <div class="codeact">
+          <button class="btn ink small" data-a="copyCode">Copia codice</button>
+          <button class="btn ink small" data-a="copyLink">Copia invito</button>
+        </div>
+      </div>
+      <div class="lobby-cols">
+        <div>
+          <h3>Al tavolo <span id="pCount" class="count"></span></h3>
+          <ol id="pList" class="plist"></ol>
+          <p class="hint">Ognuno sceglie il suo leader toccando il ritratto del leader; se non lo sceglie, ne riceve uno a caso. Chi inizia lo decide l'obiettivo pescato.</p>
+          <div class="row" id="seatTools">
+            <button class="btn ghost small" data-a="addBot">Aggiungi un bot</button>
+          </div>
+        </div>
+        <div>
+          <h3>Regole del tavolo</h3>
+          <label class="field inline" for="optTurn">Tempo per ogni decisione
+            <select id="optTurn">
+              <option value="45">45 secondi</option>
+              <option value="60">1 minuto</option>
+              <option value="90">1 minuto e mezzo</option>
+              <option value="120">2 minuti</option>
+              <option value="180">3 minuti</option>
+              <option value="0">Senza limite</option>
+            </select>
+          </label>
+          <h3 class="exph">Moduli</h3>
+          <label class="exp" id="expContracts"><input type="checkbox" id="optContracts"><span class="expimg" id="expImg"></span><span><b>Contratti della Compagnia</b><small>20 contratti: chi va negli spazi indicati, raccoglie spezia o compra La spezia deve scorrere guadagna ricompense in più.</small></span></label>
+          <div id="lobbyVoiceBox">
+            <h3>Chat vocale</h3>
+            <button class="btn ink small" data-a="openVoice" id="lobbyVoice">Apri la chat vocale</button>
+            <p class="hint">Se siete in più nella stessa stanza, basta un solo dispositivo in voce.</p>
+          </div>
+        </div>
+      </div>
+      <div class="lobby-foot">
+        <button class="btn ghost" data-a="rules">Regolamento</button>
+        <button class="btn gold big" data-a="start" id="startBtn">Inizia la partita</button>
+        <p id="waitMsg" class="hint"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PARTITA ============ -->
+  <section id="game" class="screen" hidden>
+    <header class="topbar">
+      <div class="tb-left">
+        <span class="roundchip" id="roundChip"></span>
+      </div>
+      <div class="tb-right">
+        <button class="ic" data-a="pause" id="icPause" aria-label="Metti in pausa" title="Metti in pausa" hidden></button>
+        <button class="ic" data-a="openVoice" id="icVoice" aria-label="Chat vocale"></button>
+        <button class="ic" data-a="openChat" id="icChat" aria-label="Messaggi e reazioni"></button>
+        <button class="ic" data-a="openSheet" id="icSheet" aria-label="Punteggio e influenza" title="Punteggio e influenza"></button>
+        <button class="ic" data-a="openMarket" id="icMarket" aria-label="Carte in vendita" title="Carte in vendita"></button>
+        <button class="ic" data-a="rulesSearch" id="icRules" aria-label="Cerca nelle regole"></button>
+        <button class="ic" data-a="openMenu" id="icMenu" aria-label="Menu"></button>
+      </div>
+    </header>
+    <aside class="lords" id="lords" aria-label="Giocatori e punti"></aside>
+    <main class="sboard" id="sboard">
+      <div class="conflict" id="conflictBox"></div>
+      <div class="sgroups" id="sgroups"></div>
+    </main>
+    <div class="dock sheet-paper" id="dock">
+      <div class="dock-top">
+        <div class="myres" id="myRes"></div>
+        <div class="dtools" id="dockTools"></div>
+        <span class="dtime" id="dockTime"></span>
+      </div>
+      <div class="fuse"><div class="fuse-fill" id="turnFuse"></div></div>
+      <div class="dock-line">
+        <p class="dock-t" id="dockText" aria-live="polite"></p>
+        <div class="dock-act" id="dockAct"></div>
+      </div>
+      <div class="hand" id="hand" aria-label="Le tue carte"></div>
+    </div>
+    <div class="banner" id="banner" hidden></div>
+    <div id="bubbles" aria-live="polite"></div>
+  </section>
+
+  <!-- ============ FINESTRE ============ -->
+  <div class="overlay" id="ovEnd" hidden>
+    <div class="sheet wide sheet-paper torn" role="dialog" aria-labelledby="endTitle">
+      <h2 id="endTitle"></h2>
+      <div id="podium"></div>
+      <div class="scoregrid-wrap" id="endTable"></div>
+      <p class="hint" id="endStat"></p>
+      <p class="hint endnote" id="endNote" hidden></p>
+      <div class="resfoot">
+        <button class="btn ghost" data-a="viewBoard">Guarda il tavolo</button>
+        <button class="btn ghost" data-a="exitNow">Esci</button>
+        <button class="btn gold" data-a="rematch" id="rematchBtn">Nuova partita</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay pauseov" id="ovPause" hidden>
+    <div class="sheet small sheet-paper torn" role="dialog" aria-labelledby="pauseTitle">
+      <h2 id="pauseTitle">Partita in pausa</h2>
+      <p>I bot aspettano: il tempo è fermo. Riprendi quando vuoi.</p>
+      <div class="row"><button class="btn ghost" data-a="openMenu">Menu</button><button class="btn gold" data-a="resume">Riprendi</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovSheet" hidden>
+    <div class="sheet wide sheet-paper torn" role="dialog" aria-labelledby="shTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="shTitle">Punti e influenza</h2>
+      <div class="scoregrid-wrap" id="scoreWrap"></div>
+    </div>
+  </div>
+
+  <div class="overlay askov" id="ovAsk" hidden>
+    <div class="sheet ask sheet-paper torn" role="dialog" aria-labelledby="askTitle">
+      <div class="ask-head"><h2 id="askTitle"></h2><button class="btn ghost small" data-a="peekBoard" id="askPeek">Guarda il tavolo</button></div>
+      <p class="hint" id="askSub"></p>
+      <div id="askBody"></div>
+    </div>
+  </div>
+  <button class="btn gold askback" id="askBack" data-a="unpeek" hidden>Torna alla scelta</button>
+
+  <div class="overlay" id="ovMarket" hidden>
+    <div class="sheet wide sheet-paper torn" role="dialog" aria-labelledby="mkTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="mkTitle">Le carte dell'Impero</h2>
+      <div id="marketBody"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovPlayer" hidden>
+    <div class="sheet wide sheet-paper torn" role="dialog" aria-labelledby="plTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="plTitle"></h2>
+      <div id="playerBody"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovCard" hidden>
+    <div class="sheet wide sheet-paper torn" role="dialog" aria-labelledby="cdTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="cdTitle" class="vh">Carta</h2>
+      <div id="cardBody"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovLeader" hidden>
+    <div class="sheet wide sheet-paper torn" role="dialog" aria-labelledby="ldTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="ldTitle">Scegli il leader</h2>
+      <div id="leaderBody"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovRules" hidden>
+    <div class="sheet wide sheet-paper torn rules" role="dialog" aria-labelledby="ruTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="ruTitle">Regolamento</h2>
+      <label class="vh" for="ruleSearch">Cerca una regola</label>
+      <input id="ruleSearch" class="search" placeholder="Cerca: spie, vermi, alleanza…" autocomplete="off">
+      <div class="quick" id="ruleQuick"></div>
+      <div id="ruleList" class="rulelist"></div>
+    </div>
+  </div>
+
+  <div class="overlay side" id="ovVoice" hidden>
+    <div class="sheet side sheet-paper" role="dialog" aria-labelledby="voTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="voTitle">Chat vocale</h2>
+      <div id="voiceBody"></div>
+    </div>
+  </div>
+
+  <div class="overlay side" id="ovChat" hidden>
+    <div class="sheet side sheet-paper" role="dialog" aria-labelledby="chTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="chTitle">Reazioni e messaggi</h2>
+      <div class="emotes" id="emotes"></div>
+      <div class="chatlog" id="chatLog"></div>
+      <form id="chatForm" class="joinrow">
+        <label class="vh" for="chatInput">Messaggio</label>
+        <input id="chatInput" maxlength="240" placeholder="Scrivi al tavolo" autocomplete="off">
+        <button class="btn ink" type="submit">Invia</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovMenu" hidden>
+    <div class="sheet small sheet-paper torn" role="dialog" aria-label="Menu">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2>Menu</h2>
+      <div class="menulist" id="menuList">
+        <button class="btn ghost" data-a="openSettings">Suoni ed effetti</button>
+        <button class="btn ghost" data-a="openProfile">Profilo e statistiche</button>
+        <button class="btn ghost" data-a="fullscreen" id="fsBtn">Schermo intero</button>
+        <button class="btn ghost" data-a="copyLink" id="menuInvite">Copia invito</button>
+        <button class="btn danger" data-a="askExit">Lascia la partita</button>
+      </div>
+      <div id="exitConfirm" hidden>
+        <p id="exitText"></p>
+        <div class="row"><button class="btn ghost" data-a="close">Resta</button><button class="btn danger" data-a="exitNow">Sì, esci</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovSettings" hidden>
+    <div class="sheet small sheet-paper torn" role="dialog" aria-labelledby="setTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="setTitle">Suoni ed effetti</h2>
+      <div class="field">Lingua<div class="langpick" role="group" aria-label="Scegli la lingua" data-langpick></div></div>
+      <label class="toggle"><input type="checkbox" id="setMusic"><span>Colonna sonora</span></label>
+      <label class="range" for="setMusicVol">Volume della musica<input type="range" id="setMusicVol" min="0" max="1" step="0.05"></label>
+      <label class="toggle"><input type="checkbox" id="setSfx"><span>Suoni delle carte e del gioco</span></label>
+      <label class="range" for="setSfxVol">Volume dei suoni<input type="range" id="setSfxVol" min="0" max="1" step="0.05"></label>
+      <label class="toggle"><input type="checkbox" id="setFx"><span>Effetti visivi al tocco</span></label>
+      <label class="toggle"><input type="checkbox" id="setVib"><span>Vibrazione quando tocca a te</span></label>
+      <p class="hint">La musica si abbassa da sola quando sei in chat vocale.</p>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovProfile" hidden></div>
+
+  <div class="overlay" id="ovConn" hidden>
+    <div class="sheet small sheet-paper torn">
+      <h2 id="connTitle">Connessione persa</h2>
+      <p id="connText">Provo a ricollegarmi al tavolo…</p>
+      <div class="spinner" aria-hidden="true"></div>
+      <button class="btn ghost" data-a="exitNow">Torna alla pagina iniziale</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovSearch" hidden>
+    <div class="sheet small sheet-paper torn" role="dialog" aria-labelledby="searchTitle">
+      <h2 id="searchTitle">Ricerca globale</h2>
+      <div id="searchSetup">
+        <p>Scegli se giocare con i contratti della Compagnia: ti metto al tavolo con chi ha scelto lo stesso.</p>
+        <label class="toggle"><input type="checkbox" id="searchContracts"><span>Con i contratti della Compagnia</span></label>
+        <div class="row"><button class="btn ghost" data-a="searchCancel">Annulla</button><button class="btn gold" data-a="searchGo" id="searchGo">Cerca</button></div>
+      </div>
+      <div id="searchRun" hidden>
+        <p id="searchText">Cerco altri giocatori che stanno cercando una partita in questo momento…</p>
+        <p class="hint" id="searchVar"></p>
+        <ul class="vlist" id="searchList"></ul>
+        <p class="hint" id="searchHint">Con 2 o più giocatori la partita parte da sola dopo 15 secondi senza nuovi arrivi. Al massimo 4.</p>
+        <div class="spinner" aria-hidden="true"></div>
+        <div class="row">
+          <button class="btn ghost" data-a="searchCancel">Annulla</button>
+          <button class="btn gold" data-a="searchNow" id="searchNow" disabled>Inizia subito</button>
+        </div>
+      </div>
+      <p class="legal">Giocherai con persone che non conosci: la chat vocale resta spenta finché non la attivi tu. Non condividere dati personali.</p>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovBusy" hidden>
+    <div class="sheet small sheet-paper torn">
+      <h2 id="busyTitle">Un momento</h2>
+      <p id="busyText">Preparo il tavolo…</p>
+      <div class="spinner" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div id="toasts" aria-live="assertive"></div>
+  <button id="audioUnlock" class="btn gold" data-a="unlockAudio" hidden>Tocca per sentire la chat vocale</button>
+</div>
+<script>window.GAME_PREFIX = 'tavolo-sabbie-v1-'; window.SOUND_STYLE = 'sabbie';</script>
+<script src="js/config.js"></script>
+<script src="js/i18n-dict.js"></script>
+<script src="js/ludo-dict.js"></script>
+<script src="js/sabbie-dict.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/sabbie-data.js"></script>
+<script src="js/sabbie-engine.js"></script>
+<script src="js/sabbie-art.js"></script>
+<script src="js/relay.js"></script>
+<script src="js/net.js"></script>
+<script src="js/sabbie-host.js"></script>
+<script src="js/sabbie-rules.js"></script>
+<script src="js/sabbie-rules-i18n.js"></script>
+<script src="js/match.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/ludo-profile.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/hub.js"></script>
+<script src="js/sabbie-app.js"></script>
+</body>
+</html>

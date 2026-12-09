@@ -4,54 +4,53 @@ Da copiare in Play Console → Crescita → Presenza sullo Store → Scheda prin
 
 ## Nome dell'app (max 30 caratteri)
 
-Il Tavolo dei Maghi
+Ludoteca - Giochi con amici
 
 ## Descrizione breve (max 80 caratteri)
 
-Prevedi quante prese farai e sfida gli amici, al tavolo o a distanza.
+Tre giochi da tavolo da fare con gli amici, online o allo stesso tavolo.
 
 ## Descrizione completa (max 4000 caratteri)
 
-Il Tavolo dei Maghi è un gioco di carte di prese e previsioni da giocare con gli amici, da 3 a 6 giocatori.
+La Ludoteca è una raccolta di giochi da tavolo da fare con gli amici, al tavolo o a distanza. Un solo profilo, una sola app, e altri giochi in arrivo.
 
-A ogni mano ricevi una carta in più. Guardi le tue carte e dichiari quante prese farai: se indovini esattamente guadagni punti, se sbagli anche di una sola presa li perdi. Il colore di briscola cambia ogni mano, i Maghi vincono sempre e i Giullari non vincono mai. Basta una previsione sbagliata per cambiare la classifica.
+IL TAVOLO DEI MAGHI · carte e previsioni, da 3 a 6 giocatori
+A ogni mano ricevi una carta in più e dichiari quante prese farai: se indovini esattamente guadagni punti, se sbagli li perdi. 60 carte dipinte, i Maghi vincono sempre e i Giullari mai.
+
+IL FEUDO · tessere e città, da 2 a 6 giocatori
+Pesca una tessera, posala accanto alle altre e costruisci città, strade e monasteri. Piazza i tuoi seguaci al momento giusto. Quattro espansioni: il fiume, le locande e le cattedrali, i mercanti e i costruttori, il re e il brigante, più l'abbazia. A fine partita il conteggio finale arriva una categoria alla volta, con un po' di suspense.
+
+SABBIE DELL'IMPERO · carte e agenti, da 2 a 4 giocatori
+Manda i tuoi agenti nei palazzi e nel deserto, costruisci il tuo mazzo, conquista l'appoggio delle quattro fazioni, piazza le spie e combatti per i conflitti. Chiama i vermi delle sabbie e abbatti il Bastione. Otto leader con poteri diversi e i contratti della Compagnia.
 
 GIOCA CON GLI AMICI, OVUNQUE SIANO
 • Crei una partita e ricevi un codice di 5 caratteri: gli amici lo scrivono e si siedono al tuo tavolo.
+• Oppure cerchi giocatori online con un tocco.
 • Funziona su telefono, tablet e computer, anche mescolati nella stessa partita.
-• Niente account, niente registrazione.
-• Se qualcuno perde la connessione, rientra al suo posto con le sue carte.
+• Niente account, niente registrazione. Se qualcuno perde la connessione, rientra al suo posto.
+
+BOT IN TRE LIVELLI
+• Gioca da solo contro i bot, o riempi i posti liberi: facile, normale o difficile.
 
 CHAT VOCALE PENSATA PER IL TAVOLO
-• Parla con chi gioca da lontano.
-• Se siete in tre nella stessa stanza, basta un solo telefono in voce: niente eco e niente rimbombi.
-• Microfono spento con un tocco, e un indicatore mostra chi sta parlando.
+• Parla con chi gioca da lontano; se siete nella stessa stanza basta un solo telefono in voce, senza eco.
 
-CARTE DIPINTE A MANO
-• 60 carte illustrate in stile acquerello: quattro mondi (canyon, costa, foresta e colline di girasoli), tredici personaggi per colore, quattro Maghi elementali e quattro Giullari.
-• Musica di sottofondo leggera che cambia con il colore di briscola, ed effetti sonori realistici di carte e mazzo. Tutto si può spegnere.
+UN SOLO PROFILO
+• Scegli un personaggio tra quelli di tutti i giochi o carica una tua foto.
+• Statistiche separate per ogni gioco e per tipo di partita (solo persone, persone e bot, solo bot).
+• Sposta i progressi su un altro dispositivo con un codice di 6 cifre.
 
-TUTTO AUTOMATICO
-• Punteggi calcolati da soli e tabellone sempre a portata di mano.
-• Le previsioni di tutti sono sempre visibili accanto a ogni giocatore.
-• Si vede chiaramente chi è il mazziere, a chi tocca e chi ha già dichiarato.
-• Tempo per dichiarare e per giocare regolabile (predefiniti: 1 minuto e 30 secondi).
-• Regolamento completo con ricerca, consultabile anche durante la partita.
+Cinque lingue: italiano, inglese, spagnolo, francese e tedesco. Regolamenti completi con ricerca, consultabili anche durante la partita.
 
-PROFILO E STATISTICHE
-• Scegli un personaggio o carica una tua foto.
-• Statistiche separate per le partite con amici veri e per quelle contro i bot: vittorie, previsioni esatte, serie migliori e altro.
+Nessuna pubblicità, nessun acquisto nell'app. Il profilo e le statistiche restano sul tuo dispositivo.
 
-PROVA DA SOLO
-• Vuoi imparare? Gioca contro i bot quando vuoi.
-
-Nessuna pubblicità, nessun acquisto nell'app. Il tuo profilo e le statistiche restano sul tuo dispositivo.
+Progetto amatoriale: nomi, carte e illustrazioni sono originali e non affiliati agli editori dei giochi a cui si ispirano.
 
 ## Categoria e dettagli
 
 - Tipo: Gioco
-- Categoria: Carte
-- Tag suggeriti: Carte, Multigiocatore, Giochi di società, Offline/Contro il computer
+- Categoria: Da tavolo
+- Tag suggeriti: Giochi da tavolo, Carte, Multigiocatore, Strategia, Offline/Contro il computer
 - Email di contatto: obbligatoria (quella del tuo account sviluppatore va bene)
 - Norme sulla privacy: https://gruppochatgpt707-spec.github.io/tavolo-dei-maghi/privacy.html
 
@@ -59,7 +58,8 @@ Nessuna pubblicità, nessun acquisto nell'app. Il tuo profilo e le statistiche r
 
 - Icona 512×512: `web/icons/icon-512.png`
 - Grafica in evidenza 1024×500: `store/grafica-in-evidenza-1024x500.png`
-- Screenshot del telefono (almeno 2): `store/telefono-home.png`, `telefono-partita.png`, `telefono-previsione.png`, `telefono-profilo.png`
+- Screenshot del telefono (almeno 2): `store/telefono-home.png`, `telefono-partita.png`, `telefono-previsione.png`, `telefono-profilo.png` (si possono aggiungere schermate del Feudo e di Sabbie dell'Impero)
+- Il nome dell'app sullo Store può cambiare senza problemi: l'app resta la stessa (stesso identificativo), e chi l'ha già installata riceve l'aggiornamento.
 
 ## Sicurezza dei dati: risposte consigliate
 

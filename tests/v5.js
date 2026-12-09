@@ -56,7 +56,8 @@ async function until(fn, ms = 15000, label = 'condizione') {
     await p.evaluate(() => { document.querySelector('[data-a="openMenu"]').click(); });
     await p.click('#ovMenu [data-a="openProfile"]'); await sleep(300);
     const counts = {};
-    for (const k of ['all', 'humans', 'mixed', 'bots']) { await p.click(`#statTabs [data-k="${k}"]`); await sleep(120); counts[k] = await p.evaluate(() => { const b = document.querySelector('#statBody .stat b'); return b ? +b.textContent : 0; }); }
+    await p.click('#ovProfile [data-lp="game"][data-k="maghi"]'); await sleep(120);
+    for (const k of ['all', 'humans', 'mixed', 'bots']) { await p.click(`#lpCats [data-k="${k}"]`); await sleep(120); counts[k] = await p.evaluate(() => { const b = document.querySelector('#lpStats .stat b'); return b ? +b.textContent : 0; }); }
     assert.deepStrictEqual(counts, { all: 3, humans: 1, mixed: 1, bots: 1 }); log('statistiche: tutte 3, solo persone 1, persone e bot 1, solo bot 1');
     await p.screenshot({ path: (process.env.OUT || __dirname + '/shots') + '/v5-stats.png' });
     /* vecchie statistiche: si sommano in "Tutte" */

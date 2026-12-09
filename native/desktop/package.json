@@ -1,9 +1,9 @@
 {
   "name": "tavolo-dei-maghi",
-  "productName": "Tavolo dei Maghi",
+  "productName": "Ludoteca",
   "version": "1.0.0",
-  "description": "Il Tavolo dei Maghi: il gioco di previsioni e prese da giocare con gli amici.",
-  "author": "Tavolo dei Maghi",
+  "description": "Ludoteca: giochi da tavolo da fare con gli amici (Il Tavolo dei Maghi, Il Feudo, Sabbie dell'Impero).",
+  "author": "Ludoteca",
   "license": "UNLICENSED",
   "private": true,
   "main": "main.js",
@@ -16,12 +16,25 @@
   },
   "build": {
     "appId": "it.tavolodeimaghi.app",
-    "productName": "Tavolo dei Maghi",
-    "copyright": "Tavolo dei Maghi",
-    "files": ["main.js", "web/**/*"],
-    "directories": { "output": "dist", "buildResources": "build" },
+    "productName": "Ludoteca",
+    "copyright": "Ludoteca",
+    "files": [
+      "main.js",
+      "web/**/*"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
     "mac": {
-      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
       "category": "public.app-category.card-games",
       "icon": "build/icon.png",
       "identity": "-",
@@ -31,17 +44,26 @@
         "CFBundleDevelopmentRegion": "it"
       }
     },
-    "dmg": { "artifactName": "TavoloDeiMaghi-mac.dmg" },
+    "dmg": {
+      "artifactName": "Ludoteca-mac.dmg"
+    },
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.png"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Tavolo dei Maghi",
-      "artifactName": "TavoloDeiMaghi-Windows-Setup.exe",
+      "shortcutName": "Ludoteca",
+      "artifactName": "Ludoteca-Windows-Setup.exe",
       "language": "1040"
     }
   }
