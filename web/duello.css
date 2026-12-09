@@ -286,7 +286,7 @@ body.duello .banner.win h3 { color: #7a1f0e; }
 .plist .pn small { opacity: .75; font-size: .82rem; }
 
 /* schermi larghi: le città ai lati, la piramide al centro */
-@media (min-width: 880px) and (min-aspect-ratio: 5/4) {
+@media (min-width: 640px) and (min-aspect-ratio: 5/4) {
   .dz { grid-template-columns: minmax(230px, 300px) minmax(0, 1fr) minmax(230px, 300px); grid-template-rows: minmax(0, 1fr); gap: 10px; padding: 8px 12px; }
   .city { grid-template-columns: 1fr; align-content: start; align-self: stretch; overflow-y: auto; padding: 10px; gap: 8px; }
   .city .cav { grid-row: auto; width: 56px; height: 56px; }
@@ -310,3 +310,24 @@ body.duello .banner.win h3 { color: #7a1f0e; }
 }
 @media (prefers-reduced-motion: reduce) { .pc, .pawn { transition: none; } .pc.acc.can .dc, .ptoks button.pick i.dtok2 { animation: none; } }
 body.duello #toasts { top: 40%; }
+/* telefono in orizzontale: colonne più strette e tabellone compatto, così la piramide ha più spazio */
+@media (min-width: 640px) and (min-aspect-ratio: 5/4) and (max-height: 560px) {
+  .dz { grid-template-columns: minmax(160px, 205px) minmax(0, 1fr) minmax(160px, 205px); gap: 6px; padding: 4px 8px; }
+  .city { padding: 6px; gap: 4px; }
+  .city .cav { width: 36px; height: 36px; }
+  .city .cwon .dw { font-size: 7px; }
+  .city .cwon .dw .dw-name { font-size: 8px; }
+  .city .tflag { top: 4px; right: 6px; }
+  .track { height: 42px; padding-top: 10px; }
+  .cap { width: 26px; height: 26px; }
+  .cells { height: 22px; }
+  .ptoks, .ptoks button { font-size: 12px; min-height: 26px; }
+  .dock-t small { display: none; }
+}
+/* tablet in verticale: città più ricche */
+@media (min-width: 700px) and (max-aspect-ratio: 5/4) {
+  .city .cav { width: 52px; height: 52px; }
+  .city .cwon .dw { --w: 104px; font-size: 9px; }
+  .city .cwon .dw .dw-name { font-size: 10px; }
+  .city .chead, .city .cchips, .city .cprod { font-size: 18px; }
+}
