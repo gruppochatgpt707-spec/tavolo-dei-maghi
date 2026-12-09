@@ -780,28 +780,15 @@
     sfx(w.indexOf(me) >= 0 ? 'win' : 'end');
   }
 
-  /* ------------ Statistiche del Feudo (sul dispositivo) ------------ */
-  var FS = (function () {
-    var KEY = 'feudo_stats';
-    function empty() { return { games: 0, wins: 0, points: 0, best: null, places: 0, city: 0, road: 0, cloister: 0, field: 0 }; }
-    function get() { var s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (!s || !s.all) s = { all: empty(), humans: empty(), mixed: empty(), bots: empty(), recent: [], recorded: [] }; return s; }
-    function put(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
-    function record(v) {
-      var s = get(); if (!v.gameId || s.recorded.indexOf(v.gameId) >= 0) return null;
-      var me = v.me, others = v.players.filter(function (p, i) { return i !== me; }), bots = others.filter(function (p) { return p.bot; }).length;
-      var kind = bots === others.length ? 'bots' : bots ? 'mixed' : 'humans', P = v.players[me];
-      var place = 1 + v.players.filter(function (p) { return p.score > P.score; }).length;
-      [s.all, s[kind]].forEach(function (c) {
-        c.games++; if (place === 1) c.wins++; c.points += P.score; c.places += place; c.best = c.best === null ? P.score : Math.max(c.best, P.score);
-        ['city', 'road', 'cloister', 'field'].forEach(function (k) { c[k] += (P.cat && P.cat[k]) || 0; });
-      });
-      s.recent.unshift({ at: Date.now(), kind: kind, n: v.players.length, place: place, score: P.score });
-      s.recent = s.recent.slice(0, 20); s.recorded.push(v.gameId); s.recorded = s.recorded.slice(-60);
-      put(s); return { place: place, kind: kind };
-    }
-    return { get: get, record: record, reset: function () { var s = get(); put({ all: empty(), humans: empty(), mixed: empty(), bots: empty(), recent: [], recorded: s.recorded }); } };
-  })();
-  function recordStats(v) { if (!S.recorded[v.gameId]) { S.recorded[v.gameId] = 1; FS.record(v); renderProfileChip(); } }
+  /* Statistiche del Feudo: nel profilo unico della Ludoteca */
+  function recordStats(v) {
+    if (S.recorded[v.gameId]) return; S.recorded[v.gameId] = 1;
+    var me = v.me, others = v.players.filter(function (p, i) { return i !== me; }), bots = others.filter(function (p) { return p.bot; }).length;
+    var kind = bots === others.length ? 'bots' : bots ? 'mixed' : 'humans', P = v.players[me];
+    var place = 1 + v.players.filter(function (p) { return p.score > P.score; }).length, cat = P.cat || {};
+    PR.recordFor('feudo', v.gameId, kind, { score: P.score, place: place, extra: { city: cat.city || 0, road: cat.road || 0, cloister: cat.cloister || 0, field: cat.field || 0 } }, v.players.length);
+    renderProfileChip();
+  }
 
   /* ------------ Chat e reazioni ------------ */
   function lordEl(p) { return $$('#lords .lord')[p]; }
@@ -856,7 +843,7 @@
   window.addEventListener('langchange', function () {
     renderLangPick(); renderQuick(); renderProfileChip(); renderResumeBox();
     if (!$('#ovRules').hidden) renderRules($('#ruleSearch').value);
-    if (!$('#ovProfile').hidden) renderProfile();
+    if (window.LudoProfile && !$('#ovProfile').hidden) LudoProfile.render();
     var v = S.view;
     if (v) { if (v.phase === 'lobby') { $('#expList').dataset.sig = ''; renderLobby(v); } else renderGame(v, v, false); renderVoice(); renderVoiceIcon(); renderChat(); }
   });
@@ -915,29 +902,11 @@
     var p = PR.get();
     $('#pcAva').src = PR.avatarURL(p.av);
     $('#pcName').textContent = p.name || T('Il tuo profilo');
-    var st = FS.get(), g = st.all.games;
-    $('#pcSub').textContent = g ? g + (g === 1 ? T(' partita giocata') : T(' partite giocate')) + ' · ' + st.all.wins + T(' vinte') : T('Foto, nome e statistiche');
+    $('#pcSub').textContent = LudoProfile.summary('feudo');
     if (!$('#nameInput').value && p.name) $('#nameInput').value = p.name;
   }
-  function pct(a, b) { return b ? Math.round(a / b * 100) + '%' : '–'; }
-  function avg(a, b) { return b ? Math.round(a / b) : '–'; }
-  function renderProfile() {
-    var p = PR.get(), st = FS.get(), c = st[S.statTab];
-    $('#prAva').src = PR.avatarURL(p.av);
-    if (document.activeElement !== $('#prName')) $('#prName').value = p.name || '';
-    $('#avGrid').innerHTML = PR.PRESETS.map(function (a) { return '<button class="' + (p.av === 'p:' + a[0] ? 'sel' : '') + '" data-a="pickAvatar" data-v="' + a[0] + '" aria-label="' + T(a[1]) + '" title="' + T(a[1]) + '"><img src="art/avatars/' + a[0] + '.webp" alt="" loading="lazy"></button>'; }).join('');
-    var TABS = { all: 'Tutte le partite, con o senza bot.', humans: 'Partite in cui gli altri al tavolo erano tutti persone.', mixed: 'Partite con altre persone e anche qualche bot.', bots: 'Partite in cui gli altri erano tutti bot.' };
-    $$('#statTabs .tab').forEach(function (b) { var on = b.dataset.k === S.statTab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-    $('#statNote').textContent = T(TABS[S.statTab]);
-    if (!c.games) { $('#statBody').innerHTML = '<p class="hint">' + T('Ancora nessuna partita completa di questo tipo. Le statistiche si aggiornano alla fine di ogni partita.') + '</p>'; return; }
-    var cells = [[c.games, T('partite giocate')], [c.wins, T('vittorie')], [pct(c.wins, c.games), T('partite vinte')], [avg(c.points, c.games), T('punti in media')], [c.best, T('punteggio migliore')], [(c.places / c.games).toFixed(1), T('posizione media')],
-      [avg(c.city, c.games), T('punti medi dalle città')], [avg(c.road, c.games), T('punti medi dalle strade')], [avg(c.cloister, c.games), T('punti medi dai monasteri')], [avg(c.field, c.games), T('punti medi dai prati')]];
-    var recent = st.recent.filter(function (r) { return S.statTab === 'all' || r.kind === S.statTab; });
-    $('#statBody').innerHTML = '<div class="stats">' + cells.map(function (x) { return '<div class="stat"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>' +
-      (recent.length ? '<h3 style="margin-top:12px">' + T('Ultime partite') + '</h3><ul class="recent">' + recent.slice(0, 6).map(function (r) { var d = new Date(r.at); return '<li><span>' + d.toLocaleDateString(I18N.locale(), { day: 'numeric', month: 'short' }) + ' · ' + r.n + ' ' + T('giocatori') + '</span><span>' + (r.place === 1 ? T('Vinta') : T('{n}° posto', { n: r.place })) + ', ' + r.score + ' ' + T('punti') + '</span></li>'; }).join('') + '</ul>' : '');
-  }
   function profileChanged() {
-    renderProfileChip(); renderProfile();
+    renderProfileChip();
     var p = PR.get();
     if (S.view) { S.avatars[(S.view.players[S.view.me] || {}).pid] = p.av; send({ t: 'profile', av: p.av, name: p.name }); }
   }
@@ -1005,10 +974,8 @@
     openChat: function () { S.unread = 0; renderChatPip(); renderChat(); openOverlay('#ovChat'); },
     openMenu: function () { $('#exitConfirm').hidden = true; $('#menuList').hidden = false; $('#menuInvite').hidden = !S.view || S.view.solo; openOverlay('#ovMenu'); },
     openSettings: function () { renderSettings(); openOverlay('#ovSettings'); },
-    openProfile: function () { renderProfile(); openOverlay('#ovProfile'); },
-    statTab: function (b) { S.statTab = b.dataset.k; try { localStorage.setItem('feudo_stattab', S.statTab); } catch (e) {} renderProfile(); },
-    pickAvatar: function (b) { PR.save({ av: 'p:' + b.dataset.v }); profileChanged(); },
-    resetStats: function (b) { if (b.dataset.sure) { FS.reset(); delete b.dataset.sure; b.textContent = T('Azzera le statistiche'); renderProfile(); renderProfileChip(); toast(T('Statistiche azzerate.')); } else { b.dataset.sure = '1'; b.textContent = T('Tocca di nuovo per confermare'); } },
+    openProfile: function () { closeTransient(); LudoProfile.open(); },
+
     fullscreen: function () {
       var d = document;
       if (d.fullscreenElement) d.exitFullscreen();
@@ -1057,12 +1024,6 @@
   $('#optTurn').addEventListener('change', function (e) { send({ t: 'opt', k: 'turnSeconds', v: +e.target.value }); });
   $('#codeInput').addEventListener('input', function (e) { e.target.value = e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, ''); });
   $('#nameInput').addEventListener('change', function (e) { var n = e.target.value.trim(); if (n) { PR.save({ name: n }); renderProfileChip(); } });
-  $('#prName').addEventListener('change', function (e) { var n = e.target.value.trim(); if (n) { PR.save({ name: n }); $('#nameInput').value = n; profileChanged(); } });
-  $('#prPhoto').addEventListener('change', function (e) {
-    var f = e.target.files && e.target.files[0];
-    PR.processPhoto(f).then(function (url) { PR.save({ av: url }); profileChanged(); toast(T('Foto aggiornata.')); }).catch(function (err) { toast(err.message, true); });
-    e.target.value = '';
-  });
   [['#setMusic', 'music'], ['#setSfx', 'sfx'], ['#setFx', 'fx'], ['#setVib', 'vibrate']].forEach(function (x) { $(x[0]).addEventListener('change', function (e) { SND.set(x[1], e.target.checked); renderSettings(); }); });
   [['#setMusicVol', 'musicVol'], ['#setSfxVol', 'sfxVol']].forEach(function (x) { $(x[0]).addEventListener('input', function (e) { SND.set(x[1], +e.target.value); }); });
   $('#setSfxVol').addEventListener('change', function () { sfx('tile'); });
@@ -1111,6 +1072,7 @@
     renderResumeBox();
     resizeBoard();
     if (window.Hub) window.Hub.init('feudo');
+    LudoProfile.init({ game: 'feudo', onChange: function () { $('#nameInput').value = PR.get().name || $('#nameInput').value; profileChanged(); } });
     if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname !== 'localhost' && !window.Capacitor && !PREVIEW) navigator.serviceWorker.register('sw.js').catch(function () {});
   }
   boot();

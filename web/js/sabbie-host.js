@@ -9,7 +9,7 @@
   function cleanAv(av) {
     av = String(av || '');
     if (/^p:[a-z-]{2,32}$/.test(av)) return av;
-    if (/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(av) && av.length < 26000) return av;
+    if (/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(av) && av.length < 60000) return av;
     return 'p:sabbie-nomade';
   }
   function cleanName(n) { n = String(n || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14); return n || 'Viandante'; }

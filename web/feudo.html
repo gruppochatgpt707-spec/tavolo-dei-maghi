@@ -260,39 +260,7 @@
     </div>
   </div>
 
-  <div class="overlay" id="ovProfile" hidden>
-    <div class="sheet wide sheet-paper torn" role="dialog" aria-labelledby="prTitle">
-      <button class="x" data-a="close" aria-label="Chiudi">×</button>
-      <h2 id="prTitle">Il tuo profilo</h2>
-      <div class="prof">
-        <div class="prof-left">
-          <img class="prof-ava" id="prAva" alt="La tua immagine del profilo">
-          <label class="field" for="prName">Nome
-            <input id="prName" maxlength="14" autocomplete="nickname" placeholder="Come ti chiami?">
-          </label>
-          <label class="btn ink small filebtn" for="prPhoto">Carica una foto<input type="file" id="prPhoto" accept="image/*"></label>
-          <p class="hint">La foto resta su questo dispositivo e viene mostrata solo agli altri giocatori della tua partita. Nome e foto valgono per tutti i giochi.</p>
-        </div>
-        <div class="prof-right">
-          <h3>Oppure scegli un personaggio</h3>
-          <div class="avgrid" id="avGrid"></div>
-        </div>
-      </div>
-      <h3>Statistiche del Feudo</h3>
-      <div class="tabs stattabs" role="tablist" id="statTabs">
-        <button role="tab" class="tab on" data-a="statTab" data-k="all" aria-selected="true">Tutte</button>
-        <button role="tab" class="tab" data-a="statTab" data-k="humans" aria-selected="false">Solo persone</button>
-        <button role="tab" class="tab" data-a="statTab" data-k="mixed" aria-selected="false">Persone e bot</button>
-        <button role="tab" class="tab" data-a="statTab" data-k="bots" aria-selected="false">Solo bot</button>
-      </div>
-      <p class="hint statnote" id="statNote"></p>
-      <div id="statBody"></div>
-      <details class="backup">
-        <summary>Azzera le statistiche del Feudo</summary>
-        <div class="row"><button class="btn ghost small" data-a="resetStats">Azzera le statistiche</button></div>
-      </details>
-    </div>
-  </div>
+  <div class="overlay" id="ovProfile" hidden></div>
 
   <div class="overlay" id="ovConn" hidden>
     <div class="sheet small sheet-paper torn">
@@ -340,6 +308,7 @@
 <script>window.GAME_PREFIX = 'tavolo-feudo-v1-'; window.SOUND_STYLE = 'feudo';</script>
 <script src="js/config.js"></script>
 <script src="js/i18n-dict.js"></script>
+<script src="js/ludo-dict.js"></script>
 <script src="js/feudo-dict.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/feudo-engine.js"></script>
@@ -351,6 +320,7 @@
 <script src="js/feudo-rules-i18n.js"></script>
 <script src="js/match.js"></script>
 <script src="js/profile.js"></script>
+<script src="js/ludo-profile.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/hub.js"></script>
 <script src="js/feudo-app.js"></script>

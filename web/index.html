@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<script>try { if (localStorage.getItem('tavolo_lastgame') === 'feudo' && !/[?&]p=/.test(location.search) && !window.__PREVIEW__) location.replace('feudo.html'); } catch (e) {}</script>
+<script>try { var lg = localStorage.getItem('tavolo_lastgame'); if ((lg === 'feudo' || lg === 'sabbie') && !/[?&]p=/.test(location.search) && !window.__PREVIEW__) location.replace(lg + '.html'); } catch (e) {}</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="inkRough"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
 </svg>
@@ -305,43 +305,7 @@
     </div>
   </div>
 
-  <div class="overlay" id="ovProfile" hidden>
-    <div class="sheet wide sheet-paper torn" role="dialog" aria-labelledby="prTitle">
-      <button class="x" data-a="close" aria-label="Chiudi">×</button>
-      <h2 id="prTitle">Il tuo profilo</h2>
-      <div class="prof">
-        <div class="prof-left">
-          <img class="prof-ava" id="prAva" alt="La tua immagine del profilo">
-          <label class="field" for="prName">Nome
-            <input id="prName" maxlength="14" autocomplete="nickname" placeholder="Come ti chiami?">
-          </label>
-          <label class="btn ink small filebtn" for="prPhoto">Carica una foto<input type="file" id="prPhoto" accept="image/*"></label>
-          <p class="hint">La foto resta su questo dispositivo e viene mostrata solo agli altri giocatori della tua partita.</p>
-        </div>
-        <div class="prof-right">
-          <h3>Oppure scegli un personaggio</h3>
-          <div class="avgrid" id="avGrid"></div>
-        </div>
-      </div>
-      <h3>Statistiche</h3>
-      <div class="tabs stattabs" role="tablist" id="statTabs">
-        <button role="tab" class="tab on" data-a="statTab" data-k="all" aria-selected="true">Tutte</button>
-        <button role="tab" class="tab" data-a="statTab" data-k="humans" aria-selected="false">Solo persone</button>
-        <button role="tab" class="tab" data-a="statTab" data-k="mixed" aria-selected="false">Persone e bot</button>
-        <button role="tab" class="tab" data-a="statTab" data-k="bots" aria-selected="false">Solo bot</button>
-      </div>
-      <p class="hint statnote" id="statNote"></p>
-      <div id="statBody"></div>
-      <details class="backup">
-        <summary>Sposta il profilo su un altro dispositivo</summary>
-        <p class="hint">Copia questo testo e incollalo nello stesso riquadro sull'altro dispositivo: porti con te nome, immagine e statistiche.</p>
-        <div class="row"><button class="btn ink small" data-a="exportProfile">Copia il mio profilo</button></div>
-        <label class="vh" for="importBox">Incolla un profilo</label>
-        <textarea id="importBox" rows="2" placeholder="Incolla qui il testo copiato dall'altro dispositivo"></textarea>
-        <div class="row"><button class="btn ghost small" data-a="importProfile">Carica il profilo incollato</button><button class="btn ghost small" data-a="resetStats">Azzera le statistiche</button></div>
-      </details>
-    </div>
-  </div>
+  <div class="overlay" id="ovProfile" hidden></div>
 
   <div class="overlay" id="ovConn" hidden>
     <div class="sheet small sheet-paper torn">
@@ -390,6 +354,7 @@
 </div>
 <script src="js/config.js"></script>
 <script src="js/i18n-dict.js"></script>
+<script src="js/ludo-dict.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/relay.js"></script>
@@ -399,6 +364,7 @@
 <script src="js/rules-i18n.js"></script>
 <script src="js/match.js"></script>
 <script src="js/profile.js"></script>
+<script src="js/ludo-profile.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/hub.js"></script>

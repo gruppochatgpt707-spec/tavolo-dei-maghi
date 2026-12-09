@@ -9,7 +9,7 @@
   var BOT_AV = ['p:mago-fuoco', 'p:maga-luce', 'p:alchimista', 'p:giullare', 'p:re', 'p:regina', 'p:bardo', 'p:cacciatrice'];
   function cleanAv(av) {
     av = String(av || '');
-    if (/^p:[a-z-]{2,20}$/.test(av)) return av;
+    if (/^p:[a-z-]{2,32}$/.test(av)) return av;
     if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(av) && av.length < 60000) return av;
     return 'p:monella';
   }
@@ -534,7 +534,8 @@
   }
 
   /* Lato host: accetta i dispositivi e li collega a HostCore. */
-  function HostLink(code, core, onCall, onStatus) {
+  function HostLink(code, core, onCall, onStatus, prefix) {
+    this.prefix = prefix || PREFIX;
     this.code = code; this.core = core; this.onCall = onCall; this.onStatus = onStatus || function () {};
     this.peer = null; this.byToken = {}; this.conns = [];
     this.hb = null;
@@ -545,11 +546,11 @@
       return new Promise(function (res, rej) {
         var attempts = 0;
         (function tryOpen() {
-          var p = new root.Peer(PREFIX + self.code.toLowerCase(), PEER_OPTS);
+          var p = new root.Peer(self.prefix + self.code.toLowerCase(), PEER_OPTS);
           var opened = false;
           p.on('open', function () {
             opened = true; self.peer = p; self.startHeartbeat();
-            if (root.Relay && !self.spare) self.spare = root.Relay.listen(PREFIX + self.code.toLowerCase(), function (c) { self.adopt(c); });
+            if (root.Relay && !self.spare) self.spare = root.Relay.listen(self.prefix + self.code.toLowerCase(), function (c) { self.adopt(c); });
             res(p);
           });
           p.on('connection', function (c) { self.adopt(fixConn(c)); });
@@ -621,13 +622,14 @@
   };
 
   /* Lato giocatore: entra con il codice e si ricollega da solo. */
-  function ClientLink(code, joinMsg, handlers) {
+  function ClientLink(code, joinMsg, handlers, prefix) {
+    this.prefix = prefix || PREFIX;
     this.code = code; this.joinMsg = joinMsg; this.h = handlers;
     this.peer = null; this.conn = null; this.closed = false; this.online = false; this.lastSeen = 0;
     this.everJoined = false; this.loop = false; this.wd = null;
   }
   var C = ClientLink.prototype;
-  C.hostId = function () { return PREFIX + this.code.toLowerCase(); };
+  C.hostId = function () { return this.prefix + this.code.toLowerCase(); };
   C.makePeer = function () {
     var self = this;
     return loadPeerLib().then(function () {
