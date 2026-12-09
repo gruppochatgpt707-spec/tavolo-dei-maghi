@@ -5,12 +5,16 @@ const { pathToFileURL } = require('url');
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } }]);
 
+/* i dati salvati (profilo, statistiche, partite) restano nella cartella di sempre anche con il nuovo nome dell'app */
+app.setPath('userData', path.join(app.getPath('appData'), 'Tavolo dei Maghi'));
+app.setName('Ludoteca');
+
 if (!app.requestSingleInstanceLock()) app.quit();
 
 function createWindow() {
   const win = new BrowserWindow({
     width: 1280, height: 820, minWidth: 360, minHeight: 560,
-    backgroundColor: '#0b0e1a', title: 'Il Tavolo dei Maghi', autoHideMenuBar: true,
+    backgroundColor: '#2a1420', title: 'Ludoteca', autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true }
   });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
@@ -42,7 +46,7 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionCheckHandler((wc, perm) => perm === 'media' || perm === 'clipboard-sanitized-write' || perm === 'screen-wake-lock');
   if (process.platform === 'darwin') {
     Menu.setApplicationMenu(Menu.buildFromTemplate([
-      { label: 'Tavolo dei Maghi', submenu: [{ role: 'about', label: 'Informazioni' }, { type: 'separator' }, { role: 'hide', label: 'Nascondi' }, { role: 'quit', label: 'Esci' }] },
+      { label: 'Ludoteca', submenu: [{ role: 'about', label: 'Informazioni' }, { type: 'separator' }, { role: 'hide', label: 'Nascondi' }, { role: 'quit', label: 'Esci' }] },
       { label: 'Modifica', submenu: [{ role: 'undo', label: 'Annulla' }, { role: 'redo', label: 'Ripeti' }, { type: 'separator' }, { role: 'cut', label: 'Taglia' }, { role: 'copy', label: 'Copia' }, { role: 'paste', label: 'Incolla' }, { role: 'selectAll', label: 'Seleziona tutto' }] },
       { label: 'Vista', submenu: [{ role: 'togglefullscreen', label: 'Schermo intero' }, { role: 'resetZoom', label: 'Dimensione reale' }, { role: 'zoomIn', label: 'Ingrandisci' }, { role: 'zoomOut', label: 'Riduci' }] },
       { label: 'Finestra', submenu: [{ role: 'minimize', label: 'Riduci a icona' }, { role: 'close', label: 'Chiudi' }] }

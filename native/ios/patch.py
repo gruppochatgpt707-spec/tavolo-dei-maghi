@@ -11,7 +11,7 @@ info = app / 'Info.plist'
 with open(info, 'rb') as f:
     p = plistlib.load(f)
 p['NSMicrophoneUsageDescription'] = 'Il microfono serve solo per la chat vocale con gli altri giocatori.'
-p['CFBundleDisplayName'] = 'Tavolo Maghi'
+p['CFBundleDisplayName'] = 'Ludoteca'
 p['UIRequiresFullScreen'] = True
 p['UIStatusBarStyle'] = 'UIStatusBarStyleLightContent'
 p['UIViewControllerBasedStatusBarAppearance'] = False
@@ -35,7 +35,7 @@ flat.save(ico_dir / 'AppIcon-1024.png')
 # Schermata d'avvio: notte scura con l'icona al centro
 for f in glob.glob(str(app / 'Assets.xcassets' / 'Splash.imageset' / '*.png')):
     w, h = Image.open(f).size
-    sp = Image.new('RGB', (w, h), (11, 14, 26))
+    sp = Image.new('RGB', (w, h), (42, 20, 32))
     side = int(min(w, h) * 0.22)
     ic = icon.resize((side, side), Image.LANCZOS)
     sp.paste(ic, ((w - side) // 2, (h - side) // 2), ic)

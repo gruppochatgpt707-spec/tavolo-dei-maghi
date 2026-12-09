@@ -7,7 +7,7 @@ from PIL import Image
 app = Path(sys.argv[1])            # cartella del progetto Capacitor (contiene android/)
 icon = Image.open(sys.argv[2]).convert('RGBA')   # icona 1024 px
 android = app / 'android' / 'app' / 'src' / 'main'
-BG = (43, 74, 143, 255)
+BG = (145, 87, 63, 255)
 
 # Permessi: microfono per la chat vocale
 man = android / 'AndroidManifest.xml'
@@ -37,12 +37,12 @@ for d, s in sizes.items():
     canvas.save(folder / 'ic_launcher_foreground.png')
 bgxml = android / 'res' / 'values' / 'ic_launcher_background.xml'
 bgxml.parent.mkdir(parents=True, exist_ok=True)
-bgxml.write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#2B4A8F</color>\n</resources>\n')
+bgxml.write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#91573F</color>\n</resources>\n')
 
 # Schermata d'avvio: legno scuro con l'icona al centro, al posto del logo standard
 for f in glob.glob(str(android / 'res' / 'drawable*' / 'splash.png')):
     im = Image.open(f); w, h = im.size
-    sp = Image.new('RGBA', (w, h), (11, 14, 26, 255))
+    sp = Image.new('RGBA', (w, h), (42, 20, 32, 255))
     side = int(min(w, h) * 0.32)
     ic = icon.resize((side, side), Image.LANCZOS)
     sp.paste(ic, ((w - side) // 2, (h - side) // 2), ic)

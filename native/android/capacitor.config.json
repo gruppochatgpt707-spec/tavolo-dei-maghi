@@ -1,7 +1,14 @@
 {
   "appId": "it.tavolodeimaghi.app",
-  "appName": "Tavolo dei Maghi",
+  "appName": "Ludoteca",
   "webDir": "www",
-  "android": { "backgroundColor": "#0b0e1a" },
-  "plugins": { "SplashScreen": { "launchShowDuration": 700, "backgroundColor": "#0b0e1a" } }
+  "android": {
+    "backgroundColor": "#2a1420"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 700,
+      "backgroundColor": "#2a1420"
+    }
+  }
 }

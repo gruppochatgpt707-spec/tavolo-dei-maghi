@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const DIR = __dirname, OUT = path.join(DIR, 'out');
-const scripts = ['core.js', 'scenes.js', 'figure.js', 'props.js', 'cards.js', 'avatars.js', 'portraits.js'].filter(f => fs.existsSync(path.join(DIR, f))).map(f => fs.readFileSync(path.join(DIR, f), 'utf8')).join('\n');
+const scripts = ['core.js', 'scenes.js', 'figure.js', 'props.js', 'cards.js', 'avatars.js', 'portraits.js', 'logo.js'].filter(f => fs.existsSync(path.join(DIR, f))).map(f => fs.readFileSync(path.join(DIR, f), 'utf8')).join('\n');
 (async () => {
   const mode = process.argv[2] || 'sheet';
   const browser = await chromium.launch();
@@ -48,6 +48,11 @@ const scripts = ['core.js', 'scenes.js', 'figure.js', 'props.js', 'cards.js', 'a
       await page.evaluate(id => { document.getElementById('g').innerHTML = ART.avatar(id).replace('width="300" height="300"', 'width="512" height="512" style="display:block"'); }, id);
       await page.screenshot({ path: path.join(dest, id + '.png'), clip: { x: 0, y: 0, width: 512, height: 512 } });
     }
+  }
+  if (mode === 'logo') {
+    await page.setViewportSize({ width: 1024, height: 1024 });
+    await page.evaluate(() => { document.getElementById('g').innerHTML = ART.logo().replace('width="1024" height="1024"', 'width="1024" height="1024" style="display:block"'); });
+    await page.screenshot({ path: process.argv[3] || path.join(OUT, 'logo.png'), clip: { x: 0, y: 0, width: 1024, height: 1024 } });
   }
   if (mode === 'textures') {
     const dest = process.argv[3] || path.join(OUT, 'ui');
