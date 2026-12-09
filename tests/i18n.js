@@ -49,6 +49,44 @@ async function leftovers(p) {
     assert.strictEqual(await p.evaluate(() => document.documentElement.lang), 'it');
     const uniq = [...new Set(left)]; console.log('• testi italiani rimasti in inglese:', uniq.length ? uniq : 'nessuno');
     assert.deepStrictEqual(p.errors || [], [], 'errori JS');
+
+    /* IL FEUDO in ogni lingua */
+    const FIT = /(?<!\p{L})(della|delle|degli|sono|giocatori|tessere?|seguac\p{L}*|contadin\p{L}*|città|monasteri|prati|strade|nessun\p{L}*|scegli|tocca|metti|posa|partita|espansioni|fiume|locande|mercanti|abbazia|brigante|punti)(?!\p{L})/iu;
+    const leftF = q => q.evaluate((src) => {
+      const re = new RegExp(src, 'iu'), out = [];
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let n; while ((n = w.nextNode())) {
+        const t = n.nodeValue.replace(/\s+/g, ' ').trim(), par = n.parentNode;
+        if (!t || ['SCRIPT', 'STYLE'].includes(par.nodeName) || par.closest('[hidden],.legal,.pn,.chatlog,.who,#pList,.wordmark,[lang="it"],.lord b,.fpod b,#endTable td:first-child')) continue;
+        if (re.test(t)) out.push(t);
+      }
+      document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el => ['placeholder', 'aria-label', 'title'].forEach(a => { const v = el.getAttribute(a); if (v && re.test(v) && !el.closest('[lang="it"]')) out.push('@' + a + ': ' + v); }));
+      return [...new Set(out)];
+    }, FIT.source);
+    const f = await newPlayer(browser, BASE + 'feudo.html', { viewport: { width: 412, height: 860 }, touch: true, speed: 4 });
+    await f.waitForSelector('#home:not([hidden])'); await sleep(300);
+    let fl = [];
+    for (const l of ['en', 'es', 'fr', 'de']) {
+      await f.evaluate(l => I18N.setLang(l), l); await sleep(250);
+      const got = await leftF(f); fl = fl.concat(got.map(t => l + ': ' + t));
+    }
+    await f.evaluate(() => I18N.setLang('en')); await sleep(200);
+    await f.click('#home [data-a="rules"]'); await sleep(300);
+    assert((await f.textContent('#ruleList')).includes('Completed city'), 'regolamento del Feudo in inglese');
+    fl = fl.concat((await leftF(f)).map(t => 'rules: ' + t)); await f.click('#ovRules [data-a="close"]');
+    await f.click('#profileChip'); await sleep(300); fl = fl.concat((await leftF(f)).map(t => 'profile: ' + t)); await f.click('#ovProfile [data-a="close"]');
+    await f.fill('#nameInput', 'Ann'); await f.click('[data-a="solo"]'); await f.waitForSelector('#lobby:not([hidden])'); await sleep(400);
+    for (const k of ['river', 'inns', 'traders', 'king', 'abbey']) { await f.click(`label:has(#o-${k})`); await sleep(120); }
+    fl = fl.concat((await leftF(f)).map(t => 'lobby: ' + t)); await f.screenshot({ path: path.join(OUT, 'i18n-en-feudo-lobby.png') });
+    await f.click('#startBtn'); await f.waitForSelector('#game:not([hidden])'); await sleep(1500);
+    fl = fl.concat((await leftF(f)).map(t => 'game: ' + t)); await f.screenshot({ path: path.join(OUT, 'i18n-en-feudo-game.png') });
+    await f.click('[data-a="openLeft"]'); await sleep(300); fl = fl.concat((await leftF(f)).map(t => 'left: ' + t)); await f.click('#ovLeft .x');
+    await f.click('[data-a="openSheet"]').catch(() => {}); await sleep(300); fl = fl.concat((await leftF(f)).map(t => 'sheet: ' + t));
+    for (const l of ['de', 'fr', 'es']) { await f.evaluate(l => I18N.setLang(l), l); await sleep(300); fl = fl.concat((await leftF(f)).map(t => l + ' game: ' + t)); }
+    await f.screenshot({ path: path.join(OUT, 'i18n-es-feudo-game.png') });
+    const uf = [...new Set(fl)]; console.log('• Feudo, testi italiani rimasti:', uf.length ? uf : 'nessuno');
+    assert.deepStrictEqual(uf, [], 'testi italiani nel Feudo');
+    assert.deepStrictEqual(f.errors || [], [], 'errori JS Feudo');
   } catch (e) { failed = true; console.error('ERRORE', e); }
   await browser.close(); srv.close(); process.exit(failed ? 1 : 0);
 })();

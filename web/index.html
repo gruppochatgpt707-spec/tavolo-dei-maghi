@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
+<script>try { if (localStorage.getItem('tavolo_lastgame') === 'feudo' && !/[?&]p=/.test(location.search) && !window.__PREVIEW__) location.replace('feudo.html'); } catch (e) {}</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="inkRough"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
 </svg>
@@ -23,6 +24,7 @@
 
   <!-- ============ HOME ============ -->
   <section id="home" class="screen">
+    <button class="hubbtn" data-hub aria-label="Tutti i giochi" title="Tutti i giochi"><i></i><i></i><i></i></button>
     <div class="home-wrap sheet-paper torn">
       <div class="home-hero">
         <h1 class="wordmark">Il Tavolo<br>dei Maghi</h1>
@@ -399,6 +401,7 @@
 <script src="js/profile.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/fx.js"></script>
+<script src="js/hub.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

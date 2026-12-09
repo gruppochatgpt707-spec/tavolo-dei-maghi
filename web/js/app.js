@@ -1311,6 +1311,8 @@
     if (m) $('#codeInput').value = m[1].toUpperCase();
     renderResumeBox();
     applyLayoutMode();
+    try { localStorage.setItem('tavolo_lastgame', 'maghi'); } catch (e) {}
+    if (window.Hub) window.Hub.init('maghi');
     if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname !== 'localhost' && !window.Capacitor && !PREVIEW) navigator.serviceWorker.register('sw.js').catch(function () {});
   }
   boot();

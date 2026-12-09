@@ -195,7 +195,8 @@
   var warmQ = [], warmT = null;
   function warm(theme) {
     var T = THEMES[theme] || THEMES.none;
-    for (var d = 0; d < 14; d++) [-1, 0].forEach(function (o) { [0, 4].forEach(function (ch) { var m = deg(T, d, o, ch); if (!plucks[m] && warmQ.indexOf(m) < 0) warmQ.push(m); }); });
+    if (root.SOUND_STYLE === 'feudo') { for (var dd = -7; dd < 18; dd++) { var mm = 50 + [0, 2, 3, 5, 7, 9, 10][((dd % 7) + 7) % 7] + 12 * Math.floor(dd / 7); if (!plucks[mm] && warmQ.indexOf(mm) < 0) warmQ.push(mm); } }
+    else for (var d = 0; d < 14; d++) [-1, 0].forEach(function (o) { [0, 4].forEach(function (ch) { var m = deg(T, d, o, ch); if (!plucks[m] && warmQ.indexOf(m) < 0) warmQ.push(m); }); });
     if (warmT) return;
     var step = function () {
       warmT = null; if (!warmQ.length || !ctx) return;
@@ -206,7 +207,60 @@
   }
   function tick() {
     if (!ctx || hidden) return;
+    if (STYLE === 'feudo') { while (M.next < ctx.currentTime + 0.6) { feudoStep(M.next); M.next += F_EIGHTH; M.step++; } return; }
     while (M.next < ctx.currentTime + 0.6) { scheduleStep(M.next); M.next += EIGHTH; M.step++; }
+  }
+
+  /* ---- Il Feudo: danza lenta in 6/8, modo dorico; flauto dolce, liuto, bordone e tamburello ---- */
+  var STYLE = root.SOUND_STYLE || 'maghi';
+  var DOR = { root: 50, sc: [0, 2, 3, 5, 7, 9, 10] };
+  function dg(d, oct) { var o = Math.floor(d / 7), k = ((d % 7) + 7) % 7; return DOR.root + DOR.sc[k] + 12 * (o + (oct || 0)); }
+  var FP = {
+    I: { chords: [0, 0, 6, 0], mel: null },
+    A: { chords: [0, 3, 0, 6, 0, 3, 4, 0], mel: [
+      [[2, 4], [1, 5], [2, 4], [1, 2]], [[3, 3], [3, 1]], [[2, 0], [1, 2], [2, 4], [1, 5]], [[6, 6]],
+      [[2, 7], [1, 6], [2, 4], [1, 2]], [[2, 3], [1, 4], [3, 5]], [[2, 4], [1, 3], [2, 2], [1, 1]], [[6, 0]]] },
+    B: { chords: [6, 4, 0, 3, 6, 4, 1, 0], mel: [
+      [[3, 6], [3, 7]], [[2, 8], [1, 7], [3, 4]], [[2, 5], [1, 4], [3, 2]], [[3, 3], [2, 5], [1, 6]],
+      [[3, 7], [3, 9]], [[2, 8], [1, 7], [2, 6], [1, 4]], [[2, 5], [1, 4], [2, 1], [1, 2]], [[6, 0]]] }
+  };
+  var FFORM = ['I', 'A', 'B', 'A', 'I', 'B'], F_EIGHTH = 0.2;
+  function fsection(bar) {
+    var len = FFORM.map(function (k) { return FP[k].chords.length; }), total = len.reduce(function (a, b) { return a + b; }, 0);
+    var b = bar % total, cyc = Math.floor(bar / total);
+    for (var i = 0; i < FFORM.length; i++) { if (b < len[i]) return { key: FFORM[i], bar: b, idx: i, cycle: cyc }; b -= len[i]; }
+    return { key: 'I', bar: 0, idx: 0, cycle: cyc };
+  }
+  function tabor(t, vol) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(52, t + 0.18);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+    o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + 0.35);
+    var n = ctx.createBufferSource(); n.buffer = NOISE; var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; var ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.0001, t); ng.gain.linearRampToValueAtTime(vol * 0.35, t + 0.003); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+    n.connect(lp); lp.connect(ng); ng.connect(musicBus); n.start(t, Math.random(), 0.1);
+  }
+  function feudoStep(t) {
+    var s = M.step, e = s % 6, bar = Math.floor(s / 6), sec = fsection(bar), P = FP[sec.key], ch = P.chords[sec.bar], R = Math.random;
+    var tone = function (k, oct) { return dg(ch + k, oct); };
+    if (e === 0) {
+      strings([dg(0, -1), dg(4, -1)], t, F_EIGHTH * 6, 0.016);
+      strings([tone(0, 0), tone(2, 0), tone(4, 0)], t, F_EIGHTH * 6, sec.key === 'B' ? 0.012 : 0.009);
+      if (sec.key !== 'I' || sec.bar > 1) tabor(t, 0.16);
+    }
+    if (e === 3 && sec.key !== 'I') tabor(t, 0.07);
+    /* liuto: arpeggio a dondolo */
+    var pat = [[0, -1], null, [4, -1], [2, 0], null, [4, 0]][e];
+    if (pat) pluck(tone(pat[0], pat[1]), t + (R() - 0.5) * 0.012, (e === 0 ? 0.24 : 0.13) * (0.88 + R() * 0.24), musicBus, e === 0 ? 1200 : 2400);
+    if (P.mel && e === 0) {
+      var at = t, line = P.mel[sec.bar];
+      line.forEach(function (n) {
+        var m = dg(n[1], 1), dur = n[0] * F_EIGHTH;
+        if (sec.key === 'A') flute(m, at, dur * 0.94, sec.cycle % 2 ? 0.062 : 0.07);
+        else { pluck(m, at, 0.26, musicBus, 3400); if (n[0] >= 3) pluck(m, at + dur * 0.5, 0.12, musicBus, 3000); }
+        at += dur;
+      });
+    }
   }
   var music = {
     start: function () {
@@ -263,7 +317,7 @@
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(bp); bp.connect(g); g.connect(sfxBus);
   }
-  function chord() { var T = THEMES[M.theme] || THEMES.none; return [0, 2, 4, 7].map(function (k) { return deg(T, k, 1); }); }
+  function chord() { if (STYLE === 'feudo') return [62, 65, 69, 74]; var T = THEMES[M.theme] || THEMES.none; return [0, 2, 4, 7].map(function (k) { return deg(T, k, 1); }); }
 
   var SFX = {
     card: function (t) { slide(t, 0.45, 0.085, 3200); tap(t + 0.075, 0.55); },
@@ -283,6 +337,10 @@
     wizard: function (t) { whoosh(t, 0.16, 0.6, 700, 5200); var c = chord(); c.forEach(function (m, i) { bell(m + 24, t + 0.05 + i * 0.06, 0.05, sfxBus); }); },
     jester: function (t) { jingle(t, 0.45); },
     tick: function (t) { click(t, 0.5, 1850, 9); },
+    tile: function (t) { slide(t, 0.18, 0.05, 1500); tap(t + 0.04, 0.85, 120); click(t + 0.045, 0.25, 900, 3); },
+    rotate: function (t) { click(t, 0.22, 1300, 2.5); tap(t + 0.01, 0.15, 260); },
+    meeple: function (t) { tap(t, 0.6, 300); click(t + 0.004, 0.3, 2400, 4); tap(t + 0.09, 0.25, 340); },
+    score: function (t) { var c = chord(); [c[0], c[1], c[2]].forEach(function (m, i) { pluck(m, t + i * 0.07, 0.3, sfxBus, 3600); }); },
     ui: function (t) { click(t, 0.12, 3000, 1.2); },
     end: function (t) { var c = chord(); c.concat([c[0] + 12, c[2] + 12]).forEach(function (m, i) { pluck(m + 12, t + i * 0.1, 0.32, sfxBus, 4400); }); [0, 1, 2].forEach(function (i) { bell(c[i] + 24, t + 0.7 + i * 0.15, 0.04, sfxBus); }); }
   };

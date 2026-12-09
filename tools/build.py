@@ -22,8 +22,13 @@ if '--preview' in sys.argv:
     out.mkdir(parents=True, exist_ok=True)
     html = (WEB / 'index.html').read_text()
     body = html.split('<body>', 1)[1].rsplit('</body>', 1)[0]
-    body = body.replace('<script src="js/config.js"></script>', '<script>window.__PREVIEW__=true;</script>\n<script src="js/config.js"></script>')
+    body = '<script>window.__PREVIEW__=true;</script>\n' + body
     fonts = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;0,800;1,400&family=Almendra:wght@400;700&family=Uncial+Antiqua&display=swap">\n'
-    page = '<title>Il Tavolo dei Maghi</title>\n' + fonts + '<link rel="stylesheet" href="app.css">\n' + body
+    meta = '<meta name="claude:search" content="Anteprima giocabile di una raccolta di giochi da tavolo digitali: il gioco di carte delle previsioni e un gioco di tessere medievale. Si gioca contro giocatori automatici, con illustrazioni dipinte, regolamento e statistiche.">\n'
+    page = '<title>Il Tavolo dei Maghi</title>\n' + meta + fonts + '<link rel="stylesheet" href="app.css">\n' + body
     (out / 'index.html').write_text(page)
+    f = (WEB / 'feudo.html').read_text()
+    f = re.sub(r'(<body[^>]*>)', r'\1\n<script>window.__PREVIEW__=true;</script>', f, count=1)
+    f = f.replace('<title>Il Feudo</title>', '<title>Il Feudo</title>\n' + meta).replace('<link rel="manifest" href="manifest.webmanifest">\n', '').replace('<link rel="stylesheet" href="app.css">', fonts + '<link rel="stylesheet" href="app.css">')
+    (out / 'feudo.html').write_text(f)
     print('anteprima pronta in', out)

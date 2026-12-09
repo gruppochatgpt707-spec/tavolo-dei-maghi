@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2c3f22">
+<meta name="description" content="Il Feudo: gioco di tessere online con gli amici. Costruisci città, strade e monasteri e piazza i tuoi seguaci.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Il Feudo">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Il Feudo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="feudo.css">
+</head>
+<body class="feudo">
+<div id="app">
+
+  <!-- ============ HOME ============ -->
+  <section id="home" class="screen">
+    <button class="hubbtn" data-hub aria-label="Tutti i giochi" title="Tutti i giochi"><i></i><i></i><i></i></button>
+    <div class="home-wrap sheet-paper torn">
+      <div class="home-hero">
+        <h1 class="wordmark">Il Feudo</h1>
+        <p class="tagline">Posa una tessera alla volta e disegna il paesaggio: città, strade, monasteri e prati. Metti i tuoi seguaci dove renderanno di più.</p>
+        <div class="fhero" id="homeHero" aria-hidden="true"></div>
+      </div>
+      <div class="home-form">
+        <div class="langpick" role="group" aria-label="Scegli la lingua" data-langpick></div>
+        <div id="previewNote" class="note" hidden>Questa è l'anteprima: puoi provare il gioco contro i giocatori automatici. Per giocare online con gli amici e usare la voce, apri il sito o l'app.</div>
+        <button class="profilechip" data-a="openProfile" id="profileChip" aria-label="Il tuo profilo e le statistiche">
+          <img id="pcAva" alt="">
+          <span><b id="pcName">Il tuo profilo</b><small id="pcSub">Foto, nome e statistiche</small></span>
+        </button>
+        <div id="resumeBox" class="note" hidden></div>
+        <label class="field" for="nameInput">Il tuo nome al tavolo
+          <input id="nameInput" maxlength="14" autocomplete="nickname" placeholder="Come ti chiami?">
+        </label>
+        <button class="btn gold big" data-a="create" id="createBtn">Crea una partita</button>
+        <button class="btn ink big" data-a="search" id="searchBtn">Cerca giocatori online</button>
+        <div class="or" id="orLine"><span>oppure entra con un codice</span></div>
+        <form id="joinForm" class="joinrow" autocomplete="off">
+          <label class="vh" for="codeInput">Codice partita</label>
+          <input id="codeInput" class="codeinput" maxlength="5" placeholder="CODICE" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="go">
+          <button class="btn ink" id="joinBtn" type="submit">Entra</button>
+        </form>
+        <div id="homeMsg" class="formmsg" role="alert"></div>
+        <div id="seatChoice" class="seatchoice" hidden></div>
+        <div class="homelinks">
+          <button class="btn ghost" data-a="solo">Prova contro i bot</button>
+          <button class="btn ghost" data-a="rules">Regolamento</button>
+          <button class="btn ghost" data-a="openSettings">Suoni ed effetti</button>
+        </div>
+        <p class="legal">Progetto amatoriale per giocare tra amici, ispirato alle regole di un celebre gioco di tessere e non affiliato ai suoi editori. Nome, tessere e illustrazioni sono originali. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SALA D'ATTESA ============ -->
+  <section id="lobby" class="screen" hidden>
+    <div class="lobby-wrap sheet-paper torn">
+      <header class="lobby-head">
+        <div>
+          <h2>Sala d'attesa</h2>
+          <p class="sub" id="lobbySub">Dai questo codice agli amici: lo inseriscono nella pagina iniziale del Feudo.</p>
+        </div>
+        <button class="btn ghost small" data-a="exitNow">Esci</button>
+      </header>
+      <div class="codebox" id="codeBox">
+        <div class="codecells" id="codeCells" aria-label="Codice partita"></div>
+        <div class="codeact">
+          <button class="btn ink small" data-a="copyCode">Copia codice</button>
+          <button class="btn ink small" data-a="copyLink">Copia invito</button>
+        </div>
+      </div>
+      <div class="lobby-cols">
+        <div>
+          <h3>Al tavolo <span id="pCount" class="count"></span></h3>
+          <ol id="pList" class="plist"></ol>
+          <p class="hint">L'ordine della lista è il giro dei turni. Il primo della lista gioca per primo. Tocca il tuo colore per cambiarlo.</p>
+          <div class="row" id="seatTools">
+            <button class="btn ghost small" data-a="shuffle">Mescola i posti</button>
+            <button class="btn ghost small" data-a="addBot">Aggiungi un bot</button>
+          </div>
+        </div>
+        <div>
+          <h3>Regole del tavolo</h3>
+          <label class="field inline" for="optTurn">Tempo per ogni turno
+            <select id="optTurn">
+              <option value="30">30 secondi</option>
+              <option value="45">45 secondi</option>
+              <option value="60">1 minuto</option>
+              <option value="90">1 minuto e mezzo</option>
+              <option value="120">2 minuti</option>
+              <option value="180">3 minuti</option>
+              <option value="0">Senza limite</option>
+            </select>
+          </label>
+          <h3 class="exph">Espansioni</h3>
+          <div class="exps" id="expList"></div>
+          <label class="toggle"><input type="checkbox" id="optNoFarm"><span>Variante Senza contadini (più semplice)</span></label>
+          <div id="lobbyVoiceBox">
+            <h3>Chat vocale</h3>
+            <button class="btn ink small" data-a="openVoice" id="lobbyVoice">Apri la chat vocale</button>
+            <p class="hint">Se siete in più nella stessa stanza, basta un solo dispositivo in voce.</p>
+          </div>
+        </div>
+      </div>
+      <div class="lobby-foot">
+        <button class="btn ghost" data-a="rules">Regolamento</button>
+        <button class="btn gold big" data-a="start" id="startBtn">Inizia la partita</button>
+        <p id="waitMsg" class="hint"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PARTITA ============ -->
+  <section id="game" class="screen" hidden>
+    <canvas id="board" aria-label="Il tavolo con le tessere"></canvas>
+    <header class="topbar">
+      <div class="tb-left">
+        <span class="pilechip" id="pileChip" title="Tessere da pescare"></span>
+        <span class="kingchip" id="kingChip" hidden></span>
+      </div>
+      <div class="tb-right">
+        <button class="ic" data-a="pause" id="icPause" aria-label="Metti in pausa" title="Metti in pausa" hidden></button>
+        <button class="ic" data-a="openVoice" id="icVoice" aria-label="Chat vocale"></button>
+        <button class="ic" data-a="openChat" id="icChat" aria-label="Messaggi e reazioni"></button>
+        <button class="ic" data-a="openSheet" id="icSheet" aria-label="Punteggio"></button>
+        <button class="ic" data-a="openLeft" id="icLeft" aria-label="Tessere rimaste"></button>
+        <button class="ic" data-a="rulesSearch" id="icRules" aria-label="Cerca nelle regole"></button>
+        <button class="ic" data-a="openMenu" id="icMenu" aria-label="Menu"></button>
+      </div>
+    </header>
+    <aside class="lords" id="lords" aria-label="Giocatori e punti"></aside>
+    <div class="zoom" id="zoomBox">
+      <button class="ic" data-a="zoomIn" aria-label="Avvicina">+</button>
+      <button class="ic" data-a="zoomOut" aria-label="Allontana">−</button>
+      <button class="ic" data-a="zoomFit" id="icFit" aria-label="Mostra tutto il tavolo"></button>
+    </div>
+    <div class="dock sheet-paper" id="dock">
+      <div class="dock-tile" id="dockTile"><img id="curImg" alt=""><span id="curWho"></span></div>
+      <div class="dock-main">
+        <p class="dock-t" id="dockText" aria-live="polite"></p>
+        <div class="fuse"><div class="fuse-fill" id="turnFuse"></div></div>
+        <div class="dock-act" id="dockAct"></div>
+      </div>
+    </div>
+    <div class="banner" id="banner" hidden></div>
+    <div id="bubbles" aria-live="polite"></div>
+  </section>
+
+  <!-- ============ FINESTRE ============ -->
+  <div class="overlay" id="ovEnd" hidden>
+    <div class="sheet wide sheet-paper torn" role="dialog" aria-labelledby="endTitle">
+      <h2 id="endTitle"></h2>
+      <div id="podium"></div>
+      <div class="scoregrid-wrap" id="endTable"></div>
+      <p class="hint" id="endStat"></p>
+      <p class="hint endnote" id="endNote" hidden></p>
+      <div class="resfoot">
+        <button class="btn ghost" data-a="viewBoard">Guarda il tavolo</button>
+        <button class="btn ghost" data-a="exitNow">Esci</button>
+        <button class="btn gold" data-a="rematch" id="rematchBtn">Nuova partita</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay pauseov" id="ovPause" hidden>
+    <div class="sheet small sheet-paper torn" role="dialog" aria-labelledby="pauseTitle">
+      <h2 id="pauseTitle">Partita in pausa</h2>
+      <p>I bot aspettano: il tempo è fermo. Riprendi quando vuoi.</p>
+      <div class="row"><button class="btn ghost" data-a="openMenu">Menu</button><button class="btn gold" data-a="resume">Riprendi</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovSheet" hidden>
+    <div class="sheet wide sheet-paper torn" role="dialog" aria-labelledby="shTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="shTitle">Punteggio</h2>
+      <div class="scoregrid-wrap" id="scoreWrap"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovLeft" hidden>
+    <div class="sheet wide sheet-paper torn" role="dialog" aria-labelledby="leftTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="leftTitle">Tessere rimaste</h2>
+      <p class="hint" id="leftSub"></p>
+      <div class="leftgrid" id="leftGrid"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovRules" hidden>
+    <div class="sheet wide sheet-paper torn rules" role="dialog" aria-labelledby="ruTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="ruTitle">Regolamento</h2>
+      <label class="vh" for="ruleSearch">Cerca una regola</label>
+      <input id="ruleSearch" class="search" placeholder="Cerca: città, contadini, locanda…" autocomplete="off">
+      <div class="quick" id="ruleQuick"></div>
+      <div id="ruleList" class="rulelist"></div>
+    </div>
+  </div>
+
+  <div class="overlay side" id="ovVoice" hidden>
+    <div class="sheet side sheet-paper" role="dialog" aria-labelledby="voTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="voTitle">Chat vocale</h2>
+      <div id="voiceBody"></div>
+    </div>
+  </div>
+
+  <div class="overlay side" id="ovChat" hidden>
+    <div class="sheet side sheet-paper" role="dialog" aria-labelledby="chTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="chTitle">Reazioni e messaggi</h2>
+      <div class="emotes" id="emotes"></div>
+      <div class="chatlog" id="chatLog"></div>
+      <form id="chatForm" class="joinrow">
+        <label class="vh" for="chatInput">Messaggio</label>
+        <input id="chatInput" maxlength="240" placeholder="Scrivi al tavolo" autocomplete="off">
+        <button class="btn ink" type="submit">Invia</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovMenu" hidden>
+    <div class="sheet small sheet-paper torn" role="dialog" aria-label="Menu">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2>Menu</h2>
+      <div class="menulist" id="menuList">
+        <button class="btn ghost" data-a="openSettings">Suoni ed effetti</button>
+        <button class="btn ghost" data-a="openProfile">Profilo e statistiche</button>
+        <button class="btn ghost" data-a="fullscreen" id="fsBtn">Schermo intero</button>
+        <button class="btn ghost" data-a="copyLink" id="menuInvite">Copia invito</button>
+        <button class="btn danger" data-a="askExit">Lascia la partita</button>
+      </div>
+      <div id="exitConfirm" hidden>
+        <p id="exitText"></p>
+        <div class="row"><button class="btn ghost" data-a="close">Resta</button><button class="btn danger" data-a="exitNow">Sì, esci</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovSettings" hidden>
+    <div class="sheet small sheet-paper torn" role="dialog" aria-labelledby="setTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="setTitle">Suoni ed effetti</h2>
+      <div class="field">Lingua<div class="langpick" role="group" aria-label="Scegli la lingua" data-langpick></div></div>
+      <label class="toggle"><input type="checkbox" id="setMusic"><span>Colonna sonora</span></label>
+      <label class="range" for="setMusicVol">Volume della musica<input type="range" id="setMusicVol" min="0" max="1" step="0.05"></label>
+      <label class="toggle"><input type="checkbox" id="setSfx"><span>Suoni delle tessere e del gioco</span></label>
+      <label class="range" for="setSfxVol">Volume dei suoni<input type="range" id="setSfxVol" min="0" max="1" step="0.05"></label>
+      <label class="toggle"><input type="checkbox" id="setFx"><span>Effetti visivi al tocco</span></label>
+      <label class="toggle"><input type="checkbox" id="setVib"><span>Vibrazione quando tocca a te</span></label>
+      <p class="hint">La musica si abbassa da sola quando sei in chat vocale.</p>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovProfile" hidden>
+    <div class="sheet wide sheet-paper torn" role="dialog" aria-labelledby="prTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="prTitle">Il tuo profilo</h2>
+      <div class="prof">
+        <div class="prof-left">
+          <img class="prof-ava" id="prAva" alt="La tua immagine del profilo">
+          <label class="field" for="prName">Nome
+            <input id="prName" maxlength="14" autocomplete="nickname" placeholder="Come ti chiami?">
+          </label>
+          <label class="btn ink small filebtn" for="prPhoto">Carica una foto<input type="file" id="prPhoto" accept="image/*"></label>
+          <p class="hint">La foto resta su questo dispositivo e viene mostrata solo agli altri giocatori della tua partita. Nome e foto valgono per tutti i giochi.</p>
+        </div>
+        <div class="prof-right">
+          <h3>Oppure scegli un personaggio</h3>
+          <div class="avgrid" id="avGrid"></div>
+        </div>
+      </div>
+      <h3>Statistiche del Feudo</h3>
+      <div class="tabs stattabs" role="tablist" id="statTabs">
+        <button role="tab" class="tab on" data-a="statTab" data-k="all" aria-selected="true">Tutte</button>
+        <button role="tab" class="tab" data-a="statTab" data-k="humans" aria-selected="false">Solo persone</button>
+        <button role="tab" class="tab" data-a="statTab" data-k="mixed" aria-selected="false">Persone e bot</button>
+        <button role="tab" class="tab" data-a="statTab" data-k="bots" aria-selected="false">Solo bot</button>
+      </div>
+      <p class="hint statnote" id="statNote"></p>
+      <div id="statBody"></div>
+      <details class="backup">
+        <summary>Azzera le statistiche del Feudo</summary>
+        <div class="row"><button class="btn ghost small" data-a="resetStats">Azzera le statistiche</button></div>
+      </details>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovConn" hidden>
+    <div class="sheet small sheet-paper torn">
+      <h2 id="connTitle">Connessione persa</h2>
+      <p id="connText">Provo a ricollegarmi al tavolo…</p>
+      <div class="spinner" aria-hidden="true"></div>
+      <button class="btn ghost" data-a="exitNow">Torna alla pagina iniziale</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovSearch" hidden>
+    <div class="sheet small sheet-paper torn" role="dialog" aria-labelledby="searchTitle">
+      <h2 id="searchTitle">Ricerca globale</h2>
+      <div id="searchSetup">
+        <p>Scegli le espansioni: ti metto al tavolo con chi ha scelto le stesse.</p>
+        <div class="exps" id="searchExps"></div>
+        <div class="row"><button class="btn ghost" data-a="searchCancel">Annulla</button><button class="btn gold" data-a="searchGo" id="searchGo">Cerca</button></div>
+      </div>
+      <div id="searchRun" hidden>
+        <p id="searchText">Cerco altri giocatori che stanno cercando una partita in questo momento…</p>
+        <p class="hint" id="searchVar"></p>
+        <ul class="vlist" id="searchList"></ul>
+        <p class="hint" id="searchHint">Con 2 o più giocatori la partita parte da sola dopo 15 secondi senza nuovi arrivi. Al massimo 5.</p>
+        <div class="spinner" aria-hidden="true"></div>
+        <div class="row">
+          <button class="btn ghost" data-a="searchCancel">Annulla</button>
+          <button class="btn gold" data-a="searchNow" id="searchNow" disabled>Inizia subito</button>
+        </div>
+      </div>
+      <p class="legal">Giocherai con persone che non conosci: la chat vocale resta spenta finché non la attivi tu. Non condividere dati personali.</p>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovBusy" hidden>
+    <div class="sheet small sheet-paper torn">
+      <h2 id="busyTitle">Un momento</h2>
+      <p id="busyText">Preparo il tavolo…</p>
+      <div class="spinner" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div id="toasts" aria-live="assertive"></div>
+  <button id="audioUnlock" class="btn gold" data-a="unlockAudio" hidden>Tocca per sentire la chat vocale</button>
+</div>
+<script>window.GAME_PREFIX = 'tavolo-feudo-v1-'; window.SOUND_STYLE = 'feudo';</script>
+<script src="js/config.js"></script>
+<script src="js/i18n-dict.js"></script>
+<script src="js/feudo-dict.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/feudo-engine.js"></script>
+<script src="js/feudo-art.js"></script>
+<script src="js/relay.js"></script>
+<script src="js/net.js"></script>
+<script src="js/feudo-host.js"></script>
+<script src="js/feudo-rules.js"></script>
+<script src="js/feudo-rules-i18n.js"></script>
+<script src="js/match.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/hub.js"></script>
+<script src="js/feudo-app.js"></script>
+</body>
+</html>

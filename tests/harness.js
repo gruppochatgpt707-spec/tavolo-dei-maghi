@@ -166,7 +166,7 @@ async function newPlayer(browser, base, opts = {}) {
   page.on('pageerror', e => page.errors.push(String(e) + (process.env.STACK ? ' @ ' + e.stack : '')));
   page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load resource/.test(m.text())) page.errors.push(m.text()); });
   await page.addInitScript(`(${SHIM})();`);
-  await page.addInitScript('window.__TEST__=true;window.TAVOLO_BROKERS=[' + JSON.stringify(base.replace(/^http/, 'ws') + 'mqtt') + '];' + (opts.noDirect ? 'window.__NO_DIRECT=true;' : ''));
+  await page.addInitScript('window.__TEST__=true;window.TAVOLO_BROKERS=[' + JSON.stringify(new URL('/mqtt', base).href.replace(/^http/, 'ws')) + '];' + (opts.noDirect ? 'window.__NO_DIRECT=true;' : ''));
   if (opts.speed) await page.addInitScript(speedScript(opts.speed));
   await page.goto(base);
   return page;

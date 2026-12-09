@@ -13,6 +13,7 @@
     this.me = me; this.cb = cb; this.stopped = false; this.peer = null; this.conn = null; this.list = [];
     this.role = null; this.lastJoin = 0; this.tick = null; this.fails = 0;
     this.room = ROOM + (me.room || '');
+    this.max = me.max || MAX; this.minN = me.min || MIN;
   }
   var P = Search.prototype;
 
@@ -62,11 +63,11 @@
     c.on('data', function (m) {
       if (!m || self.stopped) return;
       if (m.t === 'hi' && !self.list.some(function (x) { return x.conn === c; })) {
-        if (self.list.length >= MAX) { try { c.send({ t: 'full' }); } catch (e) {} return; }
+        if (self.list.length >= self.max) { try { c.send({ t: 'full' }); } catch (e) {} return; }
         self.list.push({ id: c.peer, name: N.cleanName(m.name) || 'Giocatore', av: m.av, conn: c });
         self.lastJoin = Date.now();
         self.announce();
-        if (self.list.length >= MAX) self.go();
+        if (self.list.length >= self.max) self.go();
       } else if (m.t === 'now' && self.list.length >= 2) self.go();
     });
     c.on('close', function () { self.drop(c); });
@@ -79,7 +80,7 @@
   };
   P.left = function () {
     var n = this.list.length, since = Date.now() - this.lastJoin;
-    if (n >= MIN) return Math.max(0, CALM_MS - since);
+    if (n >= this.minN) return Math.max(0, CALM_MS - since);
     if (n === 2) return Math.max(0, PAIR_MS - since);
     return null;
   };

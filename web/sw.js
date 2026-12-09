@@ -1,5 +1,5 @@
 /* Funzionamento senza rete: l'app resta installata e gioca contro i bot anche offline. */
-const VERSION = 'tavolo-a7e2902744';
+const VERSION = 'tavolo-f430113e4d';
 const FILES = [
 "./",
 "app.css",
@@ -79,9 +79,13 @@ const FILES = [
 "art/cards/y7.webp",
 "art/cards/y8.webp",
 "art/cards/y9.webp",
+"art/hub/feudo.webp",
+"art/hub/maghi.webp",
 "art/ui/back.webp",
 "art/ui/paper.webp",
 "art/ui/wood.webp",
+"feudo.css",
+"feudo.html",
 "fonts/Lora-Italic-Variable.ttf",
 "fonts/Lora-Variable.ttf",
 "icons/icon-180.png",
@@ -95,7 +99,15 @@ const FILES = [
 "js/cardface.js",
 "js/config.js",
 "js/engine.js",
+"js/feudo-app.js",
+"js/feudo-art.js",
+"js/feudo-dict.js",
+"js/feudo-engine.js",
+"js/feudo-host.js",
+"js/feudo-rules-i18n.js",
+"js/feudo-rules.js",
 "js/fx.js",
+"js/hub.js",
 "js/i18n-dict.js",
 "js/i18n.js",
 "js/match.js",

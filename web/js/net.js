@@ -3,7 +3,7 @@
   'use strict';
   var E = root.Engine;
 
-  var PREFIX = 'tavolo-maghi-v1-';
+  var PREFIX = root.GAME_PREFIX || 'tavolo-maghi-v1-';
   var CODE_CHARS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
   var BOT_NAMES = ['Merlino', 'Morgana', 'Circe', 'Prospero', 'Nimue', 'Medea', 'Faust', 'Viviana'];
   var BOT_AV = ['p:mago-fuoco', 'p:maga-luce', 'p:alchimista', 'p:giullare', 'p:re', 'p:regina', 'p:bardo', 'p:cacciatrice'];

@@ -1,0 +1,146 @@
+/* Il Feudo: stesso linguaggio del tavolo dei Maghi (pergamena, oro, caratteri medievali), ma di giorno:
+   colline verdi, pietra chiara e tetti di coppi al posto della notte stellata. */
+body.feudo {
+  color-scheme: light dark;
+  --night: #233320; --night-2: #1a2717; --stone: #3b4d33;
+  --wax: #a8372a; --gold: #e3b455;
+  background: #1a2717;
+}
+body.feudo #home, body.feudo #lobby {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2394b6c9'/%3E%3Cstop offset='.62' stop-color='%23f1d9a4'/%3E%3Cstop offset='1' stop-color='%23e9b878'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1600' height='900' fill='url(%23s)'/%3E%3Ccircle cx='1180' cy='470' r='70' fill='%23fff3c8' opacity='.55'/%3E%3Cpath d='M0 560 C220 470 420 520 640 480 S1050 430 1250 470 1500 460 1600 440 V900 H0Z' fill='%238aa66a'/%3E%3Cg fill='%236f7a63'%3E%3Crect x='1030' y='370' width='120' height='120'/%3E%3Crect x='1010' y='330' width='40' height='160'/%3E%3Crect x='1130' y='320' width='40' height='170'/%3E%3Crect x='1072' y='300' width='36' height='90'/%3E%3Cpath d='M1005 330h50l-25-40zM1125 320h50l-25-42zM1068 300h44l-22-44z' fill='%238c4a35'/%3E%3C/g%3E%3Cpath d='M0 640 C260 560 520 620 800 580 S1300 560 1600 600 V900 H0Z' fill='%236d8f4c'/%3E%3Cpath d='M0 720 C300 660 600 720 900 690 S1400 680 1600 700 V900 H0Z' fill='%23557a3a'/%3E%3Cg fill='%233f6129'%3E%3Ccircle cx='180' cy='640' r='34'/%3E%3Ccircle cx='220' cy='652' r='28'/%3E%3Ccircle cx='1400' cy='640' r='30'/%3E%3Ccircle cx='1440' cy='652' r='24'/%3E%3Ccircle cx='720' cy='600' r='22'/%3E%3C/g%3E%3Cpath d='M0 800 C340 760 700 810 1000 780 S1450 770 1600 790 V900 H0Z' fill='%23405f2c'/%3E%3C/svg%3E") center bottom / cover no-repeat,
+    #405f2c;
+}
+body.feudo .wordmark { color: #7a2a12; text-shadow: 0 1px 0 #f7e7c2, 0 0 24px rgba(110, 150, 60, .45); }
+body.feudo .topbar { background: linear-gradient(180deg, #33482a, #23341d); box-shadow: 0 1px 0 rgba(227, 180, 85, .4), 0 3px 10px rgba(0, 0, 0, .35); }
+body.feudo .codecells span { background: #24351d; }
+
+/* ---- Paesaggio di tessere nella pagina iniziale ---- */
+.fhero { position: relative; --t: clamp(50px, 8.2vh, 76px); height: calc(var(--t) * 3 + 16px); margin: 12px auto 16px; }
+.fhero img { position: absolute; left: calc(50% + (var(--x) - .5) * var(--t)); top: calc(50% + (var(--y) - .5) * var(--t)); width: var(--t); height: var(--t); box-shadow: 0 4px 10px rgba(40, 25, 5, .45); animation: tilein .7s cubic-bezier(.2, .9, .3, 1.15) both; }
+.fhero img.mp { width: calc(var(--t) * .48); height: calc(var(--t) * .48); box-shadow: none; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .4)); animation-delay: .8s; left: calc(50% + var(--x) * var(--t) - var(--t) * .24); top: calc(50% + var(--y) * var(--t) - var(--t) * .24); }
+@keyframes tilein { from { transform: translateY(-26px) scale(1.15); opacity: 0; } }
+
+/* ---- Espansioni in sala d'attesa e nella ricerca ---- */
+.exph { margin-top: 6px; }
+.exps { display: flex; flex-direction: column; gap: 6px; }
+.exp { display: grid; grid-template-columns: auto 44px 1fr; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 7px; background: rgba(70, 40, 14, .08); box-shadow: inset 0 0 0 1.5px rgba(70, 40, 14, .25); cursor: pointer; transition: background .2s, box-shadow .2s; }
+.exp.on { background: rgba(110, 150, 60, .2); box-shadow: inset 0 0 0 2px rgba(70, 110, 35, .7); }
+.exp input { width: 20px; height: 20px; accent-color: #4d7a2c; }
+.exp img { width: 44px; height: 44px; border-radius: 3px; box-shadow: 0 1px 4px rgba(40, 25, 5, .5); }
+.exp b { font-family: var(--head); display: block; line-height: 1.15; }
+.exp small { display: block; font-size: .84rem; opacity: .78; line-height: 1.2; }
+.plist .swatch { width: 34px; height: 34px; border: 0; padding: 0; background: none; cursor: pointer; flex: none; border-radius: 50%; }
+.plist .swatch img { width: 34px; height: 34px; box-shadow: none; border-radius: 0; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .4)); }
+.plist .swatch:disabled { cursor: default; }
+.plist .swatch:not(:disabled):hover { transform: scale(1.1); }
+
+/* ---- Partita ---- */
+body.feudo #game { display: block; position: relative; overflow: hidden; background: #c9ae78; }
+#board { position: absolute; inset: 0; touch-action: none; cursor: grab; display: block; }
+#board:active { cursor: grabbing; }
+body.feudo .topbar { position: absolute; left: 0; right: 0; top: 0; }
+.pilechip { display: inline-flex; align-items: center; gap: 6px; color: var(--gold-hi); font-family: var(--head); white-space: nowrap; }
+.pilechip img { width: 26px; height: 26px; border-radius: 2px; box-shadow: 0 0 0 1.5px #13200f, 2px 2px 0 #6e5a38, 4px 4px 0 #13200f; }
+.pilechip b { font-size: 1.25rem; }
+.pilechip small { font-family: var(--body); font-size: .82rem; opacity: .78; }
+.kingchip { display: inline-flex; gap: 10px; font-size: .82rem; color: var(--vellum); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* Signori del feudo: giocatori e punti */
+.lords { position: absolute; z-index: 5; left: 0; right: 0; top: calc(max(5px, env(safe-area-inset-top, 0px)) + 46px); display: flex; gap: 5px; overflow-x: auto; padding: 5px 8px 6px; scrollbar-width: none; }
+.lords::-webkit-scrollbar { display: none; }
+.lord { flex: 1 0 auto; min-width: 94px; display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; border-radius: 8px; color: var(--ink);
+  background: var(--noise, none), linear-gradient(180deg, rgba(246, 232, 196, .96), rgba(225, 202, 150, .96)); box-shadow: 0 2px 6px rgba(40, 25, 5, .4), inset 0 0 0 1.5px rgba(70, 40, 14, .35); transition: box-shadow .25s, transform .25s; }
+.lord .lava { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 2px #2c1c0e, 0 0 0 4px var(--c); }
+.lord .lbody { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.lord .ln { font-family: var(--head); font-size: .86rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 9em; }
+.lord .lsc { font-family: var(--head); font-size: 1.35rem; color: #6a1f0c; line-height: 1; margin-left: 2px; }
+.lord .lfig { display: flex; gap: 3px; align-items: center; font-size: .82rem; line-height: 1; font-weight: 700; }
+.lord .fg { display: inline-flex; align-items: center; gap: 1px; }
+.lord .fg img { width: 16px; height: 16px; }
+.lord .fg.ab img { border-radius: 2px; width: 14px; height: 14px; }
+.lord .fg.used { opacity: .28; filter: grayscale(1); }
+.lord .goods { display: flex; gap: 4px; font-size: .74rem; font-weight: 700; }
+.lord .goods span { display: inline-flex; align-items: center; gap: 1px; }
+.lord .goods img { width: 13px; height: 13px; }
+.lord .crown { margin-left: 3px; color: #8a5a10; }
+.lord.turn { box-shadow: 0 0 0 2.5px var(--c), 0 0 14px 2px var(--c), inset 0 0 0 1.5px rgba(255, 255, 255, .5); transform: translateY(-1px); }
+.lord.me .ln { text-decoration: underline; text-decoration-color: var(--c); text-underline-offset: 3px; }
+.lord.away { opacity: .55; }
+.lord.speaking .lava { box-shadow: 0 0 0 2px #2c1c0e, 0 0 0 4px var(--good), 0 0 10px var(--good); }
+
+/* Pannello in basso: la tessera di turno e le azioni */
+.dock { position: absolute; z-index: 6; left: 50%; transform: translateX(-50%); bottom: max(8px, env(safe-area-inset-bottom, 0px)); width: min(640px, calc(100% - 16px)); display: flex; gap: 10px; align-items: center; padding: 9px 11px; border-radius: 10px; --c: var(--gold);
+  box-shadow: 0 6px 20px rgba(30, 20, 5, .5), inset 0 0 0 2px var(--c); transition: box-shadow .3s; }
+.dock.mine { box-shadow: 0 6px 20px rgba(30, 20, 5, .5), inset 0 0 0 3px var(--c), 0 0 22px var(--c); }
+.dock-tile { position: relative; flex: none; text-align: center; }
+.dock-tile img { width: clamp(64px, 18vw, 88px); height: clamp(64px, 18vw, 88px); display: block; box-shadow: 0 3px 8px rgba(30, 20, 5, .55), 0 0 0 2px var(--c); border-radius: 2px; transition: transform .2s; }
+.dock-tile span { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); background: var(--c); color: #fff; font: 700 .72rem/1.35 var(--head); padding: 0 6px; border-radius: 999px; white-space: nowrap; max-width: 110%; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 1px rgba(0, 0, 0, .5); }
+.dock-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.dock-t { font-size: .98rem; line-height: 1.25; display: flex; justify-content: space-between; gap: 8px; }
+.dock-t .dtime { font-family: var(--head); font-weight: 700; color: #6a1f0c; flex: none; }
+.dock .fuse { height: 5px; }
+.dock .fuse.urgent .fuse-fill { animation: urg .6s infinite alternate; }
+@keyframes urg { to { filter: brightness(1.5); } }
+.dock-act { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.dock-act:empty { display: none; }
+.dock-act .ic { background: #2c1c0e; color: var(--gold-hi); }
+.dock-act .ic.big { width: 42px; height: 40px; }
+.dock-act .ic:disabled { opacity: .35; }
+.dock-act .btn.on { background: #4d7a2c; color: #fff; box-shadow: none; }
+.dock-act .kinds { display: flex; gap: 4px; margin-right: auto; }
+.dock-act .kind { width: 42px; height: 42px; border: 0; border-radius: 8px; background: rgba(70, 40, 14, .12); cursor: pointer; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px rgba(70, 40, 14, .3); }
+.dock-act .kind img { width: 34px; height: 34px; }
+.dock-act .kind.on { background: rgba(255, 255, 255, .55); box-shadow: inset 0 0 0 2.5px var(--c); }
+
+.zoom { position: absolute; z-index: 5; right: max(8px, env(safe-area-inset-right, 0px)); bottom: calc(max(8px, env(safe-area-inset-bottom, 0px)) + 132px); display: flex; flex-direction: column; gap: 6px; }
+.zoom .ic { background: rgba(35, 52, 29, .88); font: 700 1.3rem/1 var(--head); width: 40px; height: 40px; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
+body.feudo .banner { top: 40%; }
+body.feudo #toasts { top: max(116px, calc(env(safe-area-inset-top, 0px) + 116px)); }
+
+/* Punteggio, tessere rimaste, regolamento */
+.fscore tbody th { text-align: left; white-space: nowrap; }
+.fscore tbody th img { width: 24px; height: 24px; border-radius: 50%; vertical-align: middle; margin: 0 5px; box-shadow: 0 0 0 1.5px #2c1c0e; object-fit: cover; }
+.fscore tbody th .dot { background: var(--c); }
+.fscore .gi { width: 22px; height: 22px; display: block; margin: 0 auto 1px; box-shadow: none; }
+.fscore td b { font-family: var(--head); font-size: 1.1rem; }
+.leftgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 10px; max-height: 64vh; overflow: auto; padding: 2px; }
+.lt { text-align: center; font-family: var(--head); }
+.lt img { width: 100%; aspect-ratio: 1; display: block; box-shadow: 0 2px 5px rgba(40, 25, 5, .45); border-radius: 2px; }
+.ruletiles { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.ruletiles img { width: 64px; height: 64px; box-shadow: 0 2px 5px rgba(40, 25, 5, .45); border-radius: 2px; }
+.fpod { list-style: none; padding: 0; margin: 0; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.fpod li { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 10px; border-radius: 8px; background: rgba(70, 40, 14, .1); min-width: 86px; box-shadow: inset 0 0 0 2px var(--c); }
+.fpod li img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #2c1c0e, 0 0 0 4px var(--c); }
+.fpod li span { font-family: var(--head); max-width: 8em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fpod li b { font-family: var(--head); font-size: 1.5rem; color: #6a1f0c; }
+.fpod li.first { transform: scale(1.08); background: rgba(227, 180, 85, .35); }
+#endTable { margin-top: 4px; }
+
+/* PC: i giocatori in una colonna a sinistra, il pannello sotto */
+@media (min-width: 900px) and (min-height: 560px) {
+  body.feudo.wide .lords { flex-direction: column; left: max(12px, env(safe-area-inset-left, 0px)); right: auto; top: 64px; width: 230px; max-height: calc(100% - 200px); overflow: auto; padding: 4px; }
+  body.feudo.wide .lord { min-width: 0; flex: none; padding: 6px 10px 6px 6px; }
+  body.feudo.wide .lord .lava { width: 44px; height: 44px; }
+  body.feudo.wide .lord .ln { font-size: 1rem; max-width: 10em; }
+  body.feudo.wide .lord .lsc { font-size: 1.6rem; }
+  body.feudo.wide .lord .fg img { width: 19px; height: 19px; }
+  body.feudo.wide .dock { width: min(720px, calc(100% - 300px)); left: calc(50% + 120px); }
+  body.feudo.wide .zoom { bottom: 24px; }
+  body.feudo.wide #toasts { top: 70px; }
+}
+@media (max-width: 420px) {
+  .dock { gap: 8px; padding: 8px; }
+  .dock-t { font-size: .9rem; }
+  .dock-act .btn { padding: .45em .8em; font-size: .95rem; }
+  .lord { min-width: 84px; }
+}
+
+/* tabella dei punti stretta sul telefono: solo il ritratto, intestazioni che vanno a capo */
+.fscore th { hyphens: auto; }
+@media (max-width: 520px) {
+  .fscore { font-size: .8rem; }
+  .fscore th, .fscore td { padding: 4px 3px; }
+  .fscore thead th { white-space: normal; overflow-wrap: anywhere; line-height: 1.1; }
+  .fscore tbody th .nm { display: none; }
+}
