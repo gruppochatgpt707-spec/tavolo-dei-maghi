@@ -60,7 +60,7 @@ for (let s = 1; s <= 30; s++) {
   assert.deepEqual(g.pl.map(p => p.vp), [1, 4, 1, 1, 4, 1], 'punti iniziali');
   assert.equal(g.conflictDeck.length, 8, '9 conflitti (uno già in gioco)');
   assert(g.spaces.indexOf('legione') < 0 && g.spaces.indexOf('t-militare') >= 0, 'tabellone a squadre');
-  assert(g.pl[1].hooks && g.pl[3].hooks && !g.pl[0].hooks && !g.pl[4].hooks, 'il Profeta (e Kaal) partono con gli Arpioni, gli imperiali mai');
+  assert(g.pl[1].hooks && !g.pl[0].hooks && !g.pl[2].hooks && !g.pl[4].hooks, 'il Profeta parte con gli Arpioni, gli imperiali (anche Kaal) mai'); assert(g.pl[0].guard && g.pl[2].guard && !g.pl[3].guard, 'guardia imperiale');
   assert.equal(g.pl.filter(p => p.obj).length, 4, 'obiettivi solo agli alleati');
   let guard = 0;
   while (g.phase !== 'gameOver' && guard++ < 6000) {
