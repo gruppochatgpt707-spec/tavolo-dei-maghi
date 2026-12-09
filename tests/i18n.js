@@ -134,6 +134,46 @@ async function leftovers(p) {
     const uz = [...new Set(zl)]; console.log('• Sabbie, testi italiani rimasti:', uz.length ? uz : 'nessuno');
     assert.deepStrictEqual(uz, [], 'testi italiani nelle Sabbie');
     assert.deepStrictEqual(z.errors || [], [], 'errori JS Sabbie');
+
+    /* DUELLO DEI PRODIGI in ogni lingua */
+    const DIT = /(?<!\p{L})(della|delle|degli|sono|monete|prodigi?o?|gettoni?|scudi?|scienza|costruisci|scarta\p{L}*|piramide|nessun\p{L}*|scegli|tocca|partita|punti|città|legno|argilla|pietra|vetro|papiro|gilda)(?!\p{L})/iu;
+    const leftD = q => q.evaluate((src) => {
+      const re = new RegExp(src, 'iu'), out = [];
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let n; while ((n = w.nextNode())) {
+        const t = n.nodeValue.replace(/\s+/g, ' ').trim(), par = n.parentNode;
+        if (!t || ['SCRIPT', 'STYLE'].includes(par.nodeName) || par.closest('[hidden],.legal,.pn,.chatlog,.cname,#pList,[lang="it"],.dpod span')) continue;
+        if (re.test(t)) out.push(t);
+      }
+      document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el => ['placeholder', 'aria-label', 'title'].forEach(a => { const v = el.getAttribute(a); if (v && re.test(v) && !el.closest('[lang="it"],[hidden]')) out.push('@' + a + ': ' + v); }));
+      return [...new Set(out)];
+    }, DIT.source);
+    const d = await newPlayer(browser, BASE + 'duello.html', { viewport: { width: 412, height: 860 }, touch: true, speed: 4 });
+    await d.waitForSelector('#home:not([hidden])'); await sleep(300);
+    let dl = [];
+    for (const l of ['en', 'es', 'fr', 'de']) { await d.evaluate(l => I18N.setLang(l), l); await sleep(250); dl = dl.concat((await leftD(d)).map(t => l + ': ' + t)); }
+    await d.evaluate(() => I18N.setLang('en')); await sleep(200);
+    await d.click('#home [data-a="rules"]'); await sleep(300);
+    assert((await d.textContent('#ovRules')).includes('Scientific supremacy'), 'regolamento del Duello in inglese');
+    dl = dl.concat((await leftD(d)).map(t => 'rules: ' + t)); await d.click('#ovRules [data-a="close"]');
+    await d.fill('#nameInput', 'Ann'); await d.click('[data-a="solo"]'); await d.waitForSelector('#lobby:not([hidden])'); await sleep(400);
+    dl = dl.concat((await leftD(d)).map(t => 'lobby: ' + t));
+    await d.evaluate(() => { window.__S.core.opts.first = 'host'; });
+    await d.click('[data-a="start"]'); await d.waitForSelector('#game:not([hidden])'); await sleep(800);
+    dl = dl.concat((await leftD(d)).map(t => 'draft: ' + t)); await d.screenshot({ path: path.join(OUT, 'i18n-en-duello-draft.png') });
+    await d.click('#draftBox .dw'); await sleep(300); dl = dl.concat((await leftD(d)).map(t => 'wonder: ' + t)); await d.click('#ovCard [data-a="close"]');
+    /* scelta dei prodigi fatta in fretta dal motore, poi la piramide */
+    await d.evaluate(async () => { const S = window.__S, E = window.Duello; for (let i = 0; i < 40 && S.core.g.phase === 'draft'; i++) { const w = E.waitingFor(S.core.g); if (w === S.view.me) S.core.onMessage(S.token, { t: 'move', m: E.botMove(S.core.g, w, 'normal') }); else S.core.autoAct(false); await new Promise(r => setTimeout(r, 20)); } });
+    await d.waitForFunction(() => window.__S.view.phase === 'play' && window.__S.view.waiting === window.__S.view.me, null, { timeout: 15000 }); await sleep(900);
+    dl = dl.concat((await leftD(d)).map(t => 'game: ' + t)); await d.screenshot({ path: path.join(OUT, 'i18n-en-duello-game.png') });
+    await d.click('#pyr .pc.acc >> nth=0'); await sleep(300); dl = dl.concat((await leftD(d)).map(t => 'card: ' + t)); await d.click('#ovCard [data-a="close"]');
+    for (const [b, ov] of [['openSheet', '#ovSheet'], ['openDiscard', '#ovDiscard']]) { await d.click('[data-a="' + b + '"]'); await sleep(300); dl = dl.concat((await leftD(d)).map(t => b + ': ' + t)); await d.click(ov + ' [data-a="close"]'); }
+    await d.click('#cityOpp .chead'); await sleep(300); dl = dl.concat((await leftD(d)).map(t => 'city: ' + t)); await d.click('#ovCity [data-a="close"]');
+    for (const l of ['de', 'fr', 'es']) { await d.evaluate(l => I18N.setLang(l), l); await sleep(300); dl = dl.concat((await leftD(d)).map(t => l + ' game: ' + t)); }
+    await d.screenshot({ path: path.join(OUT, 'i18n-de-duello-game.png') });
+    const ud = [...new Set(dl)]; console.log('• Duello, testi italiani rimasti:', ud.length ? ud : 'nessuno');
+    assert.deepStrictEqual(ud, [], 'testi italiani nel Duello');
+    assert.deepStrictEqual(d.errors || [], [], 'errori JS Duello');
   } catch (e) { failed = true; console.error('ERRORE', e); }
   await browser.close(); srv.close(); process.exit(failed ? 1 : 0);
 })();

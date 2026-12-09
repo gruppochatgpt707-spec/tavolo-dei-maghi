@@ -140,7 +140,7 @@ const sig = v => JSON.stringify({ b: v.board, s: v.players.map(x => [x.score, x.
     const h = await newPlayer(browser, BASE + 'index.html', { viewport: { width: 390, height: 844 }, touch: true });
     await h.waitForSelector('#home:not([hidden])');
     await h.click('.hubbtn'); await h.waitForSelector('.hub.open');
-    assert.equal((await h.$$('.hub-card')).length, 3);
+    assert.equal((await h.$$('.hub-card')).length, 4);
     await h.screenshot({ path: `${OUT}/hub-phone.png` });
     await h.click('.hub-card[data-game="feudo"]');
     await h.waitForURL(/feudo\.html/); await h.waitForSelector('body.feudo #home:not([hidden])');

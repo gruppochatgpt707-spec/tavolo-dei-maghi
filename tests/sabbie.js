@@ -173,13 +173,13 @@ async function step(p, touch, k, stats) {
     c.on('pageerror', e => errors.push('terzo: ' + e));
     await c.waitForSelector('#home:not([hidden])');
     await c.click('[data-hub]'); await c.waitForSelector('.hub:not([hidden]) .hub-card');
-    assert.equal((await c.$$('.hub-card')).length, 3, 'tre giochi nel menu');
+    assert.equal((await c.$$('.hub-card')).length, 4, 'quattro giochi nel menu');
     assert(/Ludoteca/.test(await c.textContent('.hub-brand')));
     await c.keyboard.press('Escape');
     await c.evaluate(() => window.I18N.setLang('en'));
     await c.click('#home [data-a="rules"]'); await c.waitForSelector('#ovRules:not([hidden])');
     assert(/Sandworms and the Bulwark/.test(await c.textContent('#ovRules')), 'regolamento in inglese');
-    log('menu con 3 giochi e regolamento tradotto');
+    log('menu con 4 giochi e regolamento tradotto');
     assert.deepEqual(errors, [], 'errori JavaScript');
     log('OK: Sabbie dell\'Impero');
   } catch (e) { failed = true; console.error(e); console.error(errors.join('\n')); }

@@ -8,7 +8,7 @@ Ludoteca - Giochi con amici
 
 ## Descrizione breve (max 80 caratteri)
 
-Tre giochi da tavolo da fare con gli amici, online o allo stesso tavolo.
+Quattro giochi da tavolo da fare con gli amici, online o allo stesso tavolo.
 
 ## Descrizione completa (max 4000 caratteri)
 
@@ -21,7 +21,10 @@ IL FEUDO · tessere e città, da 2 a 6 giocatori
 Pesca una tessera, posala accanto alle altre e costruisci città, strade e monasteri. Piazza i tuoi seguaci al momento giusto. Quattro espansioni: il fiume, le locande e le cattedrali, i mercanti e i costruttori, il re e il brigante, più l'abbazia. A fine partita il conteggio finale arriva una categoria alla volta, con un po' di suspense.
 
 SABBIE DELL'IMPERO · carte e agenti, da 2 a 4 giocatori
-Manda i tuoi agenti nei palazzi e nel deserto, costruisci il tuo mazzo, conquista l'appoggio delle quattro fazioni, piazza le spie e combatti per i conflitti. Chiama i vermi delle sabbie e abbatti il Bastione. Otto leader con poteri diversi e i contratti della Compagnia.
+Manda i tuoi agenti nei palazzi e nel deserto, costruisci il tuo mazzo, conquista l'appoggio delle quattro fazioni, piazza le spie e combatti per i conflitti. Chiama i vermi delle sabbie e abbatti il Bastione. Otto leader con poteri diversi e i contratti della Compagnia. In sei si gioca a squadre, 3 contro 3: l'Imperatore e il Profeta guidano i loro alleati.
+
+DUELLO DEI PRODIGI · carte e città, per 2 giocatori
+Tre ere, una piramide di carte, due città rivali. Prendi una carta libera e costruisci, scarta per fare monete o innalza uno dei tuoi prodigi. Vinci con la scienza raccogliendo sei simboli diversi, con le armi portando l'esercito nella capitale avversaria, oppure con il prestigio della tua civiltà. Dodici prodigi dipinti e dieci gettoni dei progressi.
 
 GIOCA CON GLI AMICI, OVUNQUE SIANO
 • Crei una partita e ricevi un codice di 5 caratteri: gli amici lo scrivono e si siedono al tuo tavolo.

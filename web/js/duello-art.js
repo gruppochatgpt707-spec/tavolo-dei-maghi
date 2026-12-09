@@ -135,7 +135,7 @@
     if (c.sci) out.push(T('Simbolo scientifico: {s}.', { s: T(SCINAME[c.sci]) }));
     if (c.coins) out.push(T('Prendi subito {n} monete.', { n: c.coins }));
     if (c.per) {
-      var what = c.per.what === 'wonder' ? T('prodigio costruito') : T('carta {c}', { c: T(COLNAME[c.per.what]).toLowerCase() });
+      var what = T({ wonder: 'prodigio costruito', yellow: 'carta gialla (commercio)', grey: 'carta grigia', brown: 'carta marrone', red: 'carta rossa (militare)' }[c.per.what]);
       out.push(T('Prendi subito {n} monete per ogni {w} nella tua città.', { n: c.per.c, w: what }));
     }
     if (c.guild) {

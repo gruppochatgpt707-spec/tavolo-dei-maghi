@@ -800,13 +800,13 @@
     $('#ovTally').hidden = true;
     var w = v.winners || [], mi = v.me, op = 1 - mi, how = v.win ? v.win.how : 'civil', F = v.final;
     $('#endTitle').textContent = w.length > 1 ? T('Pareggio!') : w[0] === mi ? T('Hai vinto!') : T('Ha vinto {n}', { n: pn(w[0]) });
-    var wn = w.length === 1 ? pname(w[0]) : '';
-    $('#endHow').textContent = how === 'military' ? T('Supremazia militare: l\'esercito di {n} ha raggiunto la capitale avversaria.', { n: wn }) :
-      how === 'science' ? T('Supremazia scientifica: {n} ha raccolto 6 simboli scientifici diversi.', { n: wn }) :
-      w.length > 1 ? T('Stessi punti e stessi punti civili: la vittoria è condivisa.') : F[w[0]].total === F[1 - w[0]].total ? T('Vittoria civile: a pari punti vince chi ha più punti dagli edifici civili.') : T('Vittoria civile: {n} ha più punti alla fine della terza era.', { n: wn });
+    var wn = w.length === 1 ? pn(w[0]) : '', iw = w.length === 1 && w[0] === mi;
+    $('#endHow').textContent = how === 'military' ? (iw ? T('Supremazia militare: il tuo esercito ha raggiunto la capitale avversaria.') : T('Supremazia militare: l\'esercito di {n} ha raggiunto la tua capitale.', { n: wn })) :
+      how === 'science' ? (iw ? T('Supremazia scientifica: hai raccolto 6 simboli scientifici diversi.') : T('Supremazia scientifica: {n} ha raccolto 6 simboli scientifici diversi.', { n: wn })) :
+      w.length > 1 ? T('Stessi punti e stessi punti civili: la vittoria è condivisa.') : F[w[0]].total === F[1 - w[0]].total ? T('Vittoria civile: a pari punti vince chi ha più punti dagli edifici civili.') : iw ? T('Vittoria civile: hai più punti alla fine della terza era.') : T('Vittoria civile: {n} ha più punti alla fine della terza era.', { n: wn });
     $('#podium').innerHTML = '<div class="dpod">' + [mi, op].map(function (i) { return '<div class="pp' + (w.indexOf(i) >= 0 ? ' win' : '') + '" style="--c:' + hueOf(i) + '">' + imgTag(v.players[i]) + '<span>' + esc(pname(i)) + '</span><b>' + F[i].total + '</b></div>'; }).join('') + '</div>';
     $('#endTable').innerHTML = scoreTable(v, F);
-    $('#endStat').textContent = T('La partita è salvata nelle statistiche del profilo.');
+    $('#endStat').textContent = (how === 'civil' ? '' : T('Con la supremazia si vince subito: i punti qui sopra sono solo per curiosità.') + ' ') + T('La partita è salvata nelle statistiche del profilo.');
     $('#rematchBtn').hidden = !v.amHost || !!S.hostGone;
     $('#ovEnd').hidden = false;
   }
