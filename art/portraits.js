@@ -32,6 +32,18 @@
     'sabbie-anziana': { set: 'sabbie', g: 'f', sk: 5, hs: 'bun', hc: 'gry', age: 'old', e: 'smile', n: 'round', t: 0.2, w: { type: 'robe', main: '#8a6a44', accent: '#2f7a9a', trim: '#2f7a9a', sleeves: 'long' }, hood: '#7a5a38', h: { type: 'none' } },
     'sabbie-guerriera': { set: 'sabbie', g: 'f', sk: 6, hs: 'short', hc: 'blk', e: 'determined', n: 'round', t: -0.2, w: { type: 'armor', main: '#7a5a3a', accent: '#2f7a9a', cape: { color: '#3a2a1e', lining: '#c8a050', wind: 16 } }, h: { type: 'none' } },
     'sabbie-imperatore': { set: 'sabbie', g: 'm', sk: 0, hs: 'short', hc: 'gin', bd: 'full', age: 'mid', e: 'smirk', n: 'long', t: 0.15, w: { type: 'robe', main: '#7a1a1a', second: '#e3b24a', accent: '#e3b24a', trim: '#e3b24a', belt: '#e3b24a', sleeves: 'bell', cape: { color: '#4a0e10', lining: '#e3b24a', wind: 10 } }, h: { type: 'kingCrown', accent: '#b8322a' } },
+    'duello-architetta': { set: 'duello', g: 'f', sk: 2, hs: 'bun', hc: 'dbr', e: 'smile', n: 'button', t: 0.2, w: { type: 'robe', main: '#e8dcc0', second: '#c8b48a', accent: '#2f64b0', trim: '#2f64b0', belt: '#2f64b0', sleeves: 'bell' }, h: { type: 'none' } },
+    'duello-stratega': { set: 'duello', g: 'f', sk: 3, hs: 'ponytail', hc: 'blk', e: 'determined', n: 'long', t: -0.2, w: { type: 'armor', main: '#b07a3a', accent: '#c8372b', cape: { color: '#a82a22', lining: '#e3b24a', wind: 12 } }, h: { type: 'none' } },
+    'duello-astronoma': { set: 'duello', g: 'f', sk: 5, hs: 'long', hc: 'blk', e: 'calm', n: 'round', t: 0.15, w: { type: 'robe', main: '#1d3466', accent: '#e3b24a', trim: '#e3b24a', panel: 1, second: '#2a4a88', sleeves: 'bell' }, h: { type: 'none' } },
+    'duello-mercante': { set: 'duello', g: 'm', sk: 4, hs: 'short', hc: 'blk', bd: 'full', age: 'mid', e: 'grin', n: 'hook', t: 0.2, bw: 1.2, w: { type: 'robe', main: '#b8522a', second: '#e3b24a', accent: '#e3b24a', trim: '#e3b24a', belt: '#5a2a14', sleeves: 'bell' }, h: { type: 'turban', color: '#e8d8b0', accent: '#2f64b0' } },
+    'duello-sacerdotessa': { set: 'duello', g: 'f', sk: 1, hs: 'long', hc: 'aub', e: 'calm', n: 'button', t: -0.15, w: { type: 'dress', main: '#f2ecdc', second: '#e3d4b4', accent: '#e3b24a', trim: '#e3b24a', sleeves: 'bell' }, h: { type: 'leaves', color: '#e3b24a' } },
+    'duello-generale': { set: 'duello', g: 'm', sk: 2, hs: 'short', hc: 'gry', bd: 'goatee', age: 'mid', e: 'determined', n: 'long', t: -0.2, w: { type: 'armor', main: '#c8a050', accent: '#a82a22', cape: { color: '#a82a22', lining: '#4a0e10', wind: 14 } }, h: { type: 'cap', color: '#b8902a', accent: '#c8372b' } },
+    'duello-poetessa': { set: 'duello', g: 'f', sk: 0, hs: 'wavy', hc: 'gin', e: 'smile', n: 'button', t: 0.25, fr: 1, w: { type: 'dress', main: '#6a9a8a', second: '#a8d0c0', accent: '#f2e6c8', trim: '#f2e6c8', sleeves: 'bell' }, h: { type: 'leaves' } },
+    'duello-re': { set: 'duello', g: 'm', sk: 4, hs: 'short', hc: 'blk', bd: 'long', e: 'smirk', n: 'hook', t: 0.15, w: { type: 'robe', main: '#4a2a6a', second: '#e3b24a', accent: '#e3b24a', trim: '#e3b24a', belt: '#e3b24a', sleeves: 'bell', cape: { color: '#2a1a4a', lining: '#e3b24a', wind: 10 } }, h: { type: 'kingCrown', accent: '#2f64b0' } },
+    'duello-filosofo': { set: 'duello', g: 'm', sk: 1, hs: 'bald', hc: 'wht', bd: 'long', age: 'old', e: 'calm', n: 'round', t: -0.2, w: { type: 'robe', main: '#efe7d6', accent: '#8a6a3a', trim: '#8a6a3a', sleeves: 'long' }, h: { type: 'none' } },
+    'duello-scultrice': { set: 'duello', g: 'f', sk: 3, hs: 'short', hc: 'brn', e: 'grin', n: 'round', t: 0.25, fr: 1, w: { type: 'tunic', main: '#8a6a4a', accent: '#efe7d6', apron: '#d8ccb4', belt: '#4a3020', sleeves: 'short' }, h: { type: 'kerchief', color: '#2f64b0', accent: '#f2e6c8' } },
+    'duello-ammiraglio': { set: 'duello', g: 'm', sk: 3, hs: 'curly', hc: 'dbr', bd: 'full', e: 'laugh', n: 'long', t: 0.2, w: { type: 'tunic', main: '#2a4a7a', accent: '#e3b24a', trousers: '#1a2a44', boots: '#3a2414', belt: '#e3b24a', cape: { color: '#1a2a44', lining: '#e3b24a', wind: 16 } }, h: { type: 'none' } },
+    'duello-regina': { set: 'duello', g: 'f', sk: 4, hs: 'bob', hc: 'blk', e: 'smirk', n: 'long', t: -0.15, w: { type: 'dress', main: '#f2ecdc', second: '#2f64b0', accent: '#e3b24a', trim: '#e3b24a', sleeves: 'bell' }, h: { type: 'crown', accent: '#2f9a8a' } },
     'sabbie-legionario': { set: 'sabbie', g: 'm', sk: 4, hs: 'short', hc: 'blk', e: 'determined', n: 'round', t: -0.2, w: { type: 'armor', main: '#8a8a80', accent: '#b8322a', cape: { color: '#b8322a', lining: '#e3b24a', wind: 8 } }, h: { type: 'cap', color: '#6a6a62', accent: '#b8322a' } }
   };
   function spec(id) {
@@ -50,11 +62,19 @@
   /* sfondo: colline e castello per il Feudo; dune e due lune per le Sabbie */
   function backdrop(set, box, seed) {
     var r = A.rng(seed), x = box[0], y = box[1], s = box[2], o = '', gid = 'pb' + (A.uid++);
-    var sky = set === 'sabbie' ? ['#3a1e3a', '#b8582e', '#f2b25a'] : ['#6a9ac8', '#bcd6e0', '#f6e6c0'];
+    var sky = set === 'sabbie' ? ['#3a1e3a', '#b8582e', '#f2b25a'] : set === 'duello' ? ['#22386a', '#c8705a', '#f6cf8a'] : ['#6a9ac8', '#bcd6e0', '#f6e6c0'];
     o += '<linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + sky[0] + '"/><stop offset=".6" stop-color="' + sky[1] + '"/><stop offset="1" stop-color="' + sky[2] + '"/></linearGradient>';
     o += '<rect x="' + f(x - 20) + '" y="' + f(y - 20) + '" width="' + f(s + 40) + '" height="' + f(s + 40) + '" fill="url(#' + gid + ')"/>';
     var side = r() < 0.5 ? 0.18 : 0.82;
-    if (set === 'sabbie') {
+    if (set === 'duello') {
+      o += '<circle cx="' + f(x + s * side) + '" cy="' + f(y + s * 0.5) + '" r="' + f(s * 0.1) + '" fill="#ffe2a0" opacity=".9"/>';
+      o += '<rect x="' + f(x - 20) + '" y="' + f(y + s * 0.56) + '" width="' + f(s + 40) + '" height="' + f(s * 0.5) + '" fill="#24507a"/>';
+      o += '<rect x="' + f(x - 20) + '" y="' + f(y + s * 0.56) + '" width="' + f(s + 40) + '" height="3" fill="#ffe2a0" opacity=".6"/>';
+      var cx0 = side < 0.5 ? x + s * 0.78 : x + s * 0.06, cw = s * 0.045;
+      for (var cc = 0; cc < 3; cc++) o += A.shape([[cx0 + cc * cw * 2.2, y + s * 0.72], [cx0 + cc * cw * 2.2 + cw, y + s * 0.72], [cx0 + cc * cw * 2.2 + cw, y + s * 0.3], [cx0 + cc * cw * 2.2, y + s * 0.3]], { fill: '#efe4cc', k: 3, ink: 1.4, inkOp: 0.5, shade: false });
+      o += A.shape([[cx0 - cw * 0.6, y + s * 0.3], [cx0 + cw * 5.8, y + s * 0.3], [cx0 + cw * 2.6, y + s * 0.2]], { fill: '#efe4cc', k: 3, ink: 1.4, inkOp: 0.5, shade: false });
+      o += A.shape([[x - 20, y + s * 0.78], [x + s * 0.4, y + s * 0.7], [x + s + 20, y + s * 0.76], [x + s + 20, y + s + 20], [x - 20, y + s + 20]], { fill: '#b8a07a', k: 6, ink: 1.6, inkOp: 0.4, shade: false });
+    } else if (set === 'sabbie') {
       o += '<circle cx="' + f(x + s * side) + '" cy="' + f(y + s * 0.2) + '" r="' + f(s * 0.09) + '" fill="#f6e2b8" opacity=".9"/>';
       o += '<circle cx="' + f(x + s * (side + (side < 0.5 ? 0.13 : -0.13))) + '" cy="' + f(y + s * 0.3) + '" r="' + f(s * 0.045) + '" fill="#f0c890" opacity=".8"/>';
       [[0.62, '#c87a3a'], [0.72, '#a85a2a'], [0.84, '#7a3a1e']].forEach(function (d, i) {
@@ -87,7 +107,7 @@
     var out = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + f(box[0]) + ' ' + f(box[1]) + ' ' + f(s) + ' ' + f(s) + '" width="512" height="512">' + A.defs(seed);
     out += '<g filter="url(#rough)">' + backdrop(c.set, box, seed) + '</g>';
     out += fig.svg;
-    out += '<rect x="' + f(box[0]) + '" y="' + f(box[1]) + '" width="' + f(s) + '" height="' + f(s) + '" fill="' + (c.set === 'sabbie' ? '#ff9a4a' : '#ffd08a') + '" opacity=".08" style="mix-blend-mode:soft-light"/>';
+    out += '<rect x="' + f(box[0]) + '" y="' + f(box[1]) + '" width="' + f(s) + '" height="' + f(s) + '" fill="' + (c.set === 'sabbie' ? '#ff9a4a' : c.set === 'duello' ? '#ffb070' : '#ffd08a') + '" opacity=".08" style="mix-blend-mode:soft-light"/>';
     out += '<rect x="' + f(box[0]) + '" y="' + f(box[1]) + '" width="' + f(s) + '" height="' + f(s) + '" filter="url(#grain)" opacity=".35" style="mix-blend-mode:multiply"/>';
     return out + '</svg>';
   };

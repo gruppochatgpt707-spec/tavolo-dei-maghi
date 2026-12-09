@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#13213f">
+<meta name="description" content="Duello dei Prodigi: gioco di carte per due online con gli amici. Costruisci la tua città, innalza i prodigi e vinci con la scienza, con le armi o con il prestigio.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ludoteca">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Duello dei Prodigi · Ludoteca</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="duello.css">
+<script>try { var ha = JSON.parse(sessionStorage.getItem('hub_arrive') || 'null'); if (ha && ha.name) { var de = document.documentElement; de.setAttribute('data-arrive', ha.name); de.style.setProperty('--arr-bg', ha.bg); de.style.setProperty('--arr-fg', ha.fg); setTimeout(function () { de.classList.add('arrive-out'); setTimeout(function () { de.removeAttribute('data-arrive'); }, 800); }, 5000); } } catch (e) {}</script>
+</head>
+<body class="duello">
+<div id="app">
+
+  <!-- ============ HOME ============ -->
+  <section id="home" class="screen">
+    <button class="hubbtn" data-hub aria-label="Tutti i giochi" title="Tutti i giochi"><i></i><i></i><i></i></button>
+    <div class="home-wrap sheet-paper torn">
+      <div class="home-hero">
+        <h1 class="wordmark">Duello dei Prodigi</h1>
+        <p class="tagline">Due città, tre ere, una piramide di carte. Costruisci edifici e prodigi, e vinci con la scienza, con le armi oppure con il prestigio della tua civiltà.</p>
+        <div class="dhero" id="homeHero" aria-hidden="true"></div>
+      </div>
+      <div class="home-form">
+        <div class="langpick" role="group" aria-label="Scegli la lingua" data-langpick></div>
+        <div id="previewNote" class="note" hidden>Questa è l'anteprima: puoi provare il gioco contro il giocatore automatico. Per giocare online con un amico e usare la voce, apri il sito o l'app.</div>
+        <button class="profilechip" data-a="openProfile" id="profileChip" aria-label="Il tuo profilo e le statistiche">
+          <img id="pcAva" alt="">
+          <span><b id="pcName">Il tuo profilo</b><small id="pcSub">Foto, nome e statistiche</small></span>
+        </button>
+        <div id="resumeBox" class="note" hidden></div>
+        <label class="field" for="nameInput">Il tuo nome al tavolo
+          <input id="nameInput" maxlength="14" autocomplete="nickname" placeholder="Come ti chiami?">
+        </label>
+        <button class="btn gold big" data-a="create" id="createBtn">Crea una partita</button>
+        <button class="btn ink big" data-a="search" id="searchBtn">Cerca un avversario online</button>
+        <div class="or" id="orLine"><span>oppure entra con un codice</span></div>
+        <form id="joinForm" class="joinrow" autocomplete="off">
+          <label class="vh" for="codeInput">Codice partita</label>
+          <input id="codeInput" class="codeinput" maxlength="5" placeholder="CODICE" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="go">
+          <button class="btn ink" id="joinBtn" type="submit">Entra</button>
+        </form>
+        <div id="homeMsg" class="formmsg" role="alert"></div>
+        <div id="seatChoice" class="seatchoice" hidden></div>
+        <div class="homelinks">
+          <button class="btn ghost" data-a="solo">Prova contro il bot</button>
+          <button class="btn ghost" data-a="rules">Regolamento</button>
+          <button class="btn ghost" data-a="openSettings">Suoni ed effetti</button>
+        </div>
+        <p class="legal">Progetto amatoriale per giocare tra amici, ispirato alle regole di un celebre gioco di carte per due giocatori ambientato nell'antichità, e non affiliato ai suoi editori. Nomi, carte e illustrazioni sono originali. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SALA D'ATTESA ============ -->
+  <section id="lobby" class="screen" hidden>
+    <div class="lobby-wrap sheet-paper torn">
+      <header class="lobby-head">
+        <div>
+          <h2>Sala d'attesa</h2>
+          <p class="sub" id="lobbySub">Dai questo codice al tuo avversario: lo inserisce nella pagina iniziale del Duello dei Prodigi.</p>
+        </div>
+        <button class="btn ghost small" data-a="exitNow">Esci</button>
+      </header>
+      <div class="codebox" id="codeBox">
+        <div class="codecells" id="codeCells" aria-label="Codice partita"></div>
+        <div class="codeact">
+          <button class="btn ink small" data-a="copyCode">Copia codice</button>
+          <button class="btn ink small" data-a="copyLink">Copia invito</button>
+        </div>
+      </div>
+      <div class="lobby-cols">
+        <div>
+          <h3>Al tavolo <span id="pCount" class="count"></span></h3>
+          <ol id="pList" class="plist"></ol>
+          <p class="hint">Si gioca sempre in due. Se l'avversario non arriva, puoi sfidare un bot; se poi arriva una persona, prende il posto del bot.</p>
+          <div class="row" id="seatTools">
+            <button class="btn ghost small" data-a="addBot" id="addBotBtn">Sfida un bot</button>
+          </div>
+        </div>
+        <div>
+          <h3>Regole del tavolo</h3>
+          <label class="field inline" for="optTurn">Tempo per ogni turno
+            <select id="optTurn">
+              <option value="30">30 secondi</option>
+              <option value="45">45 secondi</option>
+              <option value="60">1 minuto</option>
+              <option value="90">1 minuto e mezzo</option>
+              <option value="120">2 minuti</option>
+              <option value="180">3 minuti</option>
+              <option value="0">Senza limite</option>
+            </select>
+          </label>
+          <label class="field inline" for="optFirst">Chi comincia
+            <select id="optFirst">
+              <option value="random">A caso</option>
+              <option value="host">Chi ha creato la partita</option>
+              <option value="guest">L'altro giocatore</option>
+            </select>
+          </label>
+          <p class="hint">Chi comincia sceglie per primo i prodigi e gioca la prima carta.</p>
+          <div id="lobbyVoiceBox">
+            <h3>Chat vocale</h3>
+            <button class="btn ink small" data-a="openVoice" id="lobbyVoice">Apri la chat vocale</button>
+            <p class="hint">Se siete nella stessa stanza, non serve.</p>
+          </div>
+        </div>
+      </div>
+      <div class="lobby-foot">
+        <button class="btn ghost" data-a="rules">Regolamento</button>
+        <button class="btn gold big" data-a="start" id="startBtn">Inizia la partita</button>
+        <p id="waitMsg" class="hint"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PARTITA ============ -->
+  <section id="game" class="screen" hidden>
+    <header class="topbar">
+      <div class="tb-left">
+        <span class="agechip" id="ageChip"></span>
+      </div>
+      <div class="tb-right">
+        <button class="ic" data-a="pause" id="icPause" aria-label="Metti in pausa" title="Metti in pausa" hidden></button>
+        <button class="ic" data-a="openVoice" id="icVoice" aria-label="Chat vocale"></button>
+        <button class="ic" data-a="openChat" id="icChat" aria-label="Messaggi e reazioni"></button>
+        <button class="ic" data-a="openSheet" id="icSheet" aria-label="Punteggio" title="Punteggio"></button>
+        <button class="ic" data-a="openDiscard" id="icDiscard" aria-label="Carte scartate" title="Carte scartate"></button>
+        <button class="ic" data-a="rulesSearch" id="icRules" aria-label="Cerca nelle regole"></button>
+        <button class="ic" data-a="openMenu" id="icMenu" aria-label="Menu"></button>
+      </div>
+    </header>
+    <div class="dz" id="dz">
+      <div class="city opp" id="cityOpp"></div>
+      <main class="dboard" id="dboard">
+        <div class="track" id="track" aria-label="Il conflitto"></div>
+        <div class="ptoks" id="ptoks" aria-label="Gettoni dei progressi"></div>
+        <div class="pyrwrap" id="pyrWrap">
+          <div class="pyr" id="pyr" aria-label="La piramide di carte"></div>
+          <div class="draft" id="draftBox" hidden></div>
+        </div>
+      </main>
+      <div class="city me" id="cityMe"></div>
+    </div>
+    <div class="dock" id="dock">
+      <div class="fuse"><div class="fuse-fill" id="turnFuse"></div></div>
+      <div class="dock-line">
+        <p class="dock-t" id="dockText" aria-live="polite"></p>
+        <span class="dtime" id="dockTime"></span>
+      </div>
+    </div>
+    <div class="banner" id="banner" hidden></div>
+    <div id="bubbles" aria-live="polite"></div>
+    <div id="flyer" aria-hidden="true"></div>
+  </section>
+
+  <!-- ============ FINESTRE ============ -->
+  <div class="overlay" id="ovTally" hidden>
+    <div class="sheet wide sheet-paper torn tally" role="dialog" aria-labelledby="tlTitle">
+      <h2 id="tlTitle">Il conteggio finale</h2>
+      <div id="tallyBody"></div>
+      <div class="row"><button class="btn ghost small" data-a="skipTally" id="tlSkip">Salta</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovEnd" hidden>
+    <div class="sheet wide sheet-paper torn" role="dialog" aria-labelledby="endTitle">
+      <h2 id="endTitle"></h2>
+      <p class="endhow" id="endHow"></p>
+      <div id="podium"></div>
+      <div class="scoregrid-wrap" id="endTable"></div>
+      <p class="hint" id="endStat"></p>
+      <p class="hint endnote" id="endNote" hidden></p>
+      <div class="resfoot">
+        <button class="btn ghost" data-a="viewBoard">Guarda il tavolo</button>
+        <button class="btn ghost" data-a="exitNow">Esci</button>
+        <button class="btn gold" data-a="rematch" id="rematchBtn">Rivincita</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay pauseov" id="ovPause" hidden>
+    <div class="sheet small sheet-paper torn" role="dialog" aria-labelledby="pauseTitle">
+      <h2 id="pauseTitle">Partita in pausa</h2>
+      <p>Il bot aspetta: il tempo è fermo. Riprendi quando vuoi.</p>
+      <div class="row"><button class="btn ghost" data-a="openMenu">Menu</button><button class="btn gold" data-a="resume">Riprendi</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovSheet" hidden>
+    <div class="sheet wide sheet-paper torn" role="dialog" aria-labelledby="shTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="shTitle">Punteggio</h2>
+      <p class="hint">I punti che ognuno avrebbe se la partita finisse adesso.</p>
+      <div class="scoregrid-wrap" id="scoreWrap"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovCard" hidden>
+    <div class="sheet wide sheet-paper torn" role="dialog" aria-labelledby="cdTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="cdTitle" class="vh">Carta</h2>
+      <div id="cardBody"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovCity" hidden>
+    <div class="sheet wide sheet-paper torn" role="dialog" aria-labelledby="ctTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="ctTitle"></h2>
+      <div id="cityBody"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovDiscard" hidden>
+    <div class="sheet wide sheet-paper torn" role="dialog" aria-labelledby="dsTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="dsTitle">Carte scartate</h2>
+      <div id="discardBody"></div>
+    </div>
+  </div>
+
+  <div class="overlay askov" id="ovAsk" hidden>
+    <div class="sheet wide ask sheet-paper torn" role="dialog" aria-labelledby="askTitle">
+      <div class="ask-head"><h2 id="askTitle"></h2><button class="btn ghost small" data-a="peekBoard" id="askPeek">Guarda il tavolo</button></div>
+      <p class="hint" id="askSub"></p>
+      <div id="askBody"></div>
+    </div>
+  </div>
+  <button class="btn gold askback" id="askBack" data-a="unpeek" hidden>Torna alla scelta</button>
+
+  <div class="overlay" id="ovRules" hidden>
+    <div class="sheet wide sheet-paper torn rules" role="dialog" aria-labelledby="ruTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="ruTitle">Regolamento</h2>
+      <label class="vh" for="ruleSearch">Cerca una regola</label>
+      <input id="ruleSearch" class="search" placeholder="Cerca: prodigio, scienza, commercio…" autocomplete="off">
+      <div class="quick" id="ruleQuick"></div>
+      <div id="ruleList" class="rulelist"></div>
+    </div>
+  </div>
+
+  <div class="overlay side" id="ovVoice" hidden>
+    <div class="sheet side sheet-paper" role="dialog" aria-labelledby="voTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="voTitle">Chat vocale</h2>
+      <div id="voiceBody"></div>
+    </div>
+  </div>
+
+  <div class="overlay side" id="ovChat" hidden>
+    <div class="sheet side sheet-paper" role="dialog" aria-labelledby="chTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="chTitle">Reazioni e messaggi</h2>
+      <div class="emotes" id="emotes"></div>
+      <div class="chatlog" id="chatLog"></div>
+      <form id="chatForm" class="joinrow">
+        <label class="vh" for="chatInput">Messaggio</label>
+        <input id="chatInput" maxlength="240" placeholder="Scrivi al tavolo" autocomplete="off">
+        <button class="btn ink" type="submit">Invia</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovMenu" hidden>
+    <div class="sheet small sheet-paper torn" role="dialog" aria-label="Menu">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2>Menu</h2>
+      <div class="menulist" id="menuList">
+        <button class="btn ghost" data-a="openSettings">Suoni ed effetti</button>
+        <button class="btn ghost" data-a="openProfile">Profilo e statistiche</button>
+        <button class="btn ghost" data-a="fullscreen" id="fsBtn">Schermo intero</button>
+        <button class="btn ghost" data-a="copyLink" id="menuInvite">Copia invito</button>
+        <button class="btn danger" data-a="askExit">Lascia la partita</button>
+      </div>
+      <div id="exitConfirm" hidden>
+        <p id="exitText"></p>
+        <div class="row"><button class="btn ghost" data-a="close">Resta</button><button class="btn danger" data-a="exitNow">Sì, esci</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovSettings" hidden>
+    <div class="sheet small sheet-paper torn" role="dialog" aria-labelledby="setTitle">
+      <button class="x" data-a="close" aria-label="Chiudi">×</button>
+      <h2 id="setTitle">Suoni ed effetti</h2>
+      <div class="field">Lingua<div class="langpick" role="group" aria-label="Scegli la lingua" data-langpick></div></div>
+      <label class="toggle"><input type="checkbox" id="setMusic"><span>Colonna sonora</span></label>
+      <label class="range" for="setMusicVol">Volume della musica<input type="range" id="setMusicVol" min="0" max="1" step="0.05"></label>
+      <label class="toggle"><input type="checkbox" id="setSfx"><span>Suoni delle carte e del gioco</span></label>
+      <label class="range" for="setSfxVol">Volume dei suoni<input type="range" id="setSfxVol" min="0" max="1" step="0.05"></label>
+      <label class="toggle"><input type="checkbox" id="setFx"><span>Effetti visivi al tocco</span></label>
+      <label class="toggle"><input type="checkbox" id="setVib"><span>Vibrazione quando tocca a te</span></label>
+      <p class="hint">La musica si abbassa da sola quando sei in chat vocale.</p>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovProfile" hidden></div>
+
+  <div class="overlay" id="ovConn" hidden>
+    <div class="sheet small sheet-paper torn">
+      <h2 id="connTitle">Connessione persa</h2>
+      <p id="connText">Provo a ricollegarmi al tavolo…</p>
+      <div class="spinner" aria-hidden="true"></div>
+      <button class="btn ghost" data-a="exitNow">Torna alla pagina iniziale</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovSearch" hidden>
+    <div class="sheet small sheet-paper torn" role="dialog" aria-labelledby="searchTitle">
+      <h2 id="searchTitle">Ricerca globale</h2>
+      <div id="searchRun">
+        <p id="searchText">Cerco qualcuno che sta cercando una partita in questo momento…</p>
+        <ul class="vlist" id="searchList"></ul>
+        <p class="hint">Appena trovo un avversario, la partita parte da sola.</p>
+        <div class="spinner" aria-hidden="true"></div>
+        <div class="row"><button class="btn ghost" data-a="searchCancel">Annulla</button></div>
+      </div>
+      <p class="legal">Giocherai con persone che non conosci: la chat vocale resta spenta finché non la attivi tu. Non condividere dati personali.</p>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovBusy" hidden>
+    <div class="sheet small sheet-paper torn">
+      <h2 id="busyTitle">Un momento</h2>
+      <p id="busyText">Preparo il tavolo…</p>
+      <div class="spinner" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div id="toasts" aria-live="assertive"></div>
+  <button id="audioUnlock" class="btn gold" data-a="unlockAudio" hidden>Tocca per sentire la chat vocale</button>
+</div>
+<script>window.GAME_PREFIX = 'tavolo-duello-v1-'; window.SOUND_STYLE = 'duello';</script>
+<script src="js/config.js"></script>
+<script src="js/i18n-dict.js"></script>
+<script src="js/ludo-dict.js"></script>
+<script src="js/duello-dict.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/duello-data.js"></script>
+<script src="js/duello-engine.js"></script>
+<script src="js/duello-art.js"></script>
+<script src="js/relay.js"></script>
+<script src="js/net.js"></script>
+<script src="js/duello-host.js"></script>
+<script src="js/duello-rules.js"></script>
+<script src="js/duello-rules-i18n.js"></script>
+<script src="js/match.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/ludo-profile.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/hub.js"></script>
+<script src="js/duello-app.js"></script>
+</body>
+</html>

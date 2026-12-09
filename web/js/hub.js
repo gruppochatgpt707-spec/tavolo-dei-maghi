@@ -4,7 +4,8 @@
   var GAMES = [
     { id: 'maghi', href: 'index.html', name: 'Il Tavolo dei Maghi', sub: 'Carte e previsioni · da 3 a 6 giocatori', img: 'art/hub/maghi.webp', bg: '#141a2e', fg: '#ffe9ad' },
     { id: 'feudo', href: 'feudo.html', name: 'Il Feudo', sub: 'Tessere, città e seguaci · da 2 a 6 giocatori', img: 'art/hub/feudo.webp', bg: '#2c3f22', fg: '#ffe9ad' },
-    { id: 'sabbie', href: 'sabbie.html', name: "Sabbie dell'Impero", sub: 'Carte, agenti e vermi delle sabbie · da 2 a 4 giocatori', img: 'art/hub/sabbie.webp', bg: '#3a1f14', fg: '#ffe3b0' }
+    { id: 'sabbie', href: 'sabbie.html', name: "Sabbie dell'Impero", sub: 'Carte, agenti e vermi delle sabbie · da 2 a 6 giocatori', img: 'art/hub/sabbie.webp', bg: '#3a1f14', fg: '#ffe3b0' },
+    { id: 'duello', href: 'duello.html', name: 'Duello dei Prodigi', sub: 'Carte, città e prodigi · per 2 giocatori', img: 'art/hub/duello.webp', bg: '#13213f', fg: '#ffe7a8' }
   ];
   var cur = null, box = null;
   var tt = function (s) { return root.T ? root.T(s) : s; };

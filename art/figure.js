@@ -362,7 +362,7 @@
         out += circle([c[0], top - 0.05 * u], 0.12 * u, acc, { k: 2, ink: 2 });
         break;
       case 'leaves':
-        for (var lv = 0; lv < 9; lv++) { var p = [c[0] - hw * 1.05 + lv * hw * 0.26, top + 0.12 * u + Math.abs(lv - 4) * 0.05 * u]; out += S(A.ellipsePts(p, 0.17 * u, 0.09 * u, 6, -60 + lv * 15), lv % 2 ? '#5aa060' : '#3e8a4f', { shade: false, ink: 1.8 }); }
+        for (var lv = 0; lv < 9; lv++) { var p = [c[0] - hw * 1.05 + lv * hw * 0.26, top + 0.12 * u + Math.abs(lv - 4) * 0.05 * u]; out += S(A.ellipsePts(p, 0.17 * u, 0.09 * u, 6, -60 + lv * 15), h.color ? (lv % 2 ? light(h.color, 0.18) : h.color) : (lv % 2 ? '#5aa060' : '#3e8a4f'), { shade: false, ink: 1.8 }); }
         break;
     }
     return out;
