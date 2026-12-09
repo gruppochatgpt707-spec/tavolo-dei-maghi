@@ -35,6 +35,23 @@
     { id: 'cit', name: 'Le città', icon: 'cit', spaces: ['capitale', 'raffineria', 'stazione', 'rifugio'] },
     { id: 'dsr', name: 'Il deserto', icon: 'com', spaces: ['profondo', 'orientale', 'bacino'] }
   ];
+  /* il tabellone della partita a squadre: Casate e Mondi di confine al posto di Imperatore e Popolo, più le plance dei comandanti */
+  var TEAM_GROUPS = [
+    { id: 'cas', fac: 'cas', spaces: ['t-militare', 't-economico'] },
+    { id: 'gil', fac: 'gil', spaces: ['rifornimenti', 'nave'] },
+    { id: 'sor', fac: 'sor', spaces: ['segreti', 'spionaggio'] },
+    { id: 'mon', fac: 'mon', spaces: ['t-tecnologia', 't-spedizione'] },
+    { id: 'con', name: 'Consiglio delle Casate', icon: 'con', spaces: ['consiglio', 'privilegio', 'maestro', 'assemblea', 'sostegno'] },
+    { id: 'com', name: 'Commercio e Compagnia', icon: 'com', spaces: ['contratto', 'spedizioni'] },
+    { id: 'cit', name: 'Le città', icon: 'cit', spaces: ['capitale', 'raffineria', 'stazione', 'rifugio', 't-cittadella'] },
+    { id: 'dsr', name: 'Il deserto', icon: 'com', spaces: ['profondo', 'orientale', 'bacino', 't-erg'] },
+    { id: 'pemp', fac: 'emp', personal: 'imp', name: 'La plancia dell\'Imperatore', spaces: ['t-ricchezza', 't-legione'] },
+    { id: 'pdes', fac: 'des', personal: 'pro', name: 'La plancia del Profeta', spaces: ['t-maestria', 't-guerrieri'] }
+  ];
+  var TEAMNAME = { imp: 'Squadra dell\'Imperatore', pro: 'Squadra del Profeta' };
+  var TEAMCOL = { imp: '#b8322a', pro: '#2f7a9a' };
+  function groupsOf(v) { return v && v.teams ? TEAM_GROUPS : GROUPS; }
+  function roleText(v, i) { var t = v.team ? v.team[i] : v.seats && v.seats[i] ? v.seats[i][0] : null, r = v.seats && v.seats[i] ? v.seats[i][1] : (v.players[i] && v.players[i].cmd ? 'cmd' : 'ally'); if (!t) return ''; return T(TEAMNAME[t]) + ' · ' + (r === 'cmd' ? T('comandante') : T('alleato')); }
   var ASKTITLE = {
     faction: 'Scegli una fazione', yesno: 'Abbattere il Bastione?', post: 'Dove piazzi la spia?', trash: 'Vuoi eliminare una carta?', pay: 'Vuoi pagare?',
     choice: 'Scegli una possibilità', costOpt: 'Come vuoi pagare?', deploy: 'Quante truppe schieri nel conflitto?', retreat: 'Quante truppe ritiri?', opp: 'Chi perde una truppa?',
@@ -341,18 +358,24 @@
           '<span class="pips" aria-hidden="true">' + LEVELS.map(function (l, k) { return '<i class="' + (k <= li ? 'on' : '') + '"></i>'; }).join('') + '</span>' +
           '<button class="mini" data-a="botLevel" data-i="' + i + '" data-d="1" aria-label="' + T('Più difficile') + '"' + (li === LEVELS.length - 1 ? ' disabled' : '') + '>+</button></span>';
       }
-      var canPick = i === v.me || (p.bot && v.amHost), L = E.LEAD[p.leader];
+      var seatCmd = v.opts.teams && v.seats && v.seats[i] && v.seats[i][1] === 'cmd';
+      if (v.opts.teams && v.seats && v.seats[i]) tag.unshift('<span class="teamtag t-' + v.seats[i][0] + '">' + esc(roleText(v, i)) + '</span>');
+      var canPick = !seatCmd && (i === v.me || (p.bot && v.amHost)), L = E.LEAD[seatCmd ? (v.seats[i][0] === 'imp' ? 'l-imperatore' : 'l-profeta') : p.leader];
       var ld = '<button class="ldpick" ' + (canPick ? 'data-a="pickLeader" data-i="' + i + '"' : 'disabled') + ' aria-label="' + T('Leader') + '">' +
         (L ? '<img src="' + leaderImg(p.leader) + '" alt=""><span><b>' + esc(T(L.name)) + '</b><small>' + esc(T(L.title)) + '</small></span>' : '<i>?</i><span><b>' + T('Leader a caso') + '</b><small>' + (canPick ? T('tocca per scegliere') : '') + '</small></span>') + '</button>';
       var sw = '<button class="swatch" ' + (i === v.me ? 'data-a="color" ' : 'disabled ') + 'style="--c:' + p.hue + '" aria-label="' + T('Colore') + '"><i></i></button>';
-      return '<li style="--hue:' + p.hue + '">' + sw + imgTag(p) + '<span class="pn">' + esc(p.name) + '<small>' + tag.join(', ') + '</small>' + lvl + '</span>' + ld + tools + '</li>';
+      return '<li style="--hue:' + p.hue + '"' + (v.opts.teams && v.seats && v.seats[i] ? ' class="seat-' + v.seats[i][0] + '"' : '') + '>' + sw + imgTag(p) + '<span class="pn">' + esc(p.name) + '<small>' + tag.join(', ') + '</small>' + lvl + '</span>' + ld + tools + '</li>';
     }).join('');
     $('#seatTools').hidden = !v.amHost;
     $('#optContracts').checked = !!v.opts.contracts; $('#optContracts').disabled = !v.amHost; $('#expContracts').classList.toggle('on', !!v.opts.contracts);
     $('#optTurn').value = String(v.opts.turnSeconds); $('#optTurn').disabled = !v.amHost;
+    $('#optTeams').checked = !!v.opts.teams; $('#optTeams').disabled = !v.amHost || S.matched; $('#expTeams').classList.toggle('on', !!v.opts.teams);
+    if (v.opts.teams) { $('#optContracts').checked = true; $('#optContracts').disabled = true; $('#expContracts').classList.add('on'); }
     $('#startBtn').hidden = !v.amHost;
-    $('#startBtn').disabled = v.players.length < 2;
-    $('#startBtn').textContent = v.players.length < 2 ? T('Servono almeno 2 giocatori') : T('Inizia la partita');
+    var need = v.opts.teams ? 6 : 2;
+    $('#startBtn').disabled = v.opts.teams ? v.players.length !== 6 : v.players.length < 2;
+    $('#startBtn').textContent = v.opts.teams && v.players.length !== 6 ? T('Servono 6 giocatori (3 contro 3)') : v.players.length < need ? T('Servono almeno 2 giocatori') : T('Inizia la partita');
+    $('#teamHint').hidden = !v.opts.teams;
     $('#waitMsg').textContent = S.matched ? T('Partita trovata con la ricerca globale: inizia da sola appena arrivano tutti.') : v.amHost ? '' : T('In attesa che chi ha creato la partita la faccia iniziare.');
     if (S.matched) $('#startBtn').hidden = true;
     $('#lobbyVoiceBox').hidden = v.solo;
@@ -396,12 +419,17 @@
     $('#roundChip').innerHTML = '<b>' + T('Round {n}', { n: v.round }) + '</b><small>' + (c ? esc(T(c.name)) : '') + '</small>';
     $('#icPause').hidden = !v.canPause;
   }
+  function teamBar(v) {
+    if (!v.teams) return '';
+    return '<div class="teambar">' + ['imp', 'pro'].map(function (t) { var mine = v.team[v.me] === t; return '<span class="tscore t-' + t + (mine ? ' mine' : '') + '" style="--c:' + TEAMCOL[t] + '">' + A.emblem(t === 'imp' ? 'emp' : 'des', 'tiny') + '<b>' + esc(T(TEAMNAME[t])) + '</b>' + A.ic('vp', v.teamScore[t], 'tiny') + '</span>'; }).join('') + '</div>';
+  }
   function renderLords(v) {
-    $('#lords').innerHTML = v.players.map(function (p, i) {
+    $('#lords').innerHTML = teamBar(v) + v.players.map(function (p, i) {
       var L = E.LEAD[p.leader], on = v.waiting === i && v.phase !== 'gameOver';
       var ag = ''; for (var k = 0; k < p.agents; k++) ag += '<i class="' + (k < p.agents - p.out ? 'on' : '') + '"></i>';
-      return '<button class="lord' + (on ? ' turn' : '') + (p.done ? ' done' : '') + (i === v.me ? ' me' : '') + '" data-a="showPlayer" data-i="' + i + '" style="--c:' + p.hue + '">' + imgTag(p, 'av') +
-        '<span class="ln"><b>' + esc(i === v.me ? T('Tu') : p.name) + '</b><small>' + (L ? esc(T(L.name)) : '') + '</small><span class="ags" aria-label="' + T('agenti liberi') + '">' + ag + '</span></span>' +
+      var tcls = v.teams ? ' t-' + v.team[i] + (p.cmd ? ' cmd' : '') : '';
+      return '<button class="lord' + (on ? ' turn' : '') + (p.done ? ' done' : '') + (i === v.me ? ' me' : '') + tcls + '" data-a="showPlayer" data-i="' + i + '" style="--c:' + p.hue + (v.teams ? ';--tc:' + TEAMCOL[v.team[i]] : '') + '">' + imgTag(p, 'av') +
+        '<span class="ln"><b>' + esc(i === v.me ? T('Tu') : p.name) + '</b><small>' + (L ? esc(T(L.name)) : '') + (p.cmd ? ' · ' + T('comandante') : '') + '</small><span class="ags" aria-label="' + T('agenti liberi') + '">' + ag + '</span></span>' +
         '<span class="lvp">' + A.ic('vp', p.vp) + '</span>' +
         '<span class="lres">' + A.ic('spezia', p.spezia) + A.ic('oro', p.oro) + A.ic('acqua', p.acqua) + '</span>' +
         (p.done ? '<span class="lflag">' + T('ha rivelato') + '</span>' : '') + '</button>';
@@ -436,12 +464,13 @@
       '<span class="sp-bot"><span class="sp-eyes">' + eyes + '</span><span class="sp-occ">' + occ.map(function (i) { return pawn(i); }).join('') + '</span></span>' +
       (lg && lg.inf ? '<em class="infnote">' + T('con la spia') + '</em>' : '') + '</button>';
   }
-  function track(v, f) {
+  var TEAM_REWARD_FX = { emp: { 1: [['team', [['gain', { oro: 1 }]]]], 3: [['team', [['spy']]]] }, des: { 1: [['team', [['gain', { spezia: 1 }]]]], 3: [['team', [['gain', { acqua: 1 }]]]] } };
+  function track(v, f, personal) {
     var cells = '';
     for (var k = 0; k <= 6; k++) {
-      var who = v.players.map(function (p, i) { return p.inf[f] === k ? i : -1; }).filter(function (i) { return i >= 0; });
-      var mark = k === 2 ? A.ic('vp', '', 'tiny') : k === 4 ? A.fx(D.FAC[f].bonus4) : '';
-      cells += '<span class="tc' + (k === 2 || k === 4 ? ' key' : '') + '"><i class="tn">' + k + '</i>' + mark + '<span class="tw">' + who.map(function (i) { return '<i class="cube" style="--c:' + hueOf(i) + '"></i>'; }).join('') + '</span></span>';
+      var who = v.players.map(function (p, i) { return (p.inf[f] || 0) === k && (!v.teams || (personal ? p.cmd && v.team[i] === personal : !p.cmd)) ? i : -1; }).filter(function (i) { return i >= 0; });
+      var mark = k === 2 ? A.ic('vp', '', 'tiny') : personal ? (k === 1 || k === 3 ? A.fx(TEAM_REWARD_FX[f][k]) : k === 4 ? A.ic('star', '', 'tiny') : '') : k === 4 ? A.fx(D.FAC[f].bonus4) : '';
+      cells += '<span class="tc' + (k === 2 || k === 4 || (personal && (k === 1 || k === 3)) ? ' key' : '') + '"><i class="tn">' + k + '</i>' + mark + '<span class="tw">' + who.map(function (i) { return '<i class="cube" style="--c:' + hueOf(i) + '"></i>'; }).join('') + '</span></span>';
     }
     var al = v.alliance[f];
     return '<div class="track">' + cells + '<span class="ally' + (al >= 0 ? ' own' : '') + '" style="--c:' + (al >= 0 ? hueOf(al) : 'transparent') + '" title="' + (al >= 0 ? T('Alleanza: {n}', { n: esc(pname(al)) }) : T('Alleanza libera: va al primo che arriva a 4')) + '">' + A.ic('star', '', 'tiny') + A.ic('vp', 1, 'tiny') + '</span></div>';
@@ -453,15 +482,16 @@
       if (row) { legalSet = {}; row[1].forEach(function (sp) { legalSet[sp[0]] = { inf: sp[1] }; }); }
       else S.selCard = null;
     }
-    $('#sgroups').innerHTML = GROUPS.map(function (gp) {
-      var head = gp.fac ? A.emblem(gp.fac) + '<h3>' + esc(T(D.FAC[gp.fac].name)) + '</h3>' : A.emblem(gp.icon) + '<h3>' + esc(T(gp.name)) + '</h3>';
-      return '<section class="sgroup g-' + gp.id + '" style="--c:' + A.FCOL[gp.fac || gp.icon] + '"><header>' + head + '</header>' + (gp.fac ? track(v, gp.fac) : '') +
+    $('#sgroups').innerHTML = groupsOf(v).map(function (gp) {
+      var head = gp.personal ? A.emblem(gp.fac) + '<h3>' + esc(T(gp.name)) + '</h3><small class="only">' + esc(T('solo il comandante')) + '</small>' : gp.fac ? A.emblem(gp.fac) + '<h3>' + esc(T(D.FAC[gp.fac].name)) + '</h3>' : A.emblem(gp.icon) + '<h3>' + esc(T(gp.name)) + '</h3>';
+      return '<section class="sgroup g-' + gp.id + (gp.personal ? ' personal' : '') + '" style="--c:' + A.FCOL[gp.fac || gp.icon] + '"><header>' + head + '</header>' + (gp.fac ? track(v, gp.fac, gp.personal) : '') +
         '<div class="spaces">' + gp.spaces.map(function (sid) { return spaceHTML(v, sid, legalSet); }).join('') + '</div></section>';
     }).join('');
     $('#sboard').classList.toggle('picking', !!legalSet);
   }
   function resHTML(p) {
-    return A.ic('spezia', p.spezia) + A.ic('oro', p.oro) + A.ic('acqua', p.acqua) + '<span class="sep"></span>' + A.ic('troop', p.garrison) + A.ic('spy', p.spies) + (p.hooks ? A.ic('hooks', '', 'tiny') : '') + (p.council ? A.ic('council', '', 'tiny') : '');
+    return A.ic('spezia', p.spezia) + A.ic('oro', p.oro) + A.ic('acqua', p.acqua) + '<span class="sep"></span>' + (p.cmd ? '' : A.ic('troop', p.garrison)) + A.ic('spy', p.spies) + (p.hooks ? A.ic('hooks', '', 'tiny') : '') + (p.council ? A.ic('council', '', 'tiny') : '') +
+      (p.cmd && p.tokens ? '<span class="sep"></span><span class="toks" title="' + T('alleati ancora da attivare') + '">' + p.tokens.map(function (t) { return t === 'any' ? '<i class="tok any">★</i>' : '<i class="tok" style="--c:' + hueOf(t) + '"></i>'; }).join('') + '</span>' : '');
   }
   function statusText(v) {
     var w = v.waiting, p = me();
@@ -473,6 +503,7 @@
     if (p.out >= p.agents) return T('Hai usato tutti gli agenti: rivela la mano.');
     if (!(v.legal && v.legal.length)) return T('Nessuna carta può mandare un agente: rivela la mano.');
     if (S.selCard !== null) return T('Tocca uno spazio illuminato per mandare l\'agente. Tocca di nuovo la carta per leggerla.');
+    if (p.cmd) return T('Tocca a te, comandante: gioca una carta con un agente e scegli quale alleato attivare, oppure rivela la mano.');
     return T('Tocca a te: gioca una carta con un agente, oppure rivela la mano.');
   }
   function renderDock(v) {
@@ -511,8 +542,23 @@
     var p = me(), h = '';
     switch (a.type) {
       case 'faction':
-        h = '<div class="facpick">' + D.FACTIONS.map(function (f) { var x = p.inf[f], note = x === 1 ? T('arrivi a 2: +1 punto') : x === 3 ? T('arrivi a 4: premio') : ''; return '<button class="facbtn" data-a="ans" data-v="' + f + '" style="--c:' + A.FCOL[f] + '"' + (x >= 6 ? ' disabled' : '') + '>' + A.emblem(f) + '<b>' + esc(T(D.FAC[f].short)) + '</b><small>' + T('influenza {n}', { n: x }) + (note ? ' · ' + note : '') + '</small></button>'; }).join('') + '</div>';
+        h = '<div class="facpick">' + (a.opts || D.FACTIONS).map(function (f) { var x = p.cmd && f !== (v.team[v.me] === 'imp' ? 'emp' : 'des') ? Math.max.apply(null, v.allies[v.team[v.me]].map(function (k) { return v.players[k].inf[f] || 0; })) : p.inf[f] || 0, note = x === 1 ? T('arrivi a 2: +1 punto') : x === 3 ? T('arrivi a 4: premio') : ''; return '<button class="facbtn" data-a="ans" data-v="' + f + '" style="--c:' + A.FCOL[f] + '"' + (x >= 6 ? ' disabled' : '') + '>' + A.emblem(f) + '<b>' + esc(T(D.FAC[f].short)) + '</b><small>' + T('influenza {n}', { n: x }) + (note ? ' · ' + note : '') + '</small></button>'; }).join('') + '</div>';
         return { t: T('Scegli una fazione (+{n} influenza)', { n: a.n || 1 }), h: h };
+      case 'activate': {
+        var why = a.reveal ? T('Le spade delle carte che riveli vanno all\'alleato che scegli (conta solo se ha truppe nel conflitto).') : T('Truppe, schieramento, forza e influenza di questo effetto vanno all\'alleato che scegli.');
+        h = '<div class="opts">' + a.opts.map(function (k) { var q = v.players[k]; return '<button class="opt" data-a="ans" data-v="' + k + '">' + imgTag(q) + '<span><b>' + esc(pname(k)) + '</b> · ' + A.ic('troop', q.garrison, 'tiny') + (q.troops ? ' → ' + A.ic('troop', q.troops, 'tiny') : '') + (q.str ? ' · ' + T('forza {n}', { n: q.str }) : '') + '</span></button>'; }).join('') + '</div>';
+        return { t: T('Quale alleato attivi?'), s: why, h: h };
+      }
+      case 'split': {
+        var A0 = v.players[a.to[0]], A1 = v.players[a.to[1]];
+        h = '<p class="hint">' + T('Quante delle {n} truppe vanno a {a}? Le altre vanno a {b}. Ognuno potrà schierarle subito nel conflitto.', { n: a.n, a: esc(pname(a.to[0])), b: esc(pname(a.to[1])) }) + '</p>' + stepper(a.n, Math.ceil(a.n / 2), 'ans');
+        return { t: T('Rinforzi per gli alleati'), h: '<div class="splitw">' + imgTag(A0) + '<span>' + esc(pname(a.to[0])) + '</span><i>⇄</i>' + imgTag(A1) + '<span>' + esc(pname(a.to[1])) + '</span></div>' + h };
+      }
+      case 'tradeGive': return { t: T('Scambio con la squadra'), s: T('Dai a un compagno quanto vuoi di un solo tipo di bene; poi lui potrà darti qualcosa in cambio.'), h: tradeHTML(v, a, true) };
+      case 'tradeBack': return { t: T('{n} ti ha fatto un dono. Ricambi?', { n: esc(pname(a.from)) }), s: T('Puoi dare un solo tipo di bene, oppure niente.'), h: tradeHTML(v, a, false) };
+      case 'throne':
+        h = '<div class="minicards">' + a.opts.map(function (x) { return A.cardHTML(x[1], { cls: 'sm pick', attrs: ' data-a="ans" data-v="' + x[0] + '" role="button"' }); }).join('') + '</div><div class="row"><button class="btn ghost" data-a="ans" data-v="">' + T('Nessuna') + '</button></div>';
+        return { t: T('Quale carta sposti nella Fila del trono?'), s: T('Le carte nella Fila del trono le può comprare solo la squadra dell\'Imperatore; il posto nella fila dell\'Impero si riempie subito.'), h: h };
       case 'yesno':
         return { t: T(ASKTITLE.yesno), s: T('Senza il Bastione i vermi possono entrare in tutti i conflitti, anche nella Capitale, nella Raffineria e nel Bacino imperiale.'), h: '<div class="row"><button class="btn ghost" data-a="ans" data-v="0">' + T('No, lascialo') + '</button><button class="btn gold" data-a="ans" data-v="1">' + T('Sì, abbattilo') + '</button></div>' };
       case 'post':
@@ -552,6 +598,20 @@
     }
     return { t: T('Scelta'), h: '' };
   }
+  /* scambio tra compagni: un solo tipo di bene */
+  function tradeHTML(v, a, give) {
+    var p = me(), st = S.trade || {}, mates = give ? a.mates : [a.from];
+    if (st.sig !== JSON.stringify(a)) { st = S.trade = { sig: JSON.stringify(a), to: mates[0], res: null, n: 0, idx: [] }; }
+    var h = '';
+    if (give && mates.length > 1) h += '<div class="row tradeto">' + mates.map(function (k) { return '<button class="btn small ' + (st.to === k ? 'gold' : 'ghost') + '" data-a="tradeSet" data-k="to" data-v="' + k + '">' + esc(pname(k)) + '</button>'; }).join('') + '</div>';
+    h += '<div class="row traderes">' + ['spezia', 'oro', 'acqua', 'intr'].map(function (r) { var have = r === 'intr' ? v.intr.length : p[r]; return '<button class="btn small ' + (st.res === r ? 'gold' : 'ghost') + '" data-a="tradeSet" data-k="res" data-v="' + r + '"' + (have ? '' : ' disabled') + '>' + A.ic(r === 'intr' ? 'intrigue' : r, have) + '</button>'; }).join('') + '</div>';
+    if (st.res && st.res !== 'intr') { var max = p[st.res]; h += stepperT(max, st.n); }
+    if (st.res === 'intr') h += '<div class="minicards">' + v.intr.map(function (id, i) { return A.intrHTML(id, { cls: 'pick' + (st.idx.indexOf(i) >= 0 ? ' sel' : ''), attrs: ' data-a="tradeIntr" data-i="' + i + '" role="button"' }); }).join('') + '</div>';
+    var ok = st.res && (st.res === 'intr' ? st.idx.length : st.n > 0);
+    h += '<div class="row"><button class="btn ghost" data-a="ans" data-v="">' + T('Niente') + '</button><button class="btn gold" data-a="tradeGo"' + (ok ? '' : ' disabled') + '>' + (give ? T('Dai') : T('Ricambia')) + '</button></div>';
+    return h;
+  }
+  function stepperT(max, val) { var b = ''; for (var k = 1; k <= Math.min(max, 12); k++) b += '<button class="btn ' + (k === val ? 'gold' : 'ghost') + ' small num" data-a="tradeSet" data-k="n" data-v="' + k + '">' + k + '</button>'; return '<div class="stepper">' + b + '</div>'; }
   function contractHTML(cid) {
     var c = E.CONTR[cid], on = c.on, where;
     if (on.indexOf('space:') === 0) where = T('Manda un agente in: {s}', { s: T(E.SP[on.slice(6)].name) });
@@ -572,6 +632,10 @@
       return '<div class="mk">' + A.cardHTML(id, { cls: can ? 'can' : '', attrs: ' data-a="cardInfo" data-id="' + id + '" role="button"' }) + (buying ? '<button class="btn ' + (can ? 'gold' : 'ghost') + ' small" data-a="buy" data-v="' + key + '"' + (can ? '' : ' disabled') + '>' + T('Compra') + ' · ' + c.cost + '</button>' : '') + '</div>';
     };
     var h = '<h4>' + T('La fila dell\'Impero') + ' <small>' + T('{n} carte nel mazzo', { n: v.deckLeft }) + '</small></h4><div class="mkrow">' + v.row.map(function (r) { return card(r[1], r[0]); }).join('') + '</div>';
+    if (v.teams) {
+      var canThrone = v.team[v.me] === 'imp';
+      h += '<h4>' + A.ic('crown', '', 'tiny') + ' ' + T('La Fila del trono') + ' <small>' + T('solo la squadra dell\'Imperatore può comprarle') + '</small></h4><div class="mkrow">' + (v.throne.length ? v.throne.map(function (r) { return canThrone ? card(r[1], r[0]) : '<div class="mk">' + A.cardHTML(r[1], { attrs: ' data-a="cardInfo" data-id="' + r[1] + '" role="button"' }) + '</div>'; }).join('') : '<p class="hint">' + T('vuota') + '</p>') + '</div>';
+    }
     h += '<h4>' + T('Sempre disponibili') + '</h4><div class="mkrow">' + ['r-strada', 'r-spezia'].map(function (k) { return v.reserve[k] ? '<div class="mkwrap">' + card(k, k) + '<small>' + T('{n} rimaste', { n: v.reserve[k] }) + '</small></div>' : ''; }).join('') + '</div>';
     if (v.gopts && v.gopts.contracts && v.cOffer && v.cOffer.length) h += '<h4>' + T('Contratti offerti') + '</h4><div class="opts">' + v.cOffer.map(function (c) { return '<div class="opt static">' + contractHTML(c) + '</div>'; }).join('') + '</div>';
     return h;
@@ -604,7 +668,7 @@
     if (!sp) return;
     var cid = (v.hand.filter(function (h) { return h[0] === S.selCard; })[0] || [])[1], c = E.CARD[cid], s = E.SP[sid];
     var mySpies = (E.POSTOF[sid] || []).filter(function (pid) { return v.posts[pid] === v.me && pid !== sp[1]; });
-    S.place = { card: S.selCard, space: sid }; S.intel = false;
+    S.place = { card: S.selCard, space: sid, ally: v.canAct && v.canAct.length ? v.canAct[0] : undefined }; S.intel = false;
     var cost = s.cost === 'maestro' ? { oro: v.swordTaken ? 6 : 8 } : s.cost;
     var h = '<div class="placebox"><div class="pl-card">' + A.cardHTML(cid, { cls: 'sm' }) + '</div><div class="pl-info">' +
       '<p><b>' + esc(T(s.name)) + '</b></p>' +
@@ -614,6 +678,7 @@
       (s.combat ? '<p class="hint">' + A.ic('combat', '', 'tiny') + T('Spazio di combattimento: dopo potrai schierare nel conflitto le truppe reclutate e fino a 2 dalla guarnigione.') + '</p>' : '') +
       (sp[1] ? '<p class="hint">' + A.ic('spy', '', 'tiny') + T('Lo spazio è occupato: ti infiltri richiamando la tua spia.') + '</p>' : '') +
       (mySpies.length ? '<label class="toggle"><input type="checkbox" id="placeIntel"><span>' + T('Raccogli informazioni: richiama la spia e pesca una carta') + '</span></label>' : '') +
+      (v.canAct && v.canAct.length ? '<div class="actpick"><p><b>' + T('Alleato da attivare') + ':</b></p><div class="row">' + v.canAct.map(function (k, j) { return '<button class="btn small ' + (j === 0 ? 'gold' : 'ghost') + '" data-a="placeAlly" data-v="' + k + '">' + imgTag(v.players[k]) + esc(pname(k)) + '</button>'; }).join('') + '</div><p class="hint">' + T('Truppe, schieramento e influenza di questa azione vanno a lui.') + '</p></div>' : '') +
       '<p class="hint">' + esc(A.fxText(s.eff)) + '</p>' +
       '</div></div><div class="row"><button class="btn ghost" data-a="cancelPlace">' + T('Annulla') + '</button><button class="btn gold" data-a="confirmPlace">' + T('Manda l\'agente') + '</button></div>';
     $('#askTitle').textContent = T('Mandare l\'agente qui?'); $('#askSub').hidden = true;
@@ -624,15 +689,16 @@
   /* ------------ Finestre: punteggio, carte in vendita, giocatore, carta ------------ */
   function renderSheet() {
     var v = S.view; if (!v || !v.players[0].inf) return;
+    var FS = v.facs || D.FACTIONS;
     var rows = v.players.map(function (p, i) {
-      return '<tr style="--c:' + p.hue + '"><th><span class="dot"></span>' + imgTag(p) + '<span class="nm">' + esc(pname(i)) + '</span></th><td><b>' + p.vp + '</b></td>' +
-        D.FACTIONS.map(function (f) { return '<td>' + p.inf[f] + (v.alliance[f] === i ? A.ic('star', '', 'tiny') : '') + '</td>'; }).join('') +
+      return '<tr style="--c:' + p.hue + '"' + (v.teams ? ' class="t-' + v.team[i] + '"' : '') + '><th><span class="dot"></span>' + imgTag(p) + '<span class="nm">' + esc(pname(i)) + (p.cmd ? ' <small>' + T('comandante') + '</small>' : '') + '</span></th><td><b>' + p.vp + '</b></td>' +
+        FS.map(function (f) { var x = p.inf[f] || 0, show = !v.teams || (p.cmd ? (f === 'emp' && v.team[i] === 'imp') || (f === 'des' && v.team[i] === 'pro') : f !== 'emp' && f !== 'des'); return '<td>' + (show ? x : '·') + (v.alliance[f] === i ? A.ic('star', '', 'tiny') : '') + '</td>'; }).join('') +
         '<td>' + p.won.length + '</td><td>' + p.spezia + '</td><td>' + p.oro + '</td><td>' + p.acqua + '</td></tr>';
     }).join('');
-    var head = '<tr><th></th><th>' + A.ic('vp') + '</th>' + D.FACTIONS.map(function (f) { return '<th title="' + esc(T(D.FAC[f].short)) + '">' + A.emblem(f, 'small') + '</th>'; }).join('') + '<th title="' + T('Conflitti vinti') + '">' + A.ic('combat') + '</th><th>' + A.ic('spezia') + '</th><th>' + A.ic('oro') + '</th><th>' + A.ic('acqua') + '</th></tr>';
+    var head = '<tr><th></th><th>' + A.ic('vp') + '</th>' + FS.map(function (f) { return '<th title="' + esc(T(D.FAC[f].short)) + '">' + A.emblem(f, 'small') + '</th>'; }).join('') + '<th title="' + T('Conflitti vinti') + '">' + A.ic('combat') + '</th><th>' + A.ic('spezia') + '</th><th>' + A.ic('oro') + '</th><th>' + A.ic('acqua') + '</th></tr>';
     var log = S.log.slice(-14).reverse().map(function (l) { return '<li>' + l + '</li>'; }).join('');
-    $('#scoreWrap').innerHTML = '<div class="scoregrid-wrap"><table class="scoregrid stab"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>' +
-      '<p class="hint">' + T('Si vince a 10 punti: la partita finisce alla fine del round in cui qualcuno li raggiunge, oppure quando finiscono i conflitti. A parità contano spezia, poi oro, poi acqua, poi truppe nella guarnigione.') + '</p>' +
+    $('#scoreWrap').innerHTML = teamBar(v) + '<div class="scoregrid-wrap"><table class="scoregrid stab"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="hint">' + (v.teams ? T('A squadre si sommano i punti dei tre giocatori. La partita finisce alla fine del round in cui qualcuno arriva a 10 punti, oppure dopo il nono conflitto. A parità contano le risorse della squadra messe insieme.') : T('Si vince a 10 punti: la partita finisce alla fine del round in cui qualcuno li raggiunge, oppure quando finiscono i conflitti. A parità contano spezia, poi oro, poi acqua, poi truppe nella guarnigione.')) + '</p>' +
       '<h3>' + T('Cronaca') + '</h3><ul class="chron">' + (log || '<li>' + T('Ancora niente da raccontare.') + '</li>') + '</ul>';
   }
   function renderMarket() {
@@ -644,9 +710,10 @@
     var v = S.view, p = v.players[i], L = E.LEAD[p.leader], obj = E.OBJ(p.obj);
     $('#plTitle').textContent = pname(i);
     var won = p.won.map(function (id) { return '<span class="wonc' + (p.flipped.indexOf(id) >= 0 ? ' flip' : '') + '">' + (E.CONF[id].icon ? A.ic(E.CONF[id].icon, '', 'tiny') : '') + esc(T(E.CONF[id].name)) + '</span>'; }).join('') || '<span class="hint">' + T('nessuno') + '</span>';
-    var h = '<div class="leadercard">' + leaderInfo(p.leader) + '</div>' +
+    var h = (v.teams ? '<p class="teamtag t-' + v.team[i] + '">' + esc(roleText(v, i)) + '</p>' : '') + '<div class="leadercard">' + leaderInfo(p.leader) + '</div>' +
+      (p.cmd ? '<p class="hint">' + T('Il comandante non ha truppe né cubi sul tabellone: truppe, forza e influenza vanno all\'alleato che attiva. Ha la sua plancia personale e non vince premi dei conflitti.') + '</p>' : '') +
       '<p class="pres">' + resHTML(p) + '<span class="sep"></span>' + A.ic('vp', p.vp) + A.ic('intrigue', p.intrN) + '</p>' +
-      '<p>' + T('Obiettivo') + ': ' + (obj ? A.ic(obj.icon, '', 'bicon') + (p.objFlipped ? ' <em>' + T('già in coppia') + '</em>' : '') : '') + '</p>' +
+      (obj ? '<p>' + T('Obiettivo') + ': ' + A.ic(obj.icon, '', 'bicon') + (p.objFlipped ? ' <em>' + T('già in coppia') + '</em>' : '') + '</p>' : '') +
       '<p>' + T('Conflitti vinti') + ': ' + won + '</p>' +
       '<p>' + T('Mazzo: {d} carte, scarti: {s}, in mano: {h}', { d: p.deckN, s: p.discardN, h: p.handN }) + '</p>' +
       (p.contracts && p.contracts.length ? '<h4>' + T('Contratti da completare') + '</h4><div class="opts">' + p.contracts.map(function (c) { return '<div class="opt static">' + contractHTML(c) + '</div>'; }).join('') + '</div>' : '') +
@@ -686,7 +753,11 @@
   function evText(v, e) {
     var who = e.by !== undefined ? evName(e.by) : '';
     switch (e.kind) {
-      case 'agent': return T('{n} manda un agente in {s} con «{c}».', { n: who, s: T(E.SP[e.space].name), c: T(E.CARD[e.card].name) });
+      case 'agent': return e.act !== undefined && e.act !== null ? T('{n} manda un agente in {s} con «{c}» e attiva {a}.', { n: who, s: T(E.SP[e.space].name), c: T(E.CARD[e.card].name), a: evName(e.act) }) : T('{n} manda un agente in {s} con «{c}».', { n: who, s: T(E.SP[e.space].name), c: T(E.CARD[e.card].name) });
+      case 'teamReward': return T('{n} fa guadagnare un premio a tutta la squadra.', { n: who });
+      case 'trade': return T('{n} dà {k} {r} a {m}.', { n: who, k: e.n, r: T(e.res === 'intr' ? 'intrighi' : e.res), m: evName(e.to) });
+      case 'reinforce': return T('{n} manda {k} truppe di rinforzo a {m}.', { n: who, k: e.n, m: evName(e.to) });
+      case 'throne': return T('{n} sposta «{c}» nella Fila del trono.', { n: who, c: T(E.CARD[e.card].name) });
       case 'infiltrate': return T('{n} si infiltra con una spia in {s}.', { n: who, s: T(E.SP[e.space].name) });
       case 'reveal': return T('{n} rivela la mano.', { n: who });
       case 'buy': return T('{n} compra «{c}».', { n: who, c: T(E.CARD[e.card].name) });
@@ -712,7 +783,7 @@
     }
     return '';
   }
-  var LOUD = { alliance: 1, worm: 1, wall: 1, council: 1, sword: 1, pair: 1, intrigue: 1, kill: 1, round: 1 };
+  var LOUD = { teamReward: 1, trade: 1, throne: 1, alliance: 1, worm: 1, wall: 1, council: 1, sword: 1, pair: 1, intrigue: 1, kill: 1, round: 1 };
   function runEvents(v, fresh) {
     var evs = (v.events || []).filter(function (e) { return e.id > S.seenEv; });
     if (!evs.length) return;
@@ -749,15 +820,19 @@
   function renderEnd(v) {
     if (!S.view || S.view.phase !== 'gameOver') return;
     var w = v.winners || [], mi = v.me, order = v.rank || v.players.map(function (p, i) { return i; });
+    if (v.teams) {
+      var wt = w.length === 3 ? v.team[w[0]] : null;
+      $('#endTitle').textContent = !wt ? T('Le due squadre sono pari!') : wt === v.team[mi] ? T('Ha vinto la tua squadra!') : T('Ha vinto la {t}', { t: T(TEAMNAME[wt]) });
+    } else
     $('#endTitle').textContent = w.indexOf(mi) >= 0 ? (w.length > 1 ? T('Pari al primo posto!') : T('Hai vinto!')) : (w.length > 1 ? T('Pari tra {n}', { n: w.map(function (i) { return v.players[i].name; }).join(' e ') }) : T('Ha vinto {n}', { n: v.players[w[0]].name }));
-    $('#podium').innerHTML = '<ol class="fpod">' + order.map(function (i, k) { var p = v.players[i]; return '<li style="--c:' + p.hue + '" class="' + (k === 0 ? 'first' : '') + '">' + imgTag(p) + '<span>' + esc(pname(i)) + '</span><b>' + p.vp + '</b></li>'; }).join('') + '</ol>';
+    $('#podium').innerHTML = (v.teams ? teamBar(v) : '') + '<ol class="fpod">' + order.map(function (i, k) { var p = v.players[i]; return '<li style="--c:' + p.hue + '" class="' + (k === 0 ? 'first' : '') + '">' + imgTag(p) + '<span>' + esc(pname(i)) + '</span><b>' + p.vp + '</b></li>'; }).join('') + '</ol>';
     var head = '<tr><th></th><th>' + A.ic('vp') + '</th><th title="' + T('Conflitti vinti') + '">' + A.ic('combat') + '</th><th title="' + T('Alleanze') + '">' + A.ic('star') + '</th><th title="' + T('Carte comprate') + '">' + A.ic('card') + '</th><th>' + A.ic('spezia') + '</th><th>' + A.ic('oro') + '</th><th>' + A.ic('acqua') + '</th></tr>';
     $('#endTable').innerHTML = '<table class="scoregrid stab"><thead>' + head + '</thead><tbody>' + order.map(function (i) {
-      var p = v.players[i], al = D.FACTIONS.filter(function (f) { return v.alliance[f] === i; }).length;
+      var p = v.players[i], al = (v.facs || D.FACTIONS).filter(function (f) { return v.alliance[f] === i; }).length;
       return '<tr style="--c:' + p.hue + '"' + (i === mi ? ' class="cur"' : '') + '><th><span class="dot"></span>' + imgTag(p) + '<span class="nm">' + esc(pname(i)) + '</span></th><td><b>' + p.vp + '</b></td><td>' + p.won.length + '</td><td>' + al + '</td><td>' + (p.st ? p.st.bought : 0) + '</td><td>' + p.spezia + '</td><td>' + p.oro + '</td><td>' + p.acqua + '</td></tr>';
     }).join('') + '</tbody></table>';
     var place = order.indexOf(mi) + 1;
-    $('#endStat').textContent = T('Sei arrivato {n}° su {m}. La partita è salvata nelle statistiche del profilo.', { n: place, m: v.players.length });
+    $('#endStat').textContent = v.teams ? T('Punti della squadra dell\'Imperatore: {a}. Punti della squadra del Profeta: {b}. La partita è salvata nelle statistiche del profilo.', { a: v.teamScore.imp, b: v.teamScore.pro }) : T('Sei arrivato {n}° su {m}. La partita è salvata nelle statistiche del profilo.', { n: place, m: v.players.length });
     $('#rematchBtn').hidden = !v.amHost || !!S.hostGone;
     $('#ovEnd').hidden = false;
     sfx(w.indexOf(mi) >= 0 ? 'win' : 'end');
@@ -766,8 +841,8 @@
     if (S.recorded[v.gameId]) return; S.recorded[v.gameId] = 1;
     var mi = v.me, others = v.players.filter(function (p, i) { return i !== mi; }), bots = others.filter(function (p) { return p.bot; }).length;
     var kind = bots === others.length ? 'bots' : bots ? 'mixed' : 'humans', P = v.players[mi];
-    var place = (v.rank || []).indexOf(mi) + 1 || 1;
-    PR.recordFor('sabbie', v.gameId, kind, { score: P.vp, place: place, extra: { conflicts: P.won.length, alliances: D.FACTIONS.filter(function (f) { return v.alliance[f] === mi; }).length, cards: P.st ? P.st.bought : 0, spice: P.spezia } }, v.players.length);
+    var place = v.teams ? ((v.winners || []).indexOf(mi) >= 0 ? 1 : 2) : (v.rank || []).indexOf(mi) + 1 || 1;
+    PR.recordFor('sabbie', v.gameId, kind, { score: P.vp, place: place, extra: { conflicts: P.won.length, alliances: (v.facs || D.FACTIONS).filter(function (f) { return v.alliance[f] === mi; }).length, cards: P.st ? P.st.bought : 0, spice: P.spezia } }, v.players.length);
     renderProfileChip();
   }
   /* ------------ Chat e reazioni ------------ */
@@ -1000,8 +1075,13 @@
       var intel = $('#placeIntel'); intel = !!(intel && intel.checked);
       var pl = S.place;
       S.place = null; S.selCard = null; S.askSig = ''; $('#ovAsk').hidden = true;
-      move({ t: 'agent', card: pl.card, space: pl.space, intel: intel });
+      var mv = { t: 'agent', card: pl.card, space: pl.space, intel: intel }; if (pl.ally !== undefined) mv.ally = pl.ally;
+      move(mv);
     },
+    placeAlly: function (b) { if (!S.place) return; S.place.ally = +b.dataset.v; $$('#askBody [data-a="placeAlly"]').forEach(function (x) { x.classList.toggle('gold', x === b); x.classList.toggle('ghost', x !== b); }); },
+    tradeSet: function (b) { var st = S.trade; if (!st) return; var k = b.dataset.k, val = b.dataset.v; st[k] = k === 'res' ? val : +val; if (k === 'res') { st.n = st.res === 'intr' ? 0 : 1; st.idx = []; } S.askSig = ''; renderAsk(S.view); },
+    tradeIntr: function (b) { var st = S.trade; if (!st) return; var i = +b.dataset.i, k = st.idx.indexOf(i); if (k >= 0) st.idx.splice(k, 1); else st.idx.push(i); S.askSig = ''; renderAsk(S.view); },
+    tradeGo: function () { var st = S.trade, a = S.view && S.view.ask; if (!st || !a) return; var o = { res: st.res, n: st.n, idx: st.idx }; if (a.type === 'tradeGive') o.to = st.to; move({ t: 'answer', v: o }); S.trade = null; },
     cancelPlace: function () { S.place = null; $('#ovAsk').hidden = true; S.askSig = ''; if (S.view) renderAsk(S.view); },
     unselect: function () { S.selCard = null; renderBoard(S.view); renderDock(S.view); },
     reveal: askReveal,
@@ -1069,6 +1149,7 @@
   $('#chatForm').addEventListener('submit', function (e) { e.preventDefault(); var i = $('#chatInput'), t = i.value.trim(); if (t) { send({ t: 'chat', text: t }); i.value = ''; } });
   $('#ruleSearch').addEventListener('input', function (e) { renderRules(e.target.value); });
   $('#optContracts').addEventListener('change', function (e) { send({ t: 'opt', k: 'contracts', v: e.target.checked }); });
+  $('#optTeams').addEventListener('change', function (e) { send({ t: 'opt', k: 'teams', v: e.target.checked }); });
   $('#optTurn').addEventListener('change', function (e) { send({ t: 'opt', k: 'turnSeconds', v: +e.target.value }); });
   $('#codeInput').addEventListener('input', function (e) { e.target.value = e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, ''); });
   $('#nameInput').addEventListener('change', function (e) { var n = e.target.value.trim(); if (n) { PR.save({ name: n }); renderProfileChip(); } });

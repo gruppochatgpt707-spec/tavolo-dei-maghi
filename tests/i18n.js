@@ -121,6 +121,16 @@ async function leftovers(p) {
     }
     for (const l of ['de', 'fr', 'es']) { await z.evaluate(l => I18N.setLang(l), l); await sleep(300); zl = zl.concat((await leftS(z)).map(t => l + ' game: ' + t)); }
     await z.screenshot({ path: path.join(OUT, 'i18n-de-sabbie-game.png') });
+    /* partita a squadre in inglese */
+    const zt = await newPlayer(browser, BASE + 'sabbie.html', { viewport: { width: 412, height: 860 }, touch: true, speed: 4 });
+    await zt.waitForSelector('#home:not([hidden])'); await zt.evaluate(() => I18N.setLang('en')); await sleep(200);
+    await zt.fill('#nameInput', 'Ann'); await zt.click('[data-a="solo"]'); await zt.waitForSelector('#lobby:not([hidden])');
+    await zt.click('label:has(#optTeams)'); await sleep(200);
+    for (let k = 0; k < 5; k++) { await zt.click('[data-a="addBot"]'); await sleep(100); }
+    zl = zl.concat((await leftS(zt)).map(t => 'teams lobby: ' + t));
+    await zt.click('[data-a="start"]'); await zt.waitForSelector('#game:not([hidden])'); await sleep(1200);
+    zl = zl.concat((await leftS(zt)).map(t => 'teams game: ' + t)); await zt.screenshot({ path: path.join(OUT, 'i18n-en-sabbie-teams.png') });
+    assert.deepStrictEqual(zt.errors || [], [], 'errori JS Sabbie a squadre');
     const uz = [...new Set(zl)]; console.log('• Sabbie, testi italiani rimasti:', uz.length ? uz : 'nessuno');
     assert.deepStrictEqual(uz, [], 'testi italiani nelle Sabbie');
     assert.deepStrictEqual(z.errors || [], [], 'errori JS Sabbie');

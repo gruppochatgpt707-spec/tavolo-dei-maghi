@@ -177,7 +177,7 @@
   }
 
   /* ---------- Illustrazioni delle carte ---------- */
-  var CARD = {}; D.STARTER.concat(D.RESERVE, D.IMPERIUM).forEach(function (c) { CARD[c.id] = c; });
+  var CARD = {}; D.STARTER.concat(D.RESERVE, D.IMPERIUM, D.CMD_CARDS || []).forEach(function (c) { CARD[c.id] = c; });
   var SKY = {
     emp: ['#3a1220', '#a83a2a', '#f0a060'], gil: ['#2a1a10', '#b86a20', '#f6c870'], sor: ['#1e1030', '#6a3a8a', '#e0a0a0'],
     des: ['#0e2030', '#2f6a8a', '#f0c080'], none: ['#241a44', '#a84a3a', '#f6cf8a']

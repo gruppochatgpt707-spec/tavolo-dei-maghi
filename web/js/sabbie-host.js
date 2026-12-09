@@ -4,8 +4,8 @@
   var E = root.Sabbie, N = root.Net;
   var BOT_NAMES = ['Zahra', 'Idris', 'Leyla', 'Omar', 'Samira', 'Tarek', 'Nadia', 'Yusuf'];
   var BOT_AV = ['p:sabbie-nomade', 'p:sabbie-guerriera', 'p:sabbie-contrabbandiera', 'p:sabbie-capitano', 'p:sabbie-anziana', 'p:sabbie-navigatore', 'p:sabbie-mercante', 'p:sabbie-legionario'];
-  var COLORS = ['#c8372b', '#2f62b8', '#3d8f3e', '#e2b21e'];
-  var PLACES = 'ABCD', GRACE = 30000, MAX = 4, TIMES = [0, 45, 60, 90, 120, 180];
+  var COLORS = ['#c8372b', '#2f62b8', '#3d8f3e', '#e2b21e', '#8a4fb8', '#e07a2a'];
+  var PLACES = 'ABCDEF', GRACE = 30000, MAX = 4, TIMES = [0, 45, 60, 90, 120, 180];
   function cleanAv(av) {
     av = String(av || '');
     if (/^p:[a-z-]{2,32}$/.test(av)) return av;
@@ -20,12 +20,13 @@
     this.code = cfg.code; this.out = cfg.out; this.persist = cfg.persist || function () {};
     this.rng = cfg.rng || Math.random; this.solo = !!cfg.solo;
     this.players = []; this.g = null;
-    this.opts = { contracts: false, turnSeconds: 90 };
+    this.opts = { contracts: false, turnSeconds: 90, teams: false };
     this.paused = false; this.pauseLeft = null; this.avSig = ''; this.hostToken = cfg.token;
     this.key = null; this.deadline = null; this.total = 0; this.t1 = null; this.t2 = null; this.seq = 0;
   }
   var H = SabbieCore.prototype;
-  H.max = function () { return MAX; };
+  /* in 6 si gioca solo a squadre (3 contro 3) */
+  H.max = function () { return this.opts.teams ? 6 : MAX; };
   H.seatOf = function (token) { for (var i = 0; i < this.players.length; i++) if (this.players[i].token === token) return i; return -1; };
   H.addPlayer = function (name, token, peerId, bot, av) {
     var taken = this.players.map(function (p) { return p.name.toLowerCase(); }), base = cleanName(name), nm = base, k = 2;
@@ -61,7 +62,7 @@
       reply({ t: 'reject', why: free.length ? 'seats' : 'started', seats: free });
       return null;
     }
-    if (this.players.length >= MAX) { reply({ t: 'reject', why: 'full', max: MAX }); return null; }
+    if (this.players.length >= this.max()) { reply({ t: 'reject', why: 'full', max: this.max() }); return null; }
     this.addPlayer(msg.name, token, msg.peerId, false, msg.av);
     this.after(); return token;
   };
@@ -115,6 +116,7 @@
         if (this.g) return;
         if (m.k === 'contracts') this.opts.contracts = !!m.v;
         if (m.k === 'turnSeconds' && TIMES.indexOf(m.v) >= 0) this.opts.turnSeconds = m.v;
+        if (m.k === 'teams') { if (!m.v && this.players.length > MAX) return; this.opts.teams = !!m.v; }
         return this.after();
       case 'order':
         if (this.g) return;
@@ -123,7 +125,7 @@
         var tmp = this.players[m.i]; this.players[m.i] = this.players[j]; this.players[j] = tmp;
         return this.after();
       case 'addBot':
-        if (this.g || this.players.length >= MAX) return;
+        if (this.g || this.players.length >= this.max()) return;
         var names = this.players.map(function (x) { return x.name; });
         this.addPlayer(BOT_NAMES.filter(function (b) { return names.indexOf(b) < 0; })[0], 'bot' + N.makeToken(), null, true);
         return this.after();
@@ -159,8 +161,10 @@
   };
   H.start = function () {
     if (this.g || this.players.length < 2) return;
+    var teams = !!this.opts.teams;
+    if (teams && this.players.length !== 6) return;
     var seed = Math.floor(this.rng() * 2147483000) + 1;
-    this.g = E.newGame(this.players.length, { contracts: this.opts.contracts, leaders: this.players.map(function (p) { return p.leader; }) }, seed);
+    this.g = E.newGame(this.players.length, { contracts: this.opts.contracts || teams, teams: teams, leaders: this.players.map(function (p, i) { return teams && E.D.SEATS[i][1] === 'cmd' ? null : p.leader; }) }, seed);
     this.g.id = this.code + '-' + Date.now().toString(36);
     this.paused = false; this.pauseLeft = null;
     this.after();
@@ -219,7 +223,8 @@
   };
   function pub(g, P, i) {
     return { vp: P.vp, spezia: P.spezia, oro: P.oro, acqua: P.acqua, supply: P.supply, garrison: P.garrison, troops: P.troops, worms: P.worms,
-      agents: P.agents, out: P.out, spies: P.spies, hooks: P.hooks, council: P.council, sword: P.sword, done: P.done, swords: P.done || g.phase !== 'turns' ? P.swords : 0,
+      agents: P.agents, out: P.out, spies: P.spies, hooks: P.hooks, council: P.council, sword: P.sword || P.swordUsed, done: P.done,
+      cmd: !!P.cmd, team: g.teams ? g.team[i] : null, tokens: P.cmd ? P.tokens.slice() : null, guard: P.guard || 0, swordBonus: !!P.swordBonus, revealAct: P.cmd ? P.revealAct : -1, swords: P.done || g.phase !== 'turns' ? P.swords : 0,
       pers: P.done ? P.pers : 0, objFlipped: P.objFlipped, contractsDone: P.contractsDone, inf: P.inf, won: P.won, flipped: P.flipped, obj: P.obj, contracts: P.contracts, st: P.st,
       handN: P.hand.length, deckN: P.deck.length, discardN: P.discard.length, intrN: P.intr.length,
       played: P.played.map(function (u) { return g.cards[u]; }), revealed: P.revealed.map(function (u) { return g.cards[u]; }),
@@ -228,7 +233,7 @@
   H.viewFor = function (seat) {
     var g = this.g, self = this;
     var v = { t: 'state', game: 'sabbie', code: this.code, seq: ++this.seq, phase: g ? g.phase : 'lobby', me: seat, amHost: this.players[seat] && this.players[seat].token === this.hostToken,
-      solo: this.solo, opts: this.opts, max: MAX,
+      solo: this.solo, opts: this.opts, max: this.max(), seats: this.opts.teams ? E.D.SEATS : null,
       players: this.players.map(function (p, i) {
         var o = { name: p.name, hue: p.hue, connected: p.connected, bot: p.bot, level: p.bot ? p.level || 'normal' : undefined, place: p.place, voice: p.voice, pid: p.pid, avv: p.avv,
           muted: p.muted, listen: p.listen, peerId: p.peerId, isHost: p.token === self.hostToken, leader: g ? g.pl[i].leader : p.leader };
@@ -240,7 +245,8 @@
       v.gameId = g.id; v.round = g.round; v.turn = g.turn; v.first = g.first; v.conflict = g.conflict; v.conflictLeft = g.conflictDeck.length;
       v.row = g.row.map(function (u) { return [u, g.cards[u]]; }); v.reserve = g.reserve; v.deckLeft = g.deck.length;
       v.occ = g.occ; v.posts = g.posts; v.maker = g.maker; v.wall = g.wall; v.control = g.control; v.alliance = g.alliance; v.swordTaken = g.swordTaken;
-      v.cOffer = g.cOffer; v.gopts = g.opts; v.combat = g.combat; v.lastCombat = g.lastCombat; v.events = g.events; v.shielded = E.shielded(g);
+      v.cOffer = g.cOffer; v.gopts = g.opts; v.spaces = g.spaces; v.facs = g.facs;
+      if (g.teams) { v.teams = true; v.team = g.team; v.cmdSeat = g.cmd; v.allies = g.allies; v.throne = g.throne.map(function (u) { return [u, g.cards[u]]; }); v.teamScore = { imp: E.teamScore(g, 'imp'), pro: E.teamScore(g, 'pro') }; v.canAct = P.cmd ? E.tokenAllies(g, seat) : null; } v.combat = g.combat; v.lastCombat = g.lastCombat; v.events = g.events; v.shielded = E.shielded(g);
       v.waiting = w; v.pend = pd ? { seat: pd.seat, type: pd.type } : null;
       v.hand = P.hand.map(function (u) { return [u, g.cards[u]]; }); v.intr = P.intr.slice();
       v.myDeck = P.deck.map(function (u) { return g.cards[u]; }).sort(); v.myDiscard = P.discard.map(function (u) { return g.cards[u]; });
@@ -249,6 +255,8 @@
         if (pd.ctx && pd.ctx.space) a.space = pd.ctx.space;
         if (pd.type === 'trash') a.cands = pd.cands.map(function (c) { return [c[0], c[1], g.cards[c[1]]]; });
         if (pd.type === 'buy') a.pers = P.pers;
+        if (pd.type === 'throne') a.opts = pd.opts.map(function (u) { return [u, g.cards[u]]; });
+        delete a.then;
         v.ask = a;
       } else v.ask = null;
       v.legal = w === seat && !pd ? E.legalAgent(g, seat) : [];
