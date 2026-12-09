@@ -361,7 +361,7 @@
   }
 
   /* ------------ Tavolo: disegno con zoom e spostamento ------------ */
-  var cv = $('#board'), ctx = cv.getContext('2d'), DPR = 1, W = 0, H = 0, TS = 92;
+  var cv = $('#board'), ctx = cv.getContext('2d'), DPR = 1, W = 0, H = 0, TS = 104;
   var cam = { x: 0, y: 0, z: 1, tx: null, ty: null, tz: null };
   var fx = [], glows = [], drops = {}, dirty = true, bgPat = null;
   function isWide() { return window.innerWidth >= 900 && window.innerHeight >= 560; }
@@ -640,8 +640,8 @@
     if (!$('#ovSheet').hidden) renderSheet();
     if (!$('#ovLeft').hidden) renderLeft();
     if (v.phase === 'gameOver' && (!prev || prev.phase !== 'gameOver')) {
-      var finals = (v.events || []).filter(function (e) { return e.final && e.id > (S.endEv || 0); }).length;
-      setTimeout(function () { renderEnd(v); }, fresh ? 100 : Math.min(6000, 900 + finals * 420));
+      if (fresh || !prev) setTimeout(function () { renderEnd(v); }, 100);
+      else startShow(v);
       recordStats(v);
     }
     dirty = true;
@@ -721,7 +721,8 @@
     evs.forEach(function (e) {
       if (e.kind === 'discard') { toast(T('Una tessera non si poteva posare da nessuna parte: è stata scartata.')); return; }
       if (e.kind === 'bonus') { toast(T('{n} ha fatto crescere la costruzione del suo costruttore: gioca ancora!', { n: v.players[e.by].name })); sfx('good'); return; }
-      var delay = e.final ? 600 + k * 420 : k * 180; k++;
+      if (e.final) { S.endEv = Math.max(S.endEv || 0, e.id); return; }
+      var delay = k * 180; k++;
       var color = e.win && e.win.length === 1 ? v.players[e.win[0]].hue : '#ffe9ad';
       if (e.win && e.win.length) {
         fx.push({ x: e.at[0], y: e.at[1], text: '+' + e.pts, color: e.win.length > 1 ? '#ffe9ad' : A.shade(color, 0.35), t0: now + delay, dur: 1700 });
@@ -765,6 +766,80 @@
     var ids = Object.keys(v.left).sort(function (a, b) { return F.ORDER.indexOf(a) - F.ORDER.indexOf(b); });
     $('#leftSub').textContent = T('Restano {n} tessere da pescare. Ti aiuta a capire cosa può ancora uscire.', { n: v.pileLeft });
     $('#leftGrid').innerHTML = ids.map(function (id) { return '<div class="lt"><img src="' + A.thumb(id, 0, 88) + '" alt=""><b>×' + v.left[id] + '</b></div>'; }).join('') || '<p>' + T('Nessuna tessera rimasta.') + '</p>';
+  }
+  /* ------------ Il conteggio finale, una categoria alla volta ------------ */
+  var SHOW_STEPS = [
+    ['city', 'Città non completate', 'Ogni città rimasta aperta dà punti a chi la controlla.'],
+    ['road', 'Strade non completate', 'Ogni strada rimasta aperta dà punti a chi la controlla.'],
+    ['cloister', 'Monasteri non completati', 'Ogni monastero dà 1 punto per sé e 1 per ogni tessera intorno.'],
+    ['field', 'Prati', 'Ogni prato dà punti per ogni città completata che tocca.'],
+    ['goods', 'Merci', 'Chi ha più merci di un tipo prende 10 punti.'],
+    ['king', 'Re e brigante', 'Il re vale 1 punto per ogni città completata, il brigante 1 per ogni strada completata.']
+  ];
+  var show = null;
+  function startShow(v) {
+    var fin = v.final || v.players.map(function () { return {}; }), box = $('#fshow');
+    var tot = function (f) { return Object.keys(f || {}).reduce(function (a, k) { return a + (f[k] || 0); }, 0); };
+    var cur = v.players.map(function (p, i) { return p.score - tot(fin[i]); });
+    var allowed = catsFor(v).map(function (c) { return c[0]; });
+    var steps = SHOW_STEPS.filter(function (st) { return allowed.indexOf(st[0]) >= 0 && fin.some(function (f) { return f && f[st[0]] > 0; }); });
+    var evs = (v.events || []).filter(function (e) { return e.final; });
+    if (!steps.length) { setTimeout(function () { renderEnd(v); }, 700); return; }
+    show = { timers: [], v: v, cur: cur.slice() };
+    var order = v.players.map(function (p, i) { return i; });
+    $('#fsRows').innerHTML = order.map(function (i) { var p = v.players[i]; return '<li style="--c:' + p.hue + '" data-i="' + i + '">' + imgTag(p) + '<span class="nm">' + esc(i === v.me ? T('Tu') : p.name) + '</span><em class="fs-add"></em><b class="fs-n">' + cur[i] + '</b></li>'; }).join('');
+    $('#fsTitle').textContent = T('Il conteggio finale');
+    box.hidden = false; requestAnimationFrame(function () { box.classList.add('on'); });
+    fit(false);
+    var t = 500;
+    function at(ms, f) { show.timers.push(setTimeout(f, ms)); }
+    function bump(i, add) {
+      var li = $('#fsRows li[data-i="' + i + '"]'); if (!li) return;
+      var from = show.cur[i], to = from + add, t0 = performance.now(), el = li.querySelector('.fs-n');
+      show.cur[i] = to; li.classList.remove('pop'); void li.offsetWidth; li.classList.add('pop');
+      (function tick() { var k = Math.min(1, (performance.now() - t0) / 450); el.textContent = Math.round(from + (to - from) * k); if (k < 1) requestAnimationFrame(tick); })();
+    }
+    steps.forEach(function (st, si) {
+      var kind = st[0], list = evs.filter(function (e) { return e.kind === kind && e.win && e.win.length; });
+      var gap = list.length ? Math.max(260, Math.min(700, 3600 / list.length)) : 0, base = {};
+      at(t, function () {
+        $('#fsStep').textContent = T(st[1]); $('#fsSub').textContent = T(st[2]);
+        $('#fshow').dataset.step = kind;
+        $$('#fsRows .fs-add').forEach(function (x) { x.textContent = ''; });
+        v.players.forEach(function (p, i) { base[i] = show.cur[i]; });
+        sfx('flip');
+      });
+      t += 700;
+      list.forEach(function (e) {
+        at(t, function () {
+          var now = performance.now(), color = e.win.length === 1 ? v.players[e.win[0]].hue : '#ffe9ad';
+          fx.push({ x: e.at[0], y: e.at[1], text: '+' + e.pts, color: e.win.length > 1 ? '#ffe9ad' : A.shade(color, 0.35), t0: now, dur: 1500 });
+          glows.push({ tiles: e.tiles || [], color: color, t0: now }); dirty = true;
+          e.win.forEach(function (i) { bump(i, e.pts); });
+          sfx('score');
+        });
+        t += gap;
+      });
+      /* a fine categoria i totali esatti (per esempio con il maiale nei prati) */
+      at(t + 200, function () {
+        v.players.forEach(function (p, i) {
+          var add = (fin[i] && fin[i][kind]) || 0, want = base[i] + add;
+          if (want !== show.cur[i]) bump(i, want - show.cur[i]);
+          var li = $('#fsRows li[data-i="' + i + '"] .fs-add'); if (li) li.textContent = add ? '+' + add : '';
+        });
+        if (!list.length) sfx('good');
+      });
+      t += si === steps.length - 1 ? 1500 : 1300;
+    });
+    at(t, function () { $('#fsStep').textContent = T('Totale'); $('#fsSub').textContent = ''; sfx('good'); });
+    at(t + 1300, endShow);
+  }
+  function endShow() {
+    if (!show) return;
+    show.timers.forEach(clearTimeout);
+    var v = show.v; show = null;
+    var box = $('#fshow'); box.classList.remove('on'); setTimeout(function () { box.hidden = true; }, 250);
+    renderEnd(v);
   }
   function renderEnd(v) {
     if (!S.view || S.view.phase !== 'gameOver') return;
@@ -960,6 +1035,7 @@
     abbey: function () { S.abbeyMode = !S.abbeyMode; S.sel = null; dirty = true; renderDock(S.view); },
     confirmTile: function () { if (!S.sel) return; send({ t: 'tile', x: S.sel.x, y: S.sel.y, r: S.sel.r, abbey: S.abbeyMode }); S.sel = null; S.abbeyMode = false; },
     fkind: function (b) { S.fkind = b.dataset.k; S.fsel = null; dirty = true; renderDock(S.view); },
+    skipShow: endShow,
     skipFol: function () { S.fsel = null; send({ t: 'fol', skip: true }); },
     confirmFol: function () { if (!S.fsel) return; send({ t: 'fol', f: S.fsel.f, k: S.fkind }); S.fsel = null; },
     zoomIn: function () { goTo(cam.x, cam.y, Math.min(2.6, cam.z * 1.3)); },

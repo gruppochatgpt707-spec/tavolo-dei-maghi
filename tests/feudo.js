@@ -115,15 +115,24 @@ const sig = v => JSON.stringify({ b: v.board, s: v.players.map(x => [x.score, x.
     await a.evaluate(() => { const g = window.__S.core.g; g.pile.splice(3); g.riverPile = []; });
     t0 = Date.now();
     while (Date.now() - t0 < 60000) {
-      if (await a.$('#ovEnd:not([hidden])')) break;
+      if (await a.$('#ovEnd:not([hidden])') || await a.$('#fshow:not([hidden])')) break;
       const did = (await playTurn(a, false, k)) || (await playTurn(b, true, k)); k++;
       if (!did) await sleep(150);
     }
-    await Promise.all([a.waitForSelector('#ovEnd:not([hidden])', { timeout: 15000 }), b.waitForSelector('#ovEnd:not([hidden])', { timeout: 15000 })]);
+    /* conteggio finale a tappe: sul telefono si salta, al computer si guarda fino in fondo */
+    await b.waitForSelector('#fshow.on', { timeout: 15000 });
+    const steps = new Set();
+    for (let i = 0; i < 40 && !(await b.$('#ovEnd:not([hidden])')); i++) { const st = await b.$eval('#fshow', e => e.dataset.step || '').catch(() => ''); if (st) steps.add(st); if (steps.size >= 1 && i > 6) break; await sleep(250); }
+    await b.screenshot({ path: `${OUT}/feudo-show-phone.png` });
+    if (await b.$('#fshow:not([hidden]) [data-a="skipShow"]')) await b.tap('#fshow [data-a="skipShow"]');
+    log('conteggio finale a tappe:', [...steps].join(', ') || '(nessun punto da contare)', '— saltato sul telefono');
+    await Promise.all([a.waitForSelector('#ovEnd:not([hidden])', { timeout: 60000 }), b.waitForSelector('#ovEnd:not([hidden])', { timeout: 15000 })]);
+    assert(await a.$('#fshow[hidden]'), 'il conteggio si chiude da solo');
     const ve = await view(b);
     assert(ve.final && ve.winners.length >= 1);
     ve.players.forEach(p => { const c = p.cat, sum = c.city + c.road + c.cloister + c.field + c.goods + c.king; assert.equal(sum, p.score, 'punti per categoria = totale per ' + p.name); });
     assert.equal((await b.$$('#endTable tr')).length >= 4, true, 'tabella finale');
+    assert.equal(await b.evaluate(() => window.Profile.statsFor('feudo').all.games), 1, 'statistiche del Feudo nel profilo');
     log('fine partita su entrambi; vince', ve.winners.map(i => ve.players[i].name).join(' e '));
     await b.screenshot({ path: `${OUT}/feudo-end-phone.png` });
 
@@ -131,7 +140,7 @@ const sig = v => JSON.stringify({ b: v.board, s: v.players.map(x => [x.score, x.
     const h = await newPlayer(browser, BASE + 'index.html', { viewport: { width: 390, height: 844 }, touch: true });
     await h.waitForSelector('#home:not([hidden])');
     await h.click('.hubbtn'); await h.waitForSelector('.hub.open');
-    assert.equal((await h.$$('.hub-card')).length, 2);
+    assert.equal((await h.$$('.hub-card')).length, 3);
     await h.screenshot({ path: `${OUT}/hub-phone.png` });
     await h.click('.hub-card[data-game="feudo"]');
     await h.waitForURL(/feudo\.html/); await h.waitForSelector('body.feudo #home:not([hidden])');

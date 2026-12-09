@@ -139,7 +139,18 @@
     ['Fine', 'End', 'Final', 'Fin', 'Ende'],
     ['Fiume', 'River', 'Río', 'Rivière', 'Fluss'],
     ['Locanda', 'Inn', 'Posada', 'Auberge', 'Gasthaus'],
-    ['Cattedrale', 'Cathedral', 'Catedral', 'Cathédrale', 'Kathedrale']
+    ['Cattedrale', 'Cathedral', 'Catedral', 'Cathédrale', 'Kathedrale'],
+    ['Città non completate', 'Unfinished cities', 'Ciudades sin terminar', 'Villes inachevées', 'Unvollendete Städte'],
+    ['Strade non completate', 'Unfinished roads', 'Caminos sin terminar', 'Routes inachevées', 'Unvollendete Straßen'],
+    ['Monasteri non completati', 'Unfinished cloisters', 'Monasterios sin terminar', 'Abbayes inachevées', 'Unvollendete Klöster'],
+    ['Il conteggio finale', 'Final scoring', 'Recuento final', 'Décompte final', 'Schlusswertung'],
+    ['Salta', 'Skip', 'Saltar', 'Passer', 'Überspringen'],
+    ['Ogni città rimasta aperta dà punti a chi la controlla.', 'Every city left open scores for whoever controls it.', 'Cada ciudad abierta da puntos a quien la controla.', 'Chaque ville restée ouverte rapporte des points à qui la contrôle.', 'Jede offene Stadt bringt dem Punkte, der sie kontrolliert.'],
+    ['Ogni strada rimasta aperta dà punti a chi la controlla.', 'Every road left open scores for whoever controls it.', 'Cada camino abierto da puntos a quien lo controla.', 'Chaque route restée ouverte rapporte des points à qui la contrôle.', 'Jede offene Straße bringt dem Punkte, der sie kontrolliert.'],
+    ['Ogni monastero dà 1 punto per sé e 1 per ogni tessera intorno.', 'Each cloister scores 1 point for itself and 1 for each tile around it.', 'Cada monasterio da 1 punto por sí mismo y 1 por cada loseta alrededor.', 'Chaque abbaye rapporte 1 point pour elle-même et 1 par tuile autour.', 'Jedes Kloster bringt 1 Punkt für sich und 1 für jedes Plättchen ringsum.'],
+    ['Ogni prato dà punti per ogni città completata che tocca.', 'Each field scores for every completed city it touches.', 'Cada prado da puntos por cada ciudad terminada que toca.', 'Chaque pré rapporte des points pour chaque ville achevée qu\'il touche.', 'Jede Wiese bringt Punkte für jede vollendete Stadt, die sie berührt.'],
+    ['Chi ha più merci di un tipo prende 10 punti.', 'Whoever has the most goods of a type takes 10 points.', 'Quien tiene más mercancías de un tipo gana 10 puntos.', 'Qui a le plus de marchandises d\'un type prend 10 points.', 'Wer die meisten Waren einer Art hat, bekommt 10 Punkte.'],
+    ['Il re vale 1 punto per ogni città completata, il brigante 1 per ogni strada completata.', 'The king is worth 1 point per completed city, the robber 1 per completed road.', 'El rey vale 1 punto por cada ciudad terminada, el bandido 1 por cada camino terminado.', 'Le roi vaut 1 point par ville achevée, le brigand 1 par route achevée.', 'Der König bringt 1 Punkt pro vollendeter Stadt, der Räuber 1 pro vollendeter Straße.']
   ];
   root.I18N_ROWS = (root.I18N_ROWS || []).concat(R);
 })(typeof self !== 'undefined' ? self : this);
