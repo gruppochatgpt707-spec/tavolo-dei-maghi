@@ -32,33 +32,40 @@
     box.querySelector('.hub-list').innerHTML = GAMES.map(function (g) {
       var here = g.id === cur;
       return '<button class="hub-card' + (here ? ' here' : '') + '" data-game="' + g.id + '" style="--bg:' + g.bg + ';--fg:' + g.fg + '">' +
-        '<img src="' + g.img + '" alt="" loading="lazy"><span class="hub-name">' + tt(g.name) + '</span><span class="hub-sub">' + tt(g.sub) + '</span>' +
+        '<img src="' + g.img + '" alt="" loading="lazy"><span class="hub-txt"><span class="hub-name">' + tt(g.name) + '</span><span class="hub-sub">' + tt(g.sub) + '</span></span>' +
         (here ? '<span class="hub-here">' + tt('Sei qui') + '</span>' : '') + '</button>';
     }).join('');
   }
-  function open() { if (!box) build(); box.hidden = false; requestAnimationFrame(function () { box.classList.add('open'); }); var f = box.querySelector('.hub-card:not(.here)'); if (f) f.focus(); }
+  /* le pagine degli altri giochi si scaricano in anticipo, così il passaggio è immediato */
+  var fetched = false;
+  function prefetch() {
+    if (fetched) return; fetched = true;
+    GAMES.forEach(function (g) { if (g.id === cur) return; var l = document.createElement('link'); l.rel = 'prefetch'; l.href = g.href; document.head.appendChild(l); });
+  }
+  function open() { if (!box) build(); prefetch(); box.hidden = false; requestAnimationFrame(function () { box.classList.add('open'); }); var f = box.querySelector('.hub-card:not(.here)'); if (f) f.focus(); }
   function close() { if (!box) return; box.classList.remove('open'); setTimeout(function () { box.hidden = true; }, 220); }
   function go(id) {
     var g = GAMES.filter(function (x) { return x.id === id; })[0];
     if (!g || id === cur) return close();
-    try { localStorage.setItem('tavolo_lastgame', id); sessionStorage.setItem('hub_arrive', id); } catch (e) {}
+    try { localStorage.setItem('tavolo_lastgame', id); sessionStorage.setItem('hub_arrive', JSON.stringify({ id: id, name: tt(g.name), bg: g.bg, fg: g.fg })); } catch (e) {}
     var veil = document.createElement('div');
     veil.className = 'hubveil'; veil.style.setProperty('--bg', g.bg); veil.style.setProperty('--fg', g.fg);
     veil.innerHTML = '<span>' + tt(g.name) + '</span>';
     document.body.appendChild(veil);
-    requestAnimationFrame(function () { veil.classList.add('in'); });
-    setTimeout(function () { location.href = g.href; }, 520);
+    void veil.offsetWidth;
+    veil.classList.add('in');
+    var gone = false, leave = function () { if (gone) return; gone = true; location.href = g.href; };
+    veil.addEventListener('transitionend', function (e) { if (e.target === veil) leave(); });
+    setTimeout(leave, 600);
   }
+  /* arrivo: la schermata col nome è già disegnata dalla pagina (html[data-arrive]); sfuma quando il gioco è pronto */
   function arrive() {
-    var id = null; try { id = sessionStorage.getItem('hub_arrive'); sessionStorage.removeItem('hub_arrive'); } catch (e) {}
-    if (id !== cur) return;
-    var g = GAMES.filter(function (x) { return x.id === id; })[0];
-    var veil = document.createElement('div');
-    veil.className = 'hubveil in'; veil.style.setProperty('--bg', g.bg); veil.style.setProperty('--fg', g.fg);
-    veil.innerHTML = '<span>' + tt(g.name) + '</span>';
-    document.body.appendChild(veil);
-    setTimeout(function () { veil.classList.add('out'); }, 120);
-    setTimeout(function () { veil.remove(); }, 900);
+    var de = document.documentElement;
+    try { sessionStorage.removeItem('hub_arrive'); } catch (e) {}
+    if (!de.hasAttribute('data-arrive')) return;
+    var done = function () { de.classList.add('arrive-out'); setTimeout(function () { de.removeAttribute('data-arrive'); de.classList.remove('arrive-out'); }, 750); };
+    var start = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(done, 180); }); }); };
+    if (document.fonts && document.fonts.ready) Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 400); })]).then(start); else start();
   }
   root.Hub = {
     GAMES: GAMES,

@@ -15,6 +15,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="sabbie.css">
+<script>try { var ha = JSON.parse(sessionStorage.getItem('hub_arrive') || 'null'); if (ha && ha.name) { var de = document.documentElement; de.setAttribute('data-arrive', ha.name); de.style.setProperty('--arr-bg', ha.bg); de.style.setProperty('--arr-fg', ha.fg); setTimeout(function () { de.classList.add('arrive-out'); setTimeout(function () { de.removeAttribute('data-arrive'); }, 800); }, 5000); } } catch (e) {}</script>
 </head>
 <body class="sabbie">
 <div id="app">
