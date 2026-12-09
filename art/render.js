@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const DIR = __dirname, OUT = path.join(DIR, 'out');
-const scripts = ['core.js', 'scenes.js', 'figure.js', 'props.js', 'cards.js', 'avatars.js'].filter(f => fs.existsSync(path.join(DIR, f))).map(f => fs.readFileSync(path.join(DIR, f), 'utf8')).join('\n');
+const scripts = ['core.js', 'scenes.js', 'figure.js', 'props.js', 'cards.js', 'avatars.js', 'portraits.js'].filter(f => fs.existsSync(path.join(DIR, f))).map(f => fs.readFileSync(path.join(DIR, f), 'utf8')).join('\n');
 (async () => {
   const mode = process.argv[2] || 'sheet';
   const browser = await chromium.launch();
@@ -28,6 +28,15 @@ const scripts = ['core.js', 'scenes.js', 'figure.js', 'props.js', 'cards.js', 'a
     for (const id of ids) {
       await page.evaluate(id => { document.getElementById('g').innerHTML = ART.card(id).replace('width="600" height="900"', 'width="960" height="1440" style="display:block"'); }, id);
       await page.screenshot({ path: path.join(dest, id + '.png'), clip: { x: 0, y: 0, width: 960, height: 1440 } });
+    }
+  } else if (mode === 'portraits') {
+    const dest = process.argv[3] || path.join(OUT, 'portraits');
+    fs.mkdirSync(dest, { recursive: true });
+    await page.setViewportSize({ width: 512, height: 512 });
+    const ids = await page.evaluate(() => ART.portraitIds());
+    for (const id of ids) {
+      await page.evaluate(id => { document.getElementById('g').innerHTML = ART.portrait(id).replace('width="512" height="512"', 'width="512" height="512" style="display:block"'); }, id);
+      await page.screenshot({ path: path.join(dest, id + '.png'), clip: { x: 0, y: 0, width: 512, height: 512 } });
     }
   } else if (mode === 'avatars') {
     const dest = process.argv[3] || path.join(OUT, 'avatars');

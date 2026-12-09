@@ -195,7 +195,8 @@
   var warmQ = [], warmT = null;
   function warm(theme) {
     var T = THEMES[theme] || THEMES.none;
-    if (root.SOUND_STYLE === 'feudo') { for (var dd = -7; dd < 18; dd++) { var mm = 50 + [0, 2, 3, 5, 7, 9, 10][((dd % 7) + 7) % 7] + 12 * Math.floor(dd / 7); if (!plucks[mm] && warmQ.indexOf(mm) < 0) warmQ.push(mm); } }
+    if (root.SOUND_STYLE === 'sabbie') { for (var sd = -7; sd < 18; sd++) { var sm = HIJ.root + HIJ.sc[((sd % 7) + 7) % 7] + 12 * Math.floor(sd / 7); if (!plucks[sm] && warmQ.indexOf(sm) < 0) warmQ.push(sm); } }
+    else if (root.SOUND_STYLE === 'feudo') { for (var dd = -7; dd < 18; dd++) { var mm = 50 + [0, 2, 3, 5, 7, 9, 10][((dd % 7) + 7) % 7] + 12 * Math.floor(dd / 7); if (!plucks[mm] && warmQ.indexOf(mm) < 0) warmQ.push(mm); } }
     else for (var d = 0; d < 14; d++) [-1, 0].forEach(function (o) { [0, 4].forEach(function (ch) { var m = deg(T, d, o, ch); if (!plucks[m] && warmQ.indexOf(m) < 0) warmQ.push(m); }); });
     if (warmT) return;
     var step = function () {
@@ -207,6 +208,7 @@
   }
   function tick() {
     if (!ctx || hidden) return;
+    if (STYLE === 'sabbie') { while (M.next < ctx.currentTime + 0.6) { sabbieStep(M.next); M.next += S_EIGHTH; M.step++; } return; }
     if (STYLE === 'feudo') { while (M.next < ctx.currentTime + 0.6) { feudoStep(M.next); M.next += F_EIGHTH; M.step++; } return; }
     while (M.next < ctx.currentTime + 0.6) { scheduleStep(M.next); M.next += EIGHTH; M.step++; }
   }
@@ -258,6 +260,59 @@
         var m = dg(n[1], 1), dur = n[0] * F_EIGHTH;
         if (sec.key === 'A') flute(m, at, dur * 0.94, sec.cycle % 2 ? 0.062 : 0.07);
         else { pluck(m, at, 0.26, musicBus, 3400); if (n[0] >= 3) pluck(m, at + dur * 0.5, 0.12, musicBus, 3000); }
+        at += dur;
+      });
+    }
+  }
+  /* ---- Sabbie dell'Impero: marcia lenta in 4/4, scala orientale (hijaz); bordone, oud, flauto e tamburi a mano ---- */
+  var HIJ = { root: 50, sc: [0, 1, 4, 5, 7, 8, 10] };
+  function hj(d, oct) { var o = Math.floor(d / 7), k = ((d % 7) + 7) % 7; return HIJ.root + HIJ.sc[k] + 12 * (o + (oct || 0)); }
+  var SPh = {
+    I: { chords: [0, 0, 0, 6], mel: null },
+    A: { chords: [0, 0, 3, 0, 6, 0, 4, 0], mel: [
+      [[2, 0], [1, 1], [1, 2], [4, 3]], [[2, 4], [2, 3], [3, 2], [1, 1]], [[2, 3], [1, 4], [1, 5], [4, 4]], [[3, 2], [1, 1], [4, 0]],
+      [[2, 6], [2, 5], [2, 4], [2, 3]], [[3, 2], [1, 3], [4, 1]], [[2, 4], [1, 5], [1, 4], [2, 3], [2, 2]], [[8, 0]]] },
+    B: { chords: [3, 3, 0, 0, 6, 4, 1, 0], mel: [
+      [[3, 7], [1, 8], [4, 7]], [[2, 6], [2, 5], [4, 4]], [[2, 5], [1, 4], [1, 3], [4, 2]], [[4, 1], [4, 0]],
+      [[2, 4], [2, 6], [4, 7]], [[3, 8], [1, 7], [2, 6], [2, 4]], [[2, 3], [2, 2], [2, 1], [2, 2]], [[8, 0]]] }
+  };
+  var SFORM = ['I', 'A', 'A', 'B', 'I', 'A', 'B'], S_EIGHTH = 0.22;
+  function ssection(bar) {
+    var len = SFORM.map(function (k) { return SPh[k].chords.length; }), total = len.reduce(function (a, b) { return a + b; }, 0);
+    var b = bar % total, cyc = Math.floor(bar / total);
+    for (var i = 0; i < SFORM.length; i++) { if (b < len[i]) return { key: SFORM[i], bar: b, idx: i, cycle: cyc }; b -= len[i]; }
+    return { key: 'I', bar: 0, idx: 0, cycle: cyc };
+  }
+  /* colpo secco sul bordo del tamburo (tek) */
+  function tek(t, vol) {
+    var n = ctx.createBufferSource(); n.buffer = NOISE; var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600 + Math.random() * 500; bp.Q.value = 2.2; var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+    n.connect(bp); bp.connect(g); g.connect(musicBus); n.start(t, Math.random(), 0.08);
+  }
+  function sabbieStep(t) {
+    var s = M.step, e = s % 8, bar = Math.floor(s / 8), sec = ssection(bar), P = SPh[sec.key], ch = P.chords[sec.bar], R = Math.random;
+    var tone = function (k, oct) { return hj(ch + k, oct); };
+    if (e === 0) {
+      strings([hj(0, -1), hj(4, -1)], t, S_EIGHTH * 8, 0.018);
+      if (sec.key !== 'I') strings([tone(0, 0), tone(2, 0)], t, S_EIGHTH * 8, sec.key === 'B' ? 0.011 : 0.008);
+    }
+    /* tamburi: dum . tek tek dum . tek . */
+    var drums = sec.key !== 'I' || sec.bar > 1;
+    if (drums) {
+      if (e === 0) tabor(t, 0.2);
+      if (e === 4) tabor(t, 0.12);
+      if (e === 2 || e === 3 || e === 6) tek(t, e === 6 ? 0.08 : 0.06 * (0.8 + R() * 0.4));
+      if (e === 7 && R() < 0.4) tek(t + S_EIGHTH * 0.5, 0.035);
+    }
+    /* oud: ostinato sulla tonica del bordone */
+    var pat = [[0, -1], null, [0, 0], [1, 0], [0, -1], null, [2, 0], null][e];
+    if (pat) pluck(tone(pat[0], pat[1]), t + (R() - 0.5) * 0.01, (e === 0 ? 0.22 : 0.12) * (0.88 + R() * 0.24), musicBus, e === 0 ? 1100 : 2200);
+    if (P.mel && e === 0) {
+      var at = t, line = P.mel[sec.bar];
+      line.forEach(function (n) {
+        var m = hj(n[1], 1), dur = n[0] * S_EIGHTH;
+        if (sec.key === 'A') flute(m, at, dur * 0.95, sec.cycle % 2 ? 0.058 : 0.066);
+        else { pluck(m, at, 0.25, musicBus, 3200); if (n[0] >= 3) pluck(m, at + dur * 0.5, 0.11, musicBus, 2800); }
         at += dur;
       });
     }
@@ -317,7 +372,7 @@
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(bp); bp.connect(g); g.connect(sfxBus);
   }
-  function chord() { if (STYLE === 'feudo') return [62, 65, 69, 74]; var T = THEMES[M.theme] || THEMES.none; return [0, 2, 4, 7].map(function (k) { return deg(T, k, 1); }); }
+  function chord() { if (STYLE === 'sabbie') return [62, 66, 69, 74]; if (STYLE === 'feudo') return [62, 65, 69, 74]; var T = THEMES[M.theme] || THEMES.none; return [0, 2, 4, 7].map(function (k) { return deg(T, k, 1); }); }
 
   var SFX = {
     card: function (t) { slide(t, 0.45, 0.085, 3200); tap(t + 0.075, 0.55); },

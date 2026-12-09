@@ -3,7 +3,8 @@
   'use strict';
   var GAMES = [
     { id: 'maghi', href: 'index.html', name: 'Il Tavolo dei Maghi', sub: 'Carte e previsioni · da 3 a 6 giocatori', img: 'art/hub/maghi.webp', bg: '#141a2e', fg: '#ffe9ad' },
-    { id: 'feudo', href: 'feudo.html', name: 'Il Feudo', sub: 'Tessere, città e seguaci · da 2 a 6 giocatori', img: 'art/hub/feudo.webp', bg: '#2c3f22', fg: '#ffe9ad' }
+    { id: 'feudo', href: 'feudo.html', name: 'Il Feudo', sub: 'Tessere, città e seguaci · da 2 a 6 giocatori', img: 'art/hub/feudo.webp', bg: '#2c3f22', fg: '#ffe9ad' },
+    { id: 'sabbie', href: 'sabbie.html', name: "Sabbie dell'Impero", sub: 'Carte, agenti e vermi delle sabbie · da 2 a 4 giocatori', img: 'art/hub/sabbie.webp', bg: '#3a1f14', fg: '#ffe3b0' }
   ];
   var cur = null, box = null;
   var tt = function (s) { return root.T ? root.T(s) : s; };
@@ -11,7 +12,7 @@
     box = document.createElement('div');
     box.className = 'hub'; box.hidden = true;
     box.innerHTML = '<div class="hub-panel sheet-paper" role="dialog" aria-modal="true" aria-labelledby="hubTitle"><button class="x" data-hubclose aria-label="' + tt('Chiudi') + '">×</button>' +
-      '<h2 id="hubTitle">' + tt('I giochi') + '</h2><p class="hint">' + tt('Scegli a cosa giocare. Profilo, nome e lingua restano gli stessi.') + '</p><div class="hub-list"></div>' +
+      '<div class="hub-brand"><img src="icons/icon-192.png" alt=""><b>Ludoteca</b></div><h2 id="hubTitle">' + tt('I giochi') + '</h2><p class="hint">' + tt('Scegli a cosa giocare. Profilo, nome e lingua restano gli stessi.') + '</p><div class="hub-list"></div>' +
       '<p class="hub-soon">' + tt('Altri giochi in arrivo.') + '</p></div>';
     document.body.appendChild(box);
     box.addEventListener('click', function (e) {
