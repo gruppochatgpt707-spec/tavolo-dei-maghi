@@ -1,4 +1,0 @@
-<!doctype html><html><body style="margin:0;background:#333"><div id="g" style="display:flex;flex-wrap:wrap;gap:4px;width:1400px"></div>
-<script src="js/feudo-engine.js"></script><script src="js/feudo-art.js"></script>
-<script>var ids=Object.keys(Feudo.TILES).filter(function(id){var t=Feudo.TILES[id];return t.feats.some(function(f){return f.pen||f.good||f.cat||f.inn})||t.abbey||/^R/.test(id)||['A','B','D','E','U','V','W'].indexOf(id)>=0}).slice(0,40);
-ids.forEach(function(id){var c=FeudoArt.tileCanvas(id,200,0);c.style.width='168px';document.getElementById('g').appendChild(c);});</script></body></html>
