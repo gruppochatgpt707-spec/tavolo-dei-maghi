@@ -3,8 +3,8 @@
   'use strict';
   var D = root.SabbieData, T = function (s, v) { return root.T ? root.T(s, v) : s.replace(/\{(\w+)\}/g, function (m, k) { return v && v[k] != null ? v[k] : m; }); };
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  var FCOL = { emp: '#b8322a', gil: '#c87a1e', sor: '#7a4a9a', des: '#2f7a9a', con: '#3e7d4a', com: '#b8862a', cit: '#4a5a7a', spy: '#2a2a32', none: '#7a5a3a' };
-  var ICONNAME = { emp: 'Imperatore', gil: 'Gilda', sor: 'Sorellanza', des: 'Popolo delle sabbie', con: 'Consiglio delle Casate', com: 'Commercio', cit: 'Città', spy: 'Spia' };
+  var FCOL = { emp: '#b8322a', gil: '#c87a1e', sor: '#7a4a9a', des: '#2f7a9a', cas: '#8a2a4a', mon: '#3a7a5a', con: '#3e7d4a', com: '#b8862a', cit: '#4a5a7a', spy: '#2a2a32', none: '#7a5a3a' };
+  var ICONNAME = { emp: 'Imperatore', gil: 'Gilda', sor: 'Sorellanza', des: 'Popolo delle sabbie', cas: 'Grandi Casate', mon: 'Mondi di confine', con: 'Consiglio delle Casate', com: 'Commercio', cit: 'Città', spy: 'Spia' };
   var W = 'fill="#fff6e0"';
   var ICONS = {
     /* stemmi (bianchi, su disco colorato) */
@@ -12,6 +12,8 @@
     gil: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="#fff6e0" stroke-width="2.2"/><circle ' + W + ' cx="12" cy="12" r="3"/><path ' + W + ' d="M11 2h2v4h-2zM11 18h2v4h-2zM2 11h4v2H2zM18 11h4v2h-4z"/></svg>',
     sor: '<svg viewBox="0 0 24 24"><path ' + W + ' d="M2 12c3-5 7-7 10-7s7 2 10 7c-3 5-7 7-10 7S5 17 2 12z"/><circle cx="12" cy="12" r="3.6" fill="currentColor" style="color:#7a4a9a"/><circle ' + W + ' cx="12" cy="12" r="1.4"/></svg>',
     des: '<svg viewBox="0 0 24 24"><path fill="none" stroke="#fff6e0" stroke-width="2.2" stroke-linecap="round" d="M3 9c3-3 6 3 9 0s6 3 9 0M3 14c3-3 6 3 9 0s6 3 9 0M3 19c3-3 6 3 9 0s6 3 9 0"/></svg>',
+    cas: '<svg viewBox="0 0 24 24"><path ' + W + ' d="M5 3h14v8.5c0 5-3.5 8-7 9.5-3.5-1.5-7-4.5-7-9.5z"/><path fill="#8a2a4a" d="M12 6.5l1.4 2.9 3.1.4-2.3 2.1.6 3.1L12 13.5l-2.8 1.5.6-3.1-2.3-2.1 3.1-.4z"/></svg>',
+    mon: '<svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="6" fill="none" stroke="#fff6e0" stroke-width="2.2"/><circle ' + W + ' cx="18" cy="7" r="3"/><circle ' + W + ' cx="17" cy="18" r="2"/><circle ' + W + ' cx="9" cy="12" r="2"/></svg>',
     con: '<svg viewBox="0 0 24 24"><path ' + W + ' d="M12 3l9 5H3z"/><path ' + W + ' d="M5 10h2.5v7H5zM10.75 10h2.5v7h-2.5zM16.5 10H19v7h-2.5zM3 18h18v2.5H3z"/></svg>',
     com: '<svg viewBox="0 0 24 24"><path ' + W + ' d="M12 2.5c3.5 5 6 8 6 11.5a6 6 0 0 1-12 0c0-3.5 2.5-6.5 6-11.5z"/><circle cx="10" cy="14" r="1.6" fill="#b8862a"/></svg>',
     cit: '<svg viewBox="0 0 24 24"><path ' + W + ' d="M3 21V11l4-3v-4h2v3l3-2 3 2V4h2v4l4 3v10h-6v-5h-6v5z"/></svg>',
@@ -97,6 +99,10 @@
         case 'harvest': return '<span class="or">' + ic('spezia', a) + '<i>' + esc(T('o')) + '</i>' + ic('hooks', '', 'tiny') + ic('worm', e[2]) + '</span>';
         case '_spice': return ic('spezia', a);
         case 'refuge': return '<span class="or">' + ic('hooks') + ic('troop', 1) + ic('acqua', 1) + '<i>' + esc(T('o')) + '</i>' + ic('acqua', 1) + ic('wall', '×') + '</span>';
+        case 'reinforce': return '<span class="tx">' + esc(T('agli alleati')) + '</span>' + ic('troop', a);
+        case 'trade': return '<span class="tx">⇄ ' + esc(T('scambio')) + '</span>';
+        case 'team': return '<span class="cond">' + ic('agent', '×3', 'tiny') + '<i>:</i>' + fx(a) + '</span>';
+        case 'throne': return '<span class="tx">' + esc(T('fila del trono')) + '</span>' + ic('card');
       }
       return '';
     }).join('');
@@ -152,6 +158,10 @@
         case 'harvest': return T('raccogli {n} spezia oppure, con gli Arpioni, evoca {w} vermi', { n: a, w: e[2] });
         case '_spice': return T('raccogli {n} spezia', { n: a });
         case 'refuge': return T('scegli: Arpioni, una truppa e 1 acqua; oppure 1 acqua e puoi abbattere il Bastione');
+        case 'reinforce': return T('recluta {n} truppe per gli alleati della tua squadra, divise come vuoi; possono andare subito nel conflitto', { n: a });
+        case 'trade': return T('scambio con un compagno di squadra: ognuno può dare all\'altro un solo tipo di bene (spezia, oro, acqua o intrighi)');
+        case 'team': return T('ogni membro della tua squadra: {x}', { x: fxText(a) });
+        case 'throne': return T('puoi spostare una carta dalla fila dell\'Impero alla Fila del trono, che solo la squadra imperiale può comprare');
       }
       return '';
     }).filter(Boolean).join(', ');

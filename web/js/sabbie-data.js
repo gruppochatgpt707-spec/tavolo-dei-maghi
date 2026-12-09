@@ -13,7 +13,10 @@
     emp: { name: 'L\'Imperatore', short: 'Imperatore', bonus4: [['recruit', 2]] },
     gil: { name: 'La Gilda', short: 'Gilda', bonus4: [['gain', { oro: 3 }]] },
     sor: { name: 'La Sorellanza', short: 'Sorellanza', bonus4: [['intrigue', 1]] },
-    des: { name: 'Il Popolo delle sabbie', short: 'Popolo', bonus4: [['gain', { acqua: 1 }]] }
+    des: { name: 'Il Popolo delle sabbie', short: 'Popolo', bonus4: [['gain', { acqua: 1 }]] },
+    /* solo nella partita a squadre: prendono il posto di Imperatore e Popolo sul tabellone comune */
+    cas: { name: 'Le Grandi Casate', short: 'Casate', bonus4: [['recruit', 2]] },
+    mon: { name: 'I Mondi di confine', short: 'Confine', bonus4: [['gain', { acqua: 1 }]] }
   };
   /* icone degli spazi (e delle carte): le quattro fazioni, il Consiglio, il commercio della spezia, le città, la spia */
   var ICONS = ['emp', 'gil', 'sor', 'des', 'con', 'com', 'cit', 'spy'];
@@ -40,23 +43,37 @@
     { id: 'capitale', name: 'La Capitale', icon: 'cit', combat: true, control: 'oro', eff: [['recruit', 1], ['draw', 1]] },
     { id: 'raffineria', name: 'La Raffineria', icon: 'cit', combat: true, control: 'oro', costOpt: [{}, { spezia: 1 }], eff: [['gain', { oro: 2 }]], paidEff: [['gain', { oro: 2 }]] },
     { id: 'stazione', name: 'Stazione di ricerca', icon: 'cit', combat: true, cost: { acqua: 2 }, eff: [['recruit', 2], ['draw', 2]] },
-    { id: 'rifugio', name: 'Il Rifugio di roccia', icon: 'cit', combat: true, req: { inf: ['des', 2] }, eff: [['refuge']] }
+    { id: 'rifugio', name: 'Il Rifugio di roccia', icon: 'cit', combat: true, req: { inf: ['des', 2] }, eff: [['refuge']] },
+    /* ---- partita a squadre (3 contro 3): spazi del tabellone comune ---- */
+    { id: 't-militare', team: 1, name: 'Sostegno militare', icon: 'emp', fac: 'cas', cost: { spezia: 2 }, eff: [['reinforce', 3]] },
+    { id: 't-economico', team: 1, name: 'Sostegno economico', icon: 'emp', fac: 'cas', eff: [['gain', { spezia: 1 }], ['trade']] },
+    { id: 't-tecnologia', team: 1, name: 'Tecnologia controversa', icon: 'des', fac: 'mon', cost: { spezia: 2 }, eff: [['intrigue', 1], ['draw', 1], ['trash']] },
+    { id: 't-spedizione', team: 1, name: 'Spedizione', icon: 'des', fac: 'mon', eff: [['contract']] },
+    { id: 't-cittadella', team: 1, name: 'La Cittadella', icon: 'cit', combat: true, eff: [['recruit', 1], ['intrigue', 1]] },
+    { id: 't-erg', team: 1, name: 'L\'Erg lontano', icon: 'com', combat: true, maker: true, cost: { acqua: 1 }, eff: [['bonusSpice'], ['_spice', 2], ['draw', 1]] },
+    /* plance personali dei comandanti: solo il loro comandante può mandarci un agente */
+    { id: 't-ricchezza', team: 1, only: 'imp', name: 'Ricchezze del trono', icon: 'emp', fac: 'emp', eff: [['gain', { oro: 3 }]] },
+    { id: 't-legione', team: 1, only: 'imp', name: 'Legione del trono', icon: 'emp', fac: 'emp', combat: true, cost: { spezia: 2 }, eff: [['intrigue', 1], ['recruit', 4]] },
+    { id: 't-maestria', team: 1, only: 'pro', name: 'Maestria del deserto', icon: 'des', fac: 'des', combat: true, eff: [['draw', 1], ['gain', { spezia: 1 }]] },
+    { id: 't-guerrieri', team: 1, only: 'pro', name: 'Guerrieri tenaci', icon: 'des', fac: 'des', combat: true, cost: { acqua: 1 }, eff: [['recruit', 2]] }
   ];
+  /* spazi che nella partita a squadre lasciano il tabellone comune (diventano le plance dei comandanti) */
+  var SOLO_SPACES = ['servizio', 'legione', 'tattiche', 'equipaggio'];
   /* luoghi protetti dal Bastione: nei loro conflitti non si possono evocare vermi finché è in piedi */
   var SHIELDED = ['capitale', 'raffineria', 'bacino'];
   /* posti di osservazione delle spie: ognuno guarda alcuni spazi */
   var POSTS = [
-    { id: 'p-emp', spaces: ['servizio', 'legione'] },
+    { id: 'p-emp', spaces: ['servizio', 'legione', 't-militare', 't-economico'] },
     { id: 'p-gil', spaces: ['rifornimenti', 'nave'] },
     { id: 'p-sor', spaces: ['segreti', 'spionaggio'] },
-    { id: 'p-des', spaces: ['tattiche', 'equipaggio'] },
+    { id: 'p-des', spaces: ['tattiche', 'equipaggio', 't-tecnologia', 't-spedizione'] },
     { id: 'p-con1', spaces: ['consiglio', 'privilegio'] },
     { id: 'p-con2', spaces: ['maestro', 'assemblea', 'sostegno'] },
     { id: 'p-com', spaces: ['contratto', 'spedizioni'] },
-    { id: 'p-cit1', spaces: ['capitale', 'stazione'] },
+    { id: 'p-cit1', spaces: ['capitale', 'stazione', 't-cittadella'] },
     { id: 'p-cit2', spaces: ['raffineria', 'rifugio'] },
     { id: 'p-des1', spaces: ['profondo', 'orientale'] },
-    { id: 'p-des2', spaces: ['orientale', 'bacino'] }
+    { id: 'p-des2', spaces: ['orientale', 'bacino', 't-erg'] }
   ];
 
   /* ---------- Carte ---------- */
@@ -200,6 +217,16 @@
     { id: 'l-ruggero', name: 'Conte Ruggero', title: 'Il calcolatore', av: 'sabbie-consigliere', passive: 'mind', signet: [['intrigue', 1]] },
     { id: 'l-vesna', name: 'Vesna', title: 'Regina dei contrabbandieri', av: 'sabbie-contrabbandiera', passive: 'harvest', start: { spezia: 1 }, signet: [['gain', { spezia: 1 }]] }
   ];
+  /* ---------- Partita a squadre: i due comandanti ---------- */
+  var COMMANDERS = [
+    { id: 'l-imperatore', cmd: 'imp', name: 'L\'Imperatore', title: 'Signore del Trono del Leone', av: 'sabbie-imperatore', passive: 'throne', signet: [['gain', { oro: 1 }], ['intrigue', 1]] },
+    { id: 'l-profeta', cmd: 'pro', name: 'Il Profeta', title: 'Guida del Popolo delle sabbie', av: 'sabbie-anziana', passive: 'prophet', signet: [['gain', { spezia: 1, acqua: 1 }]] }
+  ];
+  /* mazzi iniziali dei comandanti (10 carte ciascuno, al posto del mazzo normale) */
+  var CMD_DECK = {
+    imp: [['s-argomento', 1], ['c-potenza', 1], ['c-carichi', 1], ['c-risultati', 1], ['c-assalto', 1], ['c-ornitottero', 2], ['c-tenda', 1], ['s-alleati', 1], ['s-sigillo', 1]],
+    pro: [['c-rispetto', 1], ['s-argomento', 1], ['c-attenzione', 1], ['c-richiamo', 1], ['c-accesso', 2], ['s-alleati', 1], ['s-sigillo', 1], ['c-minaccia', 1], ['c-nome', 1]]
+  };
   var PASSIVE = {
     court: 'Inizi con 1 influenza presso l\'Imperatore.',
     deploy: 'Quando mandi un agente in uno spazio di combattimento, puoi schierare 1 truppa in più dalla guarnigione.',
@@ -208,7 +235,9 @@
     buyer: 'Inizi con 2 oro. Quando acquisti una carta da 5 o più, guadagni 1 oro.',
     guild: 'Quando raggiungi 2 di influenza con la Gilda, guadagni 2 oro.',
     mind: 'Nel tuo turno di rivelazione guadagni 1 persuasione in più.',
-    harvest: 'Inizi con 1 spezia. Quando raccogli spezia in uno spazio del deserto, ne prendi 1 in più.'
+    harvest: 'Inizi con 1 spezia. Quando raccogli spezia in uno spazio del deserto, ne prendi 1 in più.',
+    throne: 'Comandante della squadra imperiale. Quando giochi una carta con l\'icona dell\'Imperatore per mandare un agente, guadagni 1 oro. Con la Tenda imperiale sposti carte nella Fila del trono, che solo la tua squadra può comprare. La guardia imperiale: i tuoi alleati hanno +1 di forza a ogni turno di rivelazione.',
+    prophet: 'Comandante del Popolo delle sabbie. Solo la tua squadra può evocare i vermi. Inizi con gli Arpioni: i vermi che evochi vanno all\'alleato che attivi.'
   };
 
   /* ---------- Contratti della Compagnia (modulo) ---------- */
@@ -235,8 +264,27 @@
     { id: 'k20', on: 'now', r: [['gain', { spezia: 1 }], ['draw', 1]] }
   ];
 
+  /* carte dei mazzi dei comandanti */
+  var CMD_CARDS = [
+    C('c-potenza', 'La potenza del trono', 0, 'emp', ['emp'], [['recruit', 1]], [['sword', 2]], null, 1, 'p:sabbie-legionario'),
+    C('c-carichi', 'Carichi preziosi', 0, null, ['gil', 'com'], [['gain', { spezia: 1 }]], [['pers', 1], ['gain', { oro: 1 }]], null, 1, 'ship'),
+    C('c-risultati', 'Pretendere risultati', 0, 'emp', ['emp', 'con'], null, [['pers', 2]], null, 1, 'p:sabbie-imperatore'),
+    C('c-assalto', 'Assalto devastante', 0, null, ['cit'], [['deploy', 1]], [['sword', 3]], null, 1, 'dagger'),
+    C('c-ornitottero', 'Ornitottero imperiale', 0, null, ['cit', 'com'], null, [['pers', 1], ['sword', 1]], null, 2, 'ship'),
+    C('c-tenda', 'La Tenda imperiale', 0, 'emp', ['emp', 'sor'], [['throne'], ['gain', { oro: 1 }]], [['pers', 2]], null, 1, 'throne'),
+    C('c-rispetto', 'Esigere rispetto', 0, 'des', ['des', 'con'], [['choice', [], [['trashSelf'], ['trade']]]], [['pers', 1], ['sword', 1]], null, 1, 'p:sabbie-guerriera'),
+    C('c-attenzione', 'Richiamare l\'attenzione', 0, null, ['con', 'cit'], [['draw', 1]], [['pers', 1]], null, 1, 'scroll'),
+    C('c-richiamo', 'Il richiamo del deserto', 0, 'des', ['des', 'com'], [['gain', { acqua: 1 }]], [['sword', 2]], null, 1, 'worm'),
+    C('c-accesso', 'Accesso limitato al Consiglio', 0, null, ['con'], null, [['pers', 1]], null, 2, 'hands'),
+    C('c-minaccia', 'Minacciare la produzione di spezia', 0, 'des', ['com'], [['if', { worm: 1 }, [['gain', { spezia: 2 }]], [['gain', { spezia: 1 }]]]], [['pers', 1], ['sword', 1]], null, 1, 'planet'),
+    C('c-nome', 'Il nome segreto', 0, 'des', ['des', 'emp', 'sor', 'gil'], [['team', [['gain', { spezia: 1 }]]]], [['pers', 1], ['sword', 1]], null, 1, 'p:sabbie-anziana')
+  ];
   var DATA = { FACTIONS: FACTIONS, FAC: FAC, ICONS: ICONS, SPACES: SPACES, SHIELDED: SHIELDED, POSTS: POSTS, STARTER: STARTER, RESERVE: RESERVE,
-    IMPERIUM: IMPERIUM, INTRIGUE: INTRIGUE, CONFLICTS: CONFLICTS, OBJECTIVES: OBJECTIVES, LEADERS: LEADERS, PASSIVE: PASSIVE, CONTRACTS: CONTRACTS };
+    IMPERIUM: IMPERIUM, INTRIGUE: INTRIGUE, CONFLICTS: CONFLICTS, OBJECTIVES: OBJECTIVES, LEADERS: LEADERS, PASSIVE: PASSIVE, CONTRACTS: CONTRACTS,
+    COMMANDERS: COMMANDERS, CMD_DECK: CMD_DECK, CMD_CARDS: CMD_CARDS, SOLO_SPACES: SOLO_SPACES,
+    TEAM_FACTIONS: ['cas', 'gil', 'sor', 'mon'], PERSONAL: { imp: 'emp', pro: 'des' },
+    /* posti a sedere (ordine di turno): Alleato imperiale, Profeta, Alleato imperiale, Alleato del Profeta, Imperatore, Alleato del Profeta */
+    SEATS: [['imp', 'ally'], ['pro', 'cmd'], ['imp', 'ally'], ['pro', 'ally'], ['imp', 'cmd'], ['pro', 'ally']] };
   root.SabbieData = DATA;
   if (typeof module !== 'undefined' && module.exports) module.exports = DATA;
 })(typeof self !== 'undefined' ? self : this);
