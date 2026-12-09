@@ -11,7 +11,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     p.on('pageerror', e => errs.push(e.message));
     await sleep(900); await p.screenshot({ path: path.join(OUT, n + '-home.png') });
     await p.click('#profileChip'); await sleep(600); await p.screenshot({ path: path.join(OUT, n + '-profile.png') });
-    await p.click('#ovProfile [data-a="close"]');
+    await p.click('#ovProfile [data-lp="close"]');
     await p.click('text=Prova contro i bot'); await p.waitForSelector('#lobby:not([hidden])'); await sleep(500);
     await p.screenshot({ path: path.join(OUT, n + '-lobby.png') });
     await p.evaluate(() => {
