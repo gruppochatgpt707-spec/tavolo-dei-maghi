@@ -24,10 +24,10 @@ if '--preview' in sys.argv:
     body = html.split('<body>', 1)[1].rsplit('</body>', 1)[0]
     body = '<script>window.__PREVIEW__=true;</script>\n' + body
     fonts = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;0,800;1,400&family=Almendra:wght@400;700&family=Uncial+Antiqua&display=swap">\n'
-    meta = '<meta name="claude:search" content="Anteprima giocabile della Ludoteca, una raccolta di giochi da tavolo digitali: il gioco di carte delle previsioni, un gioco di tessere medievale e un gioco di carte e agenti nel deserto. Si gioca contro giocatori automatici, con illustrazioni dipinte, regolamenti e un profilo unico con le statistiche.">\n'
+    meta = '<meta name="claude:search" content="Anteprima giocabile della Ludoteca, una raccolta di giochi da tavolo digitali: il gioco di carte delle previsioni, un gioco di tessere medievale, un gioco di carte e agenti nel deserto e un duello di carte tra due città antiche. Si gioca contro giocatori automatici, con illustrazioni dipinte, regolamenti e un profilo unico con le statistiche.">\n'
     page = '<title>Ludoteca</title>\n' + meta + fonts + '<link rel="stylesheet" href="app.css">\n' + body
     (out / 'index.html').write_text(page)
-    for name in ('feudo.html', 'sabbie.html'):
+    for name in ('feudo.html', 'sabbie.html', 'duello.html'):
         f = (WEB / name).read_text()
         f = re.sub(r'(<body[^>]*>)', r'\1\n<script>window.__PREVIEW__=true;</script>', f, count=1)
         f = re.sub(r'(<title>[^<]*</title>)', lambda m: m.group(1) + '\n' + meta, f, count=1)

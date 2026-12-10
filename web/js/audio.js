@@ -196,6 +196,7 @@
   function warm(theme) {
     var T = THEMES[theme] || THEMES.none;
     if (root.SOUND_STYLE === 'sabbie') { for (var sd = -7; sd < 18; sd++) { var sm = HIJ.root + HIJ.sc[((sd % 7) + 7) % 7] + 12 * Math.floor(sd / 7); if (!plucks[sm] && warmQ.indexOf(sm) < 0) warmQ.push(sm); } }
+    else if (root.SOUND_STYLE === 'duello') { for (var xd = -7; xd < 18; xd++) { var xm = MIX.root + MIX.sc[((xd % 7) + 7) % 7] + 12 * Math.floor(xd / 7); if (!plucks[xm] && warmQ.indexOf(xm) < 0) warmQ.push(xm); } }
     else if (root.SOUND_STYLE === 'feudo') { for (var dd = -7; dd < 18; dd++) { var mm = 50 + [0, 2, 3, 5, 7, 9, 10][((dd % 7) + 7) % 7] + 12 * Math.floor(dd / 7); if (!plucks[mm] && warmQ.indexOf(mm) < 0) warmQ.push(mm); } }
     else for (var d = 0; d < 14; d++) [-1, 0].forEach(function (o) { [0, 4].forEach(function (ch) { var m = deg(T, d, o, ch); if (!plucks[m] && warmQ.indexOf(m) < 0) warmQ.push(m); }); });
     if (warmT) return;
@@ -210,6 +211,7 @@
     if (!ctx || hidden) return;
     if (STYLE === 'sabbie') { while (M.next < ctx.currentTime + 0.6) { sabbieStep(M.next); M.next += S_EIGHTH; M.step++; } return; }
     if (STYLE === 'feudo') { while (M.next < ctx.currentTime + 0.6) { feudoStep(M.next); M.next += F_EIGHTH; M.step++; } return; }
+    if (STYLE === 'duello') { while (M.next < ctx.currentTime + 0.6) { duelloStep(M.next); M.next += D_EIGHTH; M.step++; } return; }
     while (M.next < ctx.currentTime + 0.6) { scheduleStep(M.next); M.next += EIGHTH; M.step++; }
   }
 
@@ -317,6 +319,47 @@
       });
     }
   }
+  /* ---- Duello dei Prodigi: processione in 3/4, modo misolidio; lira, aulos, tamburo a cornice e campanelle ---- */
+  var MIX = { root: 50, sc: [0, 2, 4, 5, 7, 9, 10] };
+  function mx(d, oct) { var o = Math.floor(d / 7), k = ((d % 7) + 7) % 7; return MIX.root + MIX.sc[k] + 12 * (o + (oct || 0)); }
+  var DP = {
+    I: { chords: [0, 0, 6, 0], mel: null },
+    A: { chords: [0, 3, 6, 0, 0, 3, 4, 0], mel: [
+      [[2, 4], [1, 5], [3, 7]], [[2, 8], [1, 7], [3, 5]], [[2, 6], [1, 5], [3, 4]], [[6, 2]],
+      [[2, 4], [1, 5], [3, 7]], [[2, 9], [1, 8], [3, 7]], [[2, 6], [1, 5], [2, 4], [1, 2]], [[6, 0]]] },
+    B: { chords: [3, 3, 0, 0, 6, 6, 4, 0], mel: [
+      [[3, 8], [3, 10]], [[2, 9], [1, 8], [3, 7]], [[3, 7], [2, 5], [1, 4]], [[6, 4]],
+      [[3, 6], [3, 8]], [[2, 7], [1, 6], [3, 5]], [[2, 4], [1, 5], [3, 6]], [[6, 7]]] }
+  };
+  var DFORM = ['I', 'A', 'B', 'A', 'I', 'B'], D_EIGHTH = 0.21;
+  function dsection(bar) {
+    var len = DFORM.map(function (k) { return DP[k].chords.length; }), total = len.reduce(function (a, b) { return a + b; }, 0);
+    var b = bar % total, cyc = Math.floor(bar / total);
+    for (var i = 0; i < DFORM.length; i++) { if (b < len[i]) return { key: DFORM[i], bar: b, idx: i, cycle: cyc }; b -= len[i]; }
+    return { key: 'I', bar: 0, idx: 0, cycle: cyc };
+  }
+  function duelloStep(t) {
+    var s = M.step, e = s % 6, bar = Math.floor(s / 6), sec = dsection(bar), P = DP[sec.key], ch = P.chords[sec.bar], R = Math.random;
+    var tone = function (k, oct) { return mx(ch + k, oct); };
+    if (e === 0) {
+      strings([mx(0, -1), mx(4, -1)], t, D_EIGHTH * 6, 0.014);
+      strings([tone(0, 0), tone(2, 0), tone(4, 0)], t, D_EIGHTH * 6, sec.key === 'B' ? 0.012 : 0.008);
+      if (sec.key !== 'I' || sec.bar > 1) tabor(t, 0.17);
+    }
+    if ((e === 2 || e === 4) && sec.key !== 'I') tek(t, 0.05 * (0.8 + R() * 0.4));
+    /* lira: arpeggio che sale e scende */
+    var pat = [[0, -1], [4, -1], [2, 0], [4, 0], [7, 0], [4, 0]][e];
+    pluck(tone(pat[0], pat[1]), t + (R() - 0.5) * 0.01, (e === 0 ? 0.22 : 0.11) * (0.88 + R() * 0.24), musicBus, e === 0 ? 1400 : 2600);
+    if (P.mel && e === 0) {
+      var at = t, line = P.mel[sec.bar];
+      line.forEach(function (n) {
+        var m = mx(n[1], 1), dur = n[0] * D_EIGHTH;
+        if (sec.key === 'A') flute(m, at, dur * 0.94, sec.cycle % 2 ? 0.058 : 0.066);
+        else { pluck(m, at, 0.24, musicBus, 3600); if (n[0] >= 3) celesta(m + 12, at + 0.02, 0.045, dur + 0.8); }
+        at += dur;
+      });
+    }
+  }
   var music = {
     start: function () {
       if (!set.music || M.on) return;
@@ -372,7 +415,16 @@
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(bp); bp.connect(g); g.connect(sfxBus);
   }
-  function chord() { if (STYLE === 'sabbie') return [62, 66, 69, 74]; if (STYLE === 'feudo') return [62, 65, 69, 74]; var T = THEMES[M.theme] || THEMES.none; return [0, 2, 4, 7].map(function (k) { return deg(T, k, 1); }); }
+  function boom(t, vol, f) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(f || 95, t); o.frequency.exponentialRampToValueAtTime((f || 95) * 0.45, t + 0.25);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+    o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 0.45);
+    var n = ctx.createBufferSource(); n.buffer = NOISE; var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; var ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.0001, t); ng.gain.linearRampToValueAtTime(vol * 0.4, t + 0.003); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    n.connect(lp); lp.connect(ng); ng.connect(sfxBus); n.start(t, Math.random(), 0.15);
+  }
+  function chord() { if (STYLE === 'duello') return [62, 66, 69, 72]; if (STYLE === 'sabbie') return [62, 66, 69, 74]; if (STYLE === 'feudo') return [62, 65, 69, 74]; var T = THEMES[M.theme] || THEMES.none; return [0, 2, 4, 7].map(function (k) { return deg(T, k, 1); }); }
 
   var SFX = {
     card: function (t) { slide(t, 0.45, 0.085, 3200); tap(t + 0.075, 0.55); },
@@ -397,6 +449,9 @@
     meeple: function (t) { tap(t, 0.6, 300); click(t + 0.004, 0.3, 2400, 4); tap(t + 0.09, 0.25, 340); },
     score: function (t) { var c = chord(); [c[0], c[1], c[2]].forEach(function (m, i) { pluck(m, t + i * 0.07, 0.3, sfxBus, 3600); }); },
     ui: function (t) { click(t, 0.12, 3000, 1.2); },
+    coin: function (t) { click(t, 0.32, 5200, 12); click(t + 0.07, 0.26, 4300, 12); click(t + 0.15, 0.18, 6100, 12); },
+    war: function (t) { boom(t, 0.55, 100); boom(t + 0.17, 0.4, 90); boom(t + 0.34, 0.62, 80); },
+    wonder: function (t) { var c = chord(); whoosh(t, 0.1, 0.7, 500, 3600); [0, 1, 2, 3].forEach(function (i) { pluck(c[i] + 12, t + 0.05 + i * 0.1, 0.3, sfxBus, 4400); }); bell(c[0] + 24, t + 0.5, 0.06, sfxBus); bell(c[2] + 24, t + 0.66, 0.05, sfxBus); },
     end: function (t) { var c = chord(); c.concat([c[0] + 12, c[2] + 12]).forEach(function (m, i) { pluck(m + 12, t + i * 0.1, 0.32, sfxBus, 4400); }); [0, 1, 2].forEach(function (i) { bell(c[i] + 24, t + 0.7 + i * 0.15, 0.04, sfxBus); }); }
   };
   function sfx(name, delay) {

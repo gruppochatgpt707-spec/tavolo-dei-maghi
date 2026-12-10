@@ -4,7 +4,8 @@ Una raccolta di giochi da tavolo da fare con gli amici, dal browser o con l'app:
 
 - **Il Tavolo dei Maghi**: carte e previsioni, da 3 a 6 giocatori, 60 carte dipinte.
 - **Il Feudo**: tessere, città e seguaci, da 2 a 6 giocatori, con quattro espansioni.
-- **Sabbie dell'Impero**: carte, agenti e vermi delle sabbie, da 2 a 4 giocatori, con i contratti della Compagnia.
+- **Sabbie dell'Impero**: carte, agenti e vermi delle sabbie, da 2 a 4 giocatori, con i contratti della Compagnia, oppure in 6 a squadre (3 contro 3).
+- **Duello dei Prodigi**: carte, città e prodigi per 2 giocatori, con tre ere, scienza, conflitto e dodici prodigi dipinti.
 
 - **Gioca dal browser**: https://gruppochatgpt707-spec.github.io/tavolo-dei-maghi/
 - **Scarica l'app** (Android, Mac, Windows, iPhone): pagina [Releases](../../releases/latest)

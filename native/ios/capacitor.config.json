@@ -6,5 +6,11 @@
     "backgroundColor": "#2a1420",
     "contentInset": "never",
     "allowsLinkPreview": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DARK"
+    }
   }
 }
