@@ -8,7 +8,7 @@ Ludoteca - Giochi con amici
 
 ## Descrizione breve (max 80 caratteri)
 
-Quattro giochi da tavolo da fare con gli amici, online o allo stesso tavolo.
+Sei giochi da tavolo da fare con gli amici, online o allo stesso tavolo.
 
 ## Descrizione completa (max 4000 caratteri)
 
@@ -25,6 +25,12 @@ Manda i tuoi agenti nei palazzi e nel deserto, costruisci il tuo mazzo, conquist
 
 DUELLO DEI PRODIGI · carte e città, per 2 giocatori
 Tre ere, una piramide di carte, due città rivali. Prendi una carta libera e costruisci, scarta per fare monete o innalza uno dei tuoi prodigi. Vinci con la scienza raccogliendo sei simboli diversi, con le armi portando l'esercito nella capitale avversaria, oppure con il prestigio della tua civiltà. Dodici prodigi dipinti e dieci gettoni dei progressi.
+
+ROTTE SEGRETE · parole a squadre, fino a 16 telefoni
+Due ciurme, venticinque isole e una carta segreta. Il timoniere dice una sola parola e un numero: la sua ciurma deve capire quali isole intende, senza svegliare il Kraken. Quasi 4800 parole italiane, che non tornano finché non sono finite. Si può usare un tablet come tabellone o un solo telefono per tutti.
+
+CENTO LANTERNE · tutti insieme, da 2 a 24 persone
+Ognuno ha una luce segreta da 1 a 100. Senza mai dire i numeri, solo con esempi sul tema, mettete tutte le lanterne in ordine dalla più fioca alla più forte. Quasi 190 temi, e chi non ha il telefono gioca su quello di un altro.
 
 GIOCA CON GLI AMICI, OVUNQUE SIANO
 • Crei una partita e ricevi un codice di 5 caratteri: gli amici lo scrivono e si siedono al tuo tavolo.
@@ -43,7 +49,7 @@ UN SOLO PROFILO
 • Statistiche separate per ogni gioco e per tipo di partita (solo persone, persone e bot, solo bot).
 • Sposta i progressi su un altro dispositivo con un codice di 6 cifre.
 
-Cinque lingue: italiano, inglese, spagnolo, francese e tedesco. Regolamenti completi con ricerca, consultabili anche durante la partita.
+Cinque lingue: italiano, inglese, spagnolo, francese e tedesco (le parole e i temi dei due giochi di gruppo sono in italiano). Regolamenti completi con ricerca, consultabili anche durante la partita.
 
 Nessuna pubblicità, nessun acquisto nell'app. Il profilo e le statistiche restano sul tuo dispositivo.
 

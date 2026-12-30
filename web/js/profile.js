@@ -21,7 +21,13 @@
     { id: 'duello', name: 'Duello dei Prodigi', list: [
       ['duello-architetta', 'Architetta'], ['duello-stratega', 'Stratega'], ['duello-astronoma', 'Astronoma'], ['duello-mercante', 'Mercante di spezie'],
       ['duello-sacerdotessa', 'Sacerdotessa'], ['duello-generale', 'Generale'], ['duello-poetessa', 'Poetessa'], ['duello-re', 'Re guerriero'],
-      ['duello-filosofo', 'Filosofo'], ['duello-scultrice', 'Scultrice'], ['duello-ammiraglio', 'Ammiraglio'], ['duello-regina', 'Regina del Nilo']] }
+      ['duello-filosofo', 'Filosofo'], ['duello-scultrice', 'Scultrice'], ['duello-ammiraglio', 'Ammiraglio'], ['duello-regina', 'Regina del Nilo']] },
+    { id: 'rotte', name: 'Rotte Segrete', list: [
+      ['rotte-capitana', 'Capitana'], ['rotte-nostromo', 'Nostromo'], ['rotte-cartografa', 'Cartografa di bordo'], ['rotte-cuoco', 'Cuoco di bordo'],
+      ['rotte-corsara', 'Corsara'], ['rotte-guardiano', 'Guardiano del faro'], ['rotte-mozzo', 'Mozzo'], ['rotte-sirena', 'Sirena']] },
+    { id: 'lanterne', name: 'Cento Lanterne', list: [
+      ['lanterne-lampionaia', 'Lampionaia'], ['lanterne-soffiatore', 'Soffiatore di vetro'], ['lanterne-guardiana', 'Guardiana della notte'], ['lanterne-monaco', 'Monaco errante'],
+      ['lanterne-danzatrice', 'Danzatrice'], ['lanterne-ceraio', 'Ceraio'], ['lanterne-apprendista', 'Apprendista'], ['lanterne-viandante', 'Viandante notturno']] }
   ];
   var PRESETS = [];
   GROUPS.forEach(function (g) { g.list.forEach(function (a) { PRESETS.push(a); }); });
@@ -96,7 +102,7 @@
   }
 
   /* Statistiche degli altri giochi: stesse categorie, più i numeri propri di ogni gioco (extra) */
-  var GKEY = { feudo: 'feudo_stats', sabbie: 'sabbie_stats', duello: 'duello_stats' };
+  var GKEY = { feudo: 'feudo_stats', sabbie: 'sabbie_stats', duello: 'duello_stats', rotte: 'rotte_stats', lanterne: 'lanterne_stats' };
   function gEmpty() { return { games: 0, wins: 0, points: 0, best: null, places: 0 }; }
   function statsFor(game) {
     if (game === 'maghi') return stats();
@@ -121,7 +127,7 @@
     if (!game || game === 'maghi') { write(SKEY, { all: emptyCat(), humans: emptyCat(), mixed: emptyCat(), bots: emptyCat(), legacy: emptyCat(), recent: [], recorded: stats().recorded }); return; }
     write(GKEY[game], { all: gEmpty(), humans: gEmpty(), mixed: gEmpty(), bots: gEmpty(), recent: [], recorded: statsFor(game).recorded });
   }
-  function totalGames() { return ['maghi', 'feudo', 'sabbie', 'duello'].reduce(function (a, g) { return a + statsFor(g).all.games; }, 0); }
+  function totalGames() { return ['maghi', 'feudo', 'sabbie', 'duello', 'rotte', 'lanterne'].reduce(function (a, g) { return a + statsFor(g).all.games; }, 0); }
 
   function avatarURL(av) {
     if (av && av.indexOf('data:image/') === 0) return av;
@@ -150,7 +156,7 @@
   }
 
   /* Tutto il profilo in un pacchetto: nome, immagine e statistiche di ogni gioco */
-  function bundle() { return { v: 2, profile: get(), stats: { maghi: stats(), feudo: statsFor('feudo'), sabbie: statsFor('sabbie'), duello: statsFor('duello') } }; }
+  function bundle() { return { v: 2, profile: get(), stats: { maghi: stats(), feudo: statsFor('feudo'), sabbie: statsFor('sabbie'), duello: statsFor('duello'), rotte: statsFor('rotte'), lanterne: statsFor('lanterne') } }; }
   function applyBundle(data) {
     if (!data || !data.profile || !data.stats) throw new Error('La copia del profilo è incompleta.');
     if (data.v === 2) {
