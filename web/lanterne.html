@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1740">
+<meta name="description" content="Cento Lanterne: gioco cooperativo di indizi per tutta la compagnia. Mettete in ordine le luci segrete senza dire i numeri.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ludoteca">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Cento Lanterne · Ludoteca</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="party.css">
+<script>try { var ha = JSON.parse(sessionStorage.getItem('hub_arrive') || 'null'); if (ha && ha.name) { var de = document.documentElement; de.setAttribute('data-arrive', ha.name); de.style.setProperty('--arr-bg', ha.bg); de.style.setProperty('--arr-fg', ha.fg); setTimeout(function () { de.classList.add('arrive-out'); setTimeout(function () { de.removeAttribute('data-arrive'); }, 800); }, 5000); } } catch (e) {}</script>
+</head>
+<body class="party lanterne">
+<div id="app"></div>
+<script>window.GAME_PREFIX = 'tavolo-lanterne-v1-'; window.SOUND_STYLE = 'lanterne';</script>
+<script src="js/config.js"></script>
+<script src="js/i18n-dict.js"></script>
+<script src="js/ludo-dict.js"></script>
+<script src="js/party-dict.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/party-bag.js"></script>
+<script src="js/lanterne-temi.js"></script>
+<script src="js/lanterne-engine.js"></script>
+<script src="js/relay.js"></script>
+<script src="js/net.js"></script>
+<script src="js/party-core.js"></script>
+<script src="js/lanterne-host.js"></script>
+<script src="js/lanterne-rules.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/ludo-profile.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/hub.js"></script>
+<script src="js/party-app.js"></script>
+<script src="js/lanterne-app.js"></script>
+</body>
+</html>

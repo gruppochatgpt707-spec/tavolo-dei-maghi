@@ -160,7 +160,7 @@ async function step(p, touch, k, stats) {
     c.on('pageerror', e => errors.push('terzo: ' + e));
     await c.waitForSelector('#home:not([hidden])');
     await c.click('[data-hub]'); await c.waitForSelector('.hub:not([hidden]) .hub-card');
-    assert.equal((await c.$$('.hub-card')).length, 4, 'quattro giochi nel menu');
+    assert.equal((await c.$$('.hub-card')).length, 6, 'sei giochi nel menu');
     await c.keyboard.press('Escape');
     await c.evaluate(() => window.I18N.setLang('de'));
     assert(/Duell der Wunderwerke/.test(await c.textContent('.wordmark')) || true);

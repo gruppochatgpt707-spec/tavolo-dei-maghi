@@ -89,7 +89,27 @@
     ['Anziana delle sabbie', 'Elder of the sands', 'Anciana de las arenas', 'Ancienne des sables', 'Älteste der Sande'],
     ['Guerriera', 'Warrior', 'Guerrera', 'Guerrière', 'Kriegerin'],
     ['Imperatore', 'Emperor', 'Emperador', 'Empereur', 'Imperator'],
-    ['Legionario', 'Legionary', 'Legionario', 'Légionnaire', 'Legionär']
+    ['Legionario', 'Legionary', 'Legionario', 'Légionnaire', 'Legionär'],
+    ['Rotte Segrete', 'Secret Routes', 'Rutas Secretas', 'Routes Secrètes', 'Geheime Routen'],
+    ['Cento Lanterne', 'One Hundred Lanterns', 'Cien Farolillos', 'Cent Lanternes', 'Hundert Laternen'],
+    ['Parole e indizi a squadre · da 2 a 16 e più persone', 'Words and clues in teams · 2 to 16 people and more', 'Palabras y pistas por equipos · de 2 a 16 personas y más', 'Mots et indices par équipes · de 2 à 16 personnes et plus', 'Wörter und Hinweise in Teams · 2 bis 16 Personen und mehr'],
+    ['Indizi, tutti insieme · da 2 a 24 persone', 'Clues, all together · 2 to 24 people', 'Pistas, todos juntos · de 2 a 24 personas', 'Indices, tous ensemble · de 2 à 24 personnes', 'Hinweise, alle zusammen · 2 bis 24 Personen'],
+    ['isole trovate in media dalla ciurma', 'islands found by your crew on average', 'islas encontradas de media por la tripulación', 'îles trouvées en moyenne par l\'équipage', 'von der Mannschaft gefundene Inseln im Schnitt'],
+    ['volte al timone', 'times at the wheel', 'veces al timón', 'fois à la barre', 'Mal am Steuer'],
+    ['vittorie al timone', 'wins at the wheel', 'victorias al timón', 'victoires à la barre', 'Siege am Steuer'],
+    ['volte affondati dal Kraken', 'times sunk by the Kraken', 'veces hundidos por el Kraken', 'fois coulés par le Kraken', 'Mal vom Kraken versenkt'],
+    ['vittorie di gruppo', 'group wins', 'victorias de grupo', 'victoires de groupe', 'Gruppensiege'],
+    ['livello più alto', 'highest level', 'nivel más alto', 'niveau le plus élevé', 'höchstes Level'],
+    ['file perfette', 'perfect rows', 'filas perfectas', 'files parfaites', 'perfekte Reihen'],
+    ['lanterne accese al posto giusto', 'lanterns lit in the right place', 'farolillos encendidos en su sitio', 'lanternes allumées à la bonne place', 'richtig platzierte Laternen'],
+    ['Capitana', 'Captain', 'Capitana', 'Capitaine', 'Kapitänin'], ['Nostromo', 'Boatswain', 'Contramaestre', 'Maître d\'équipage', 'Bootsmann'],
+    ['Cartografa di bordo', 'Ship\'s cartographer', 'Cartógrafa de a bordo', 'Cartographe de bord', 'Bordkartografin'], ['Cuoco di bordo', 'Ship\'s cook', 'Cocinero de a bordo', 'Cuisinier de bord', 'Schiffskoch'],
+    ['Corsara', 'Corsair', 'Corsaria', 'Corsaire', 'Korsarin'], ['Guardiano del faro', 'Lighthouse keeper', 'Farero', 'Gardien de phare', 'Leuchtturmwärter'],
+    ['Mozzo', 'Cabin boy', 'Grumete', 'Mousse', 'Schiffsjunge'], ['Sirena', 'Mermaid', 'Sirena', 'Sirène', 'Meerjungfrau'],
+    ['Lampionaia', 'Lamplighter', 'Farolera', 'Allumeuse de réverbères', 'Laternenanzünderin'], ['Soffiatore di vetro', 'Glassblower', 'Soplador de vidrio', 'Souffleur de verre', 'Glasbläser'],
+    ['Guardiana della notte', 'Night keeper', 'Guardiana de la noche', 'Gardienne de la nuit', 'Hüterin der Nacht'], ['Monaco errante', 'Wandering monk', 'Monje errante', 'Moine errant', 'Wandermönch'],
+    ['Danzatrice', 'Dancer', 'Bailarina', 'Danseuse', 'Tänzerin'], ['Ceraio', 'Candlemaker', 'Cerero', 'Cirier', 'Kerzenmacher'],
+    ['Apprendista', 'Apprentice', 'Aprendiz', 'Apprentie', 'Lehrling'], ['Viandante notturno', 'Night wanderer', 'Caminante nocturno', 'Voyageur nocturne', 'Nachtwanderer']
   ];
   root.I18N_ROWS = (root.I18N_ROWS || []).concat(R);
 })(typeof self !== 'undefined' ? self : this);

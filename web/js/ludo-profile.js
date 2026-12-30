@@ -8,7 +8,9 @@
     { id: 'maghi', name: 'Il Tavolo dei Maghi', img: 'art/hub/maghi.webp' },
     { id: 'feudo', name: 'Il Feudo', img: 'art/hub/feudo.webp' },
     { id: 'sabbie', name: "Sabbie dell'Impero", img: 'art/hub/sabbie.webp' },
-    { id: 'duello', name: 'Duello dei Prodigi', img: 'art/hub/duello.webp' }
+    { id: 'duello', name: 'Duello dei Prodigi', img: 'art/hub/duello.webp' },
+    { id: 'rotte', name: 'Rotte Segrete', img: 'art/hub/rotte.webp' },
+    { id: 'lanterne', name: 'Cento Lanterne', img: 'art/hub/lanterne.webp' }
   ];
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pct(a, b) { return b ? Math.round(a / b * 100) + '%' : '–'; }
@@ -18,7 +20,9 @@
     maghi: function (c) { return [[c.games, 'partite giocate'], [c.wins, 'vittorie'], [pct(c.wins, c.games), 'partite vinte'], [avg(c.points, c.games), 'punti in media'], [c.best, 'punteggio migliore'], [pct(c.exact, c.rounds), 'previsioni esatte'], [c.bestStreak, 'previsioni esatte di fila (record)'], [avg(c.places, c.games, 1), 'posizione media']]; },
     feudo: function (c) { return [[c.games, 'partite giocate'], [c.wins, 'vittorie'], [pct(c.wins, c.games), 'partite vinte'], [avg(c.points, c.games), 'punti in media'], [c.best, 'punteggio migliore'], [avg(c.places, c.games, 1), 'posizione media'], [avg(c.city || 0, c.games), 'punti medi dalle città'], [avg(c.road || 0, c.games), 'punti medi dalle strade'], [avg(c.cloister || 0, c.games), 'punti medi dai monasteri'], [avg(c.field || 0, c.games), 'punti medi dai prati']]; },
     sabbie: function (c) { return [[c.games, 'partite giocate'], [c.wins, 'vittorie'], [pct(c.wins, c.games), 'partite vinte'], [avg(c.points, c.games, 1), 'punti vittoria in media'], [c.best, 'punteggio migliore'], [avg(c.places, c.games, 1), 'posizione media'], [avg(c.conflicts || 0, c.games, 1), 'conflitti vinti in media'], [avg(c.alliances || 0, c.games, 1), 'alleanze in media'], [avg(c.cards || 0, c.games, 1), 'carte comprate in media']]; },
-    duello: function (c) { return [[c.games, 'partite giocate'], [c.wins, 'vittorie'], [pct(c.wins, c.games), 'partite vinte'], [avg(c.points, c.games), 'punti in media'], [c.best, 'punteggio migliore'], [c.milWins || 0, 'vittorie militari'], [c.sciWins || 0, 'vittorie scientifiche'], [avg(c.wonders || 0, c.games, 1), 'prodigi costruiti in media']]; }
+    duello: function (c) { return [[c.games, 'partite giocate'], [c.wins, 'vittorie'], [pct(c.wins, c.games), 'partite vinte'], [avg(c.points, c.games), 'punti in media'], [c.best, 'punteggio migliore'], [c.milWins || 0, 'vittorie militari'], [c.sciWins || 0, 'vittorie scientifiche'], [avg(c.wonders || 0, c.games, 1), 'prodigi costruiti in media']]; },
+    rotte: function (c) { return [[c.games, 'partite giocate'], [c.wins, 'vittorie'], [pct(c.wins, c.games), 'partite vinte'], [avg(c.points, c.games, 1), 'isole trovate in media dalla ciurma'], [c.cap || 0, 'volte al timone'], [c.capWins || 0, 'vittorie al timone'], [c.kraken || 0, 'volte affondati dal Kraken']]; },
+    lanterne: function (c) { return [[c.games, 'partite giocate'], [c.wins, 'vittorie di gruppo'], [pct(c.wins, c.games), 'partite vinte'], [c.best, 'livello più alto'], [c.perfect || 0, 'file perfette'], [c.lights || 0, 'lanterne accese al posto giusto']]; }
   };
   var NOTES = { all: 'Tutte le partite, con o senza bot.', humans: 'Partite in cui gli altri al tavolo erano tutti persone.', mixed: 'Partite con altre persone e anche qualche bot.', bots: 'Partite in cui gli altri erano tutti bot.' };
   var CATN = { all: 'Tutte', humans: 'Solo persone', mixed: 'Persone e bot', bots: 'Solo bot' };

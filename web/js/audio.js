@@ -197,6 +197,7 @@
     var T = THEMES[theme] || THEMES.none;
     if (root.SOUND_STYLE === 'sabbie') { for (var sd = -7; sd < 18; sd++) { var sm = HIJ.root + HIJ.sc[((sd % 7) + 7) % 7] + 12 * Math.floor(sd / 7); if (!plucks[sm] && warmQ.indexOf(sm) < 0) warmQ.push(sm); } }
     else if (root.SOUND_STYLE === 'duello') { for (var xd = -7; xd < 18; xd++) { var xm = MIX.root + MIX.sc[((xd % 7) + 7) % 7] + 12 * Math.floor(xd / 7); if (!plucks[xm] && warmQ.indexOf(xm) < 0) warmQ.push(xm); } }
+    else if (PARTY[root.SOUND_STYLE]) { for (var pd = -7; pd < 18; pd++) { var pm = pt(PARTY[root.SOUND_STYLE], pd, 0); if (!plucks[pm] && warmQ.indexOf(pm) < 0) warmQ.push(pm); } }
     else if (root.SOUND_STYLE === 'feudo') { for (var dd = -7; dd < 18; dd++) { var mm = 50 + [0, 2, 3, 5, 7, 9, 10][((dd % 7) + 7) % 7] + 12 * Math.floor(dd / 7); if (!plucks[mm] && warmQ.indexOf(mm) < 0) warmQ.push(mm); } }
     else for (var d = 0; d < 14; d++) [-1, 0].forEach(function (o) { [0, 4].forEach(function (ch) { var m = deg(T, d, o, ch); if (!plucks[m] && warmQ.indexOf(m) < 0) warmQ.push(m); }); });
     if (warmT) return;
@@ -211,6 +212,7 @@
     if (!ctx || hidden) return;
     if (STYLE === 'sabbie') { while (M.next < ctx.currentTime + 0.6) { sabbieStep(M.next); M.next += S_EIGHTH; M.step++; } return; }
     if (STYLE === 'feudo') { while (M.next < ctx.currentTime + 0.6) { feudoStep(M.next); M.next += F_EIGHTH; M.step++; } return; }
+    if (STYLE === 'rotte' || STYLE === 'lanterne') { var PE = PARTY[STYLE].e; while (M.next < ctx.currentTime + 0.6) { partyStep(M.next); M.next += PE; M.step++; } return; }
     if (STYLE === 'duello') { while (M.next < ctx.currentTime + 0.6) { duelloStep(M.next); M.next += D_EIGHTH; M.step++; } return; }
     while (M.next < ctx.currentTime + 0.6) { scheduleStep(M.next); M.next += EIGHTH; M.step++; }
   }
@@ -360,6 +362,56 @@
       });
     }
   }
+  /* ---- Giochi di gruppo. Rotte Segrete: canto di mare in 6/8, dorico, con flauto e tamburello.
+     Cento Lanterne: notturno lento in 3/4, celesta e archi su una scala luminosa. ---- */
+  var PARTY = {
+    rotte: { root: 52, sc: [0, 2, 3, 5, 7, 9, 10], e: 0.19, form: ['I', 'A', 'B', 'A', 'B'], P: {
+      I: { chords: [0, 0, 6, 0], mel: null },
+      A: { chords: [0, 0, 6, 6, 0, 0, 6, 0], mel: [
+        [[2, 4], [1, 4], [2, 4], [1, 5]], [[2, 4], [1, 2], [3, 0]], [[2, 3], [1, 3], [2, 3], [1, 4]], [[2, 3], [1, 1], [3, -1]],
+        [[2, 4], [1, 4], [2, 5], [1, 6]], [[2, 7], [1, 6], [3, 4]], [[2, 6], [1, 5], [2, 3], [1, 1]], [[6, 0]]] },
+      B: { chords: [2, 6, 0, 4, 2, 6, 4, 0], mel: [
+        [[3, 9], [3, 8]], [[2, 8], [1, 7], [3, 6]], [[2, 7], [1, 6], [2, 4], [1, 2]], [[6, 4]],
+        [[3, 9], [2, 8], [1, 9]], [[2, 10], [1, 8], [3, 6]], [[2, 5], [1, 4], [2, 3], [1, 1]], [[6, 0]]] } } },
+    lanterne: { root: 53, sc: [0, 2, 4, 6, 7, 9, 11], e: 0.36, form: ['I', 'A', 'I', 'B', 'A'], P: {
+      I: { chords: [0, 1, 0, 4], mel: null },
+      A: { chords: [0, 1, 0, 5, 1, 4, 0, 0], mel: [
+        [[3, 4], [3, 6]], [[4, 8], [2, 7]], [[3, 6], [3, 4]], [[6, 2]], [[3, 3], [3, 5]], [[4, 6], [2, 4]], [[2, 4], [4, 7]], [[6, null]]] },
+      B: { chords: [5, 2, 1, 0, 5, 2, 4, 0], mel: [
+        [[4, 9], [2, 7]], [[6, 6]], [[3, 8], [3, 5]], [[6, 4]], [[4, 9], [2, 11]], [[3, 9], [3, 6]], [[4, 5], [2, 6]], [[6, 4]]] } } }
+  };
+  function pt(S, d, oct) { var o = Math.floor(d / 7), k = ((d % 7) + 7) % 7; return S.root + S.sc[k] + 12 * (o + (oct || 0)); }
+  function partyStep(t) {
+    var S = PARTY[STYLE], s = M.step, e = s % 6, bar = Math.floor(s / 6), R = Math.random, sea = STYLE === 'rotte';
+    var len = S.form.map(function (k) { return S.P[k].chords.length; }), total = len.reduce(function (a, b) { return a + b; }, 0), b = bar % total, cyc = Math.floor(bar / total), i = 0;
+    while (b >= len[i]) b -= len[i++];
+    var key = S.form[i], P = S.P[key], ch = P.chords[b], tone = function (k, oct) { return pt(S, ch + k, oct); };
+    if (e === 0) {
+      strings([tone(0, 0), tone(2, 0), tone(4, 0)], t, S.e * 6, sea ? 0.009 : 0.021);
+      pluck(tone(0, -1), t, sea ? 0.26 : 0.2, musicBus, 1000);
+      if (sea && (key !== 'I' || b > 1)) tabor(t, 0.15);
+    }
+    if (sea) {
+      if (e === 3 && key !== 'I') { tabor(t, 0.07); tek(t, 0.03); }
+      if (e === 2 || e === 3 || e === 5) [2, 4].forEach(function (k, j) { pluck(tone(k, 0), t + j * 0.014, 0.1 * (0.85 + R() * 0.3), musicBus, 2300); });
+    } else {
+      var arp = [0, 4, 7, 9, 7, 4][e];
+      if (e) pluck(tone(arp, 0), t + (R() - 0.5) * 0.02, 0.085 * (0.85 + R() * 0.3), musicBus, 1900);
+      if (key === 'I' && e === 3 && R() < 0.6) celesta(tone([4, 7, 9][Math.floor(R() * 3)], 1), t, 0.06, 2.6);
+    }
+    if (P.mel && e === 0) {
+      var at = t;
+      P.mel[b].forEach(function (n) {
+        var dur = n[0] * S.e;
+        if (n[1] !== null) {
+          var m = pt(S, n[1], 1);
+          if (sea) { if (key === 'A' || cyc % 2) flute(m, at, dur * 0.93, 0.058); else pluck(m, at, 0.24, musicBus, 3600); }
+          else { celesta(m, at, 0.1, dur + 1.6); if (key === 'B' && n[0] >= 3) flute(m - 12, at, dur * 0.95, 0.03); }
+        }
+        at += dur;
+      });
+    }
+  }
   var music = {
     start: function () {
       if (!set.music || M.on) return;
@@ -424,7 +476,7 @@
     ng.gain.setValueAtTime(0.0001, t); ng.gain.linearRampToValueAtTime(vol * 0.4, t + 0.003); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
     n.connect(lp); lp.connect(ng); ng.connect(sfxBus); n.start(t, Math.random(), 0.15);
   }
-  function chord() { if (STYLE === 'duello') return [62, 66, 69, 72]; if (STYLE === 'sabbie') return [62, 66, 69, 74]; if (STYLE === 'feudo') return [62, 65, 69, 74]; var T = THEMES[M.theme] || THEMES.none; return [0, 2, 4, 7].map(function (k) { return deg(T, k, 1); }); }
+  function chord() { if (PARTY[STYLE]) return [0, 2, 4, 7].map(function (k) { return pt(PARTY[STYLE], k, 1); }); if (STYLE === 'duello') return [62, 66, 69, 72]; if (STYLE === 'sabbie') return [62, 66, 69, 74]; if (STYLE === 'feudo') return [62, 65, 69, 74]; var T = THEMES[M.theme] || THEMES.none; return [0, 2, 4, 7].map(function (k) { return deg(T, k, 1); }); }
 
   var SFX = {
     card: function (t) { slide(t, 0.45, 0.085, 3200); tap(t + 0.075, 0.55); },
